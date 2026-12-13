@@ -1,0 +1,14 @@
+{
+  "name": "toeic-reading-app",
+  "version": "1.0.0",
+  "description": "TOEIC Reading Q101-200 互動練習平台（含 Vercel Serverless 後端 API 與 Supabase 雲端同步）",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "seed": "node scripts/seed-supabase.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

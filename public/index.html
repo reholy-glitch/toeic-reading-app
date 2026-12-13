@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEIC 閱讀測驗互動練習 | TOEIC Reading Interactive Practice (Q101–200)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .blank-highlight {
+      display: inline-block;
+      min-width: 72px;
+      padding: 0 8px;
+      margin: 0 2px;
+      border-bottom: 2px solid #3b82f6;
+      color: #1d4ed8;
+      font-weight: 600;
+      text-align: center;
+      background: #eff6ff;
+      border-radius: 4px 4px 0 0;
+    }
+    .blank-highlight.answered-correct {
+      border-bottom-color: #10b981;
+      color: #047857;
+      background: #ecfdf5;
+    }
+    .blank-highlight.answered-trying {
+      border-bottom-color: #f59e0b;
+      color: #b45309;
+      background: #fffbeb;
+    }
+    .blank-highlight.answered-revealed {
+      border-bottom-color: #ef4444;
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+    .passage-blank {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.92em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    @keyframes cheerPop {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .cheer-toast-show {
+      animation: cheerPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="px-2.5 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs tracking-wide shadow-sm">
+          TOEIC
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+              閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
+            </h1>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.2</span>
+            <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
+              <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                TEST 2
+              </button>
+              <button type="button" data-test="test3" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition bg-blue-600 text-white shadow-2xs">
+                TEST 3
+              </button>
+            </div>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500">
+            <span id="active-test-subtitle" class="font-semibold text-blue-700">TEST 3</span> · Part 5 (101–140) · Part 6 (141–152) · Part 7 閱讀測驗 Reading Comprehension (153–200)
+          </p>
+        </div>
+      </div>
+
+      <!-- Stats & Reset -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700">
+          <span>完成 Done</span>
+          <span id="stat-progress" class="font-bold text-slate-900">0/100</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-emerald-50 px-2.5 py-1.5 rounded-lg text-xs font-medium text-emerald-700">
+          <span>一次答對 Correct</span>
+          <span id="stat-correct" class="font-bold">0</span>
+        </div>
+        <div id="stat-streak-pill" class="flex items-center gap-1 bg-orange-50 border border-orange-200 px-2.5 py-1.5 rounded-lg text-xs font-medium text-orange-700 transition">
+          <span>🔥 連對 Streak</span>
+          <span id="stat-streak" class="font-bold">0</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-rose-50 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-700">
+          <span>曾答錯 Mistakes</span>
+          <span id="stat-wrong" class="font-bold">0</span>
+        </div>
+        <button id="btn-retry-queue" type="button" class="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1.5 rounded-lg text-xs font-medium text-amber-800 transition">
+          <span>待重測 Retry</span>
+          <span id="stat-retry" class="font-bold">0</span>
+        </button>
+        <button id="btn-score-report" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-2xs">
+          📊 成績報告 / Score
+        </button>
+        <button id="btn-sync-modal" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 transition" title="雲端同步設定 / Cloud Sync">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
+          <span id="sync-status-text">同步中...</span>
+        </button>
+        <button id="btn-reset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+          重新作答 / Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter & View Bar -->
+    <div class="max-w-5xl mx-auto px-4 pb-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 flex-wrap" id="filter-tabs">
+        <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">
+          全部 All (100)
+        </button>
+        <button data-filter="part5" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Part 5 (40)
+        </button>
+        <button data-filter="part6" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Part 6 (12)
+        </button>
+        <button data-filter="part7" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Part 7 (48)
+        </button>
+        <button data-filter="wrong" id="btn-filter-wrong" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-rose-700 hover:bg-rose-50 transition">
+          錯題複習 Review (<span id="wrong-tab-count">0</span>)
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btn-toggle-nav" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+          題號總覽 / Navigator
+        </button>
+        <button id="btn-toggle-mode" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+          清單模式 / List View
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-slate-100 h-1">
+      <div id="progress-bar" class="bg-blue-600 h-1 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Collapsible Question Navigator -->
+  <section id="question-nav-panel" class="hidden bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+        <span class="text-xs font-semibold text-slate-600">快速跳題 Quick Jump（點擊題號前往 / Click a number）</span>
+        <div class="flex items-center gap-3 text-[11px] text-slate-500 flex-wrap">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span>未作答 Unanswered</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>嘗試中 Trying</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>一次答對 Correct</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>曾答錯 Had Mistake</span>
+        </div>
+      </div>
+      <div id="nav-grid" class="grid grid-cols-8 sm:grid-cols-12 md:grid-cols-16 lg:grid-cols-20 gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+    <div id="app-container"></div>
+  </main>
+
+  <!-- Floating Encouragement Toast -->
+  <div id="cheer-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92vw] pointer-events-none">
+    <div id="cheer-toast-inner" class="bg-slate-900/95 text-white rounded-2xl px-4 py-3 shadow-2xl border border-white/10 flex items-center gap-3">
+      <span id="cheer-toast-icon" class="text-2xl shrink-0">🔥</span>
+      <div class="min-w-0">
+        <div id="cheer-toast-zh" class="text-sm font-bold leading-snug"></div>
+        <div id="cheer-toast-en" class="text-[11px] text-slate-300 leading-snug"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
+      <h2 class="text-base font-bold text-slate-900 mb-1">確定要重新作答嗎？ / Reset All Progress?</h2>
+      <p class="text-sm text-slate-600 mb-1">這將會清除 <span id="reset-modal-test-zh" class="font-bold text-slate-900">TEST 3</span> 目前所有 100 題的作答紀錄與錯題統計（不影響其他回測驗）。</p>
+      <p class="text-xs text-slate-500 mb-5">This will clear your answers and mistake history for <span id="reset-modal-test-en" class="font-semibold">TEST 3</span> only (other tests remain saved).</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">取消 / Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 transition">確定重置 / Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score Report Modal -->
+  <div id="score-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 flex-wrap">
+            <span>📊 TOEIC 閱讀預測分數報告 ｜ Reading Score Report</span>
+            <span id="score-modal-test-badge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">TEST 3</span>
+          </h2>
+          <p class="text-xs text-slate-500">依據一次答對題數估算多益閱讀分數（5–495 分） / Estimated from first-try accuracy</p>
+        </div>
+        <button id="btn-close-score-x" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition font-bold">✕</button>
+      </div>
+      <div id="score-modal-body" class="p-5 overflow-y-auto space-y-5"></div>
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2 flex-wrap">
+        <button id="btn-score-review-wrong" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
+          複習錯題 / Review Mistakes
+        </button>
+        <button id="btn-close-score" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200 text-slate-800 hover:bg-slate-300 transition">
+          關閉 / Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Cloud Sync Modal -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-base font-bold text-slate-900">☁️ 雲端同步與後端狀態 / Cloud Sync</h2>
+        <button id="btn-close-sync-x" type="button" class="w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-3">使用同一組「同步代碼」即可在不同裝置間同步作答紀錄與連對進度。</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4 text-xs space-y-1.5">
+        <div class="flex justify-between"><span class="text-slate-500">後端儲存引擎：</span><span id="sync-storage-mode" class="font-semibold text-slate-800">檢查中...</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">最近同步時間：</span><span id="sync-last-time" class="font-medium text-slate-700">尚未同步</span></div>
+      </div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">您的同步代碼（僅限英數字、_、-）</label>
+      <div class="flex gap-2 mb-4">
+        <input id="sync-profile-input" type="text" maxlength="64" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono" />
+        <button id="btn-copy-profile" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">複製</button>
+      </div>
+      <div class="flex justify-between items-center gap-2">
+        <button id="btn-pull-cloud" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">從雲端拉取</button>
+        <div class="flex gap-2">
+          <button id="btn-close-sync" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">關閉</button>
+          <button id="btn-apply-profile" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">套用代碼</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TEST_BANKS = {
+      test2: { id: 'test2', label: 'TEST 2', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3', loaded: false },
+      test3: { id: 'test3', label: 'TEST 3', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3_test3', loaded: false }
+    };
+
+    let activeTestId = 'test3';
+    try {
+      const savedTest = localStorage.getItem('toeic_practice_active_test');
+      if (savedTest && TEST_BANKS[savedTest]) activeTestId = savedTest;
+    } catch (e) {}
+
+    let PASSAGES = {};
+    let QUESTIONS = [];
+    let DIAGNOSTICS = {};
+    let backendStorageMode = 'checking';
+    let lastSyncedAt = null;
+    let syncDebounceTimer = null;
+
+    function getOrCreateProfileId() {
+      const urlHash = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('sync');
+      if (urlHash && /^[a-zA-Z0-9_-]+$/.test(urlHash)) {
+        try { localStorage.setItem('toeic_profile_id', urlHash); } catch (e) {}
+        return urlHash;
+      }
+      let pid = '';
+      try { pid = localStorage.getItem('toeic_profile_id') || ''; } catch (e) {}
+      if (!pid || !/^[a-zA-Z0-9_-]+$/.test(pid)) {
+        pid = 'toeic_' + Math.random().toString(36).slice(2, 10);
+        try { localStorage.setItem('toeic_profile_id', pid); } catch (e) {}
+      }
+      return pid;
+    }
+
+    let profileId = getOrCreateProfileId();
+
+    function setSyncBadge(status, label) {
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      if (!dot || !text) return;
+      const colorMap = {
+        synced: 'bg-emerald-500',
+        syncing: 'bg-amber-400 animate-pulse',
+        offline: 'bg-rose-500'
+      };
+      dot.className = 'w-2 h-2 rounded-full inline-block ' + (colorMap[status] || 'bg-slate-400');
+      text.textContent = label;
+    }
+
+    async function fetchTestBank(testId) {
+      if (TEST_BANKS[testId]?.loaded) return TEST_BANKS[testId];
+      const res = await fetch('/api/tests?testId=' + encodeURIComponent(testId));
+      if (!res.ok) throw new Error('無法載入題庫 (' + res.status + ')');
+      const data = await res.json();
+      TEST_BANKS[testId] = {
+        ...TEST_BANKS[testId],
+        id: data.id || testId,
+        label: data.label || testId.toUpperCase(),
+        passages: data.passages || {},
+        questions: Array.isArray(data.questions) ? data.questions : [],
+        diagnostics: data.diagnostics || {},
+        storageKey: testId === 'test2' ? 'toeic_practice_v3' : 'toeic_practice_v3_' + testId,
+        loaded: true
+      };
+      return TEST_BANKS[testId];
+    }
+    // State
+    // records[qid] = {
+    //   wrongAttempts: ['B', ...],
+    //   lastWrong: 'B' | null,
+    //   solved: boolean,
+    //   phase: 'fresh' | 'cooldown' | 'awaiting_retry' | 'retry_active' | 'solved',
+    //   optionOrder: ['A','B','C','D'], // shuffled on retry
+    //   diagPassed: boolean,
+    //   diagWrongIdx: number | null
+    // }
+    // retryQueue: [{ qid: number, dueAfterSteps: number }]
+    const COOLDOWN_SECONDS = 5;
+    const RETRY_DELAY_STEPS = 3;
+
+    let state = {
+      records: {},
+      retryQueue: [],
+      streak: 0,
+      bestStreak: 0,
+      filter: 'all', // 'all' | 'part5' | 'part6' | 'part7' | 'wrong'
+      mode: 'focus', // 'focus' | 'list'
+      currentId: 101,
+      showNav: false,
+      cooldownRemaining: 0,
+      cooldownQid: null,
+      reportAutoShown: false
+    };
+
+    const FIRST_TRY_CHEERS = [
+      { zh: '太棒了！一次命中，這題考點你完全掌握了！', en: 'Spot on! First-try accuracy — you nailed this point!' },
+      { zh: '漂亮！你的閱讀語感越來越穩囉！', en: 'Nice work! Your reading instincts are getting sharper!' },
+      { zh: '秒殺成功！這個文法／關鍵字抓得超準！', en: 'Clean hit! You caught the exact clue right away!' },
+      { zh: '超讚的表現！保持這個節奏繼續往前衝！', en: 'Awesome job! Keep this smooth momentum going!' },
+      { zh: '答得超漂亮！離金色證書又更近一步了！', en: 'Brilliant answer! One step closer to your target score!' },
+      { zh: '完全正確！細節看得很仔細，給你一個讚！', en: 'Nailed it! Great attention to detail!' }
+    ];
+
+    const COMEBACK_CHEERS = [
+      { zh: '🎉 逆轉勝！剛才卡關的題目現在完全克服了，這才是真正的進步！', en: 'Awesome comeback! You turned a past mistake into real mastery!' },
+      { zh: '💪 太勵志了！重新思考後成功拿下這題，下次正式考一定穩拿分！', en: 'Way to bounce back! That reflection really paid off!' },
+      { zh: '🌟 完美雪恥！把錯題變強項就是多益衝高分的秘密武器！', en: 'Great recovery! Turning misses into strengths is how top scores are built!' }
+    ];
+
+    const GENTLE_CATCH_CHEERS = [
+      { zh: '沒關係，現在答錯等於幫正式考試先排掉一顆地雷！先看提示慢慢想一下 💪', en: 'No worries — catching this now saves you points on test day! Take a breath and check the hint.' },
+      { zh: '差一點點！別氣餒，看懂這題的陷阱後，下次遇到同類型你就穩拿分了 ✨', en: 'So close! Once you spot the trap here, you will own this question type next time.' },
+      { zh: '先深呼吸一下～答錯正是大腦記憶最深刻的時候，讀完提示稍後再來反殺它！', en: 'Take a breather — mistakes create the strongest memories. Read the hint and come back stronger!' }
+    ];
+
+    let cheerToastTimer = null;
+    function showCheerToast(icon, zh, en, celebrate = false) {
+      const wrap = document.getElementById('cheer-toast');
+      const iconEl = document.getElementById('cheer-toast-icon');
+      const zhEl = document.getElementById('cheer-toast-zh');
+      const enEl = document.getElementById('cheer-toast-en');
+      if (!wrap || !iconEl || !zhEl || !enEl) return;
+      iconEl.textContent = icon;
+      zhEl.textContent = zh;
+      enEl.textContent = en;
+      wrap.classList.remove('hidden', 'cheer-toast-show');
+      void wrap.offsetWidth;
+      wrap.classList.add('cheer-toast-show');
+      if (cheerToastTimer) clearTimeout(cheerToastTimer);
+      cheerToastTimer = setTimeout(() => {
+        wrap.classList.add('hidden');
+      }, 3600);
+      if (celebrate && typeof confetti === 'function') {
+        try {
+          confetti({ particleCount: 55, spread: 68, origin: { y: 0.72 }, disableForReducedMotion: true });
+        } catch (e) {}
+      }
+    }
+
+    let cooldownInterval = null;
+
+    function clearCooldownTimer() {
+      if (cooldownInterval) {
+        clearInterval(cooldownInterval);
+        cooldownInterval = null;
+      }
+    }
+
+    function startCooldown(qid) {
+      clearCooldownTimer();
+      state.cooldownQid = qid;
+      state.cooldownRemaining = COOLDOWN_SECONDS;
+      cooldownInterval = setInterval(() => {
+        state.cooldownRemaining = Math.max(0, state.cooldownRemaining - 1);
+        updateCooldownUI();
+        if (state.cooldownRemaining <= 0) {
+          clearCooldownTimer();
+          const rec = getRecord(qid);
+          if (rec.phase === 'cooldown') {
+            state.records[qid] = { ...rec, phase: 'awaiting_retry' };
+            saveState();
+            render();
+          }
+        }
+      }, 1000);
+    }
+
+    function updateCooldownUI() {
+      const btn = document.querySelector(`[data-defer-retry="${state.cooldownQid}"]`);
+      const bar = document.querySelector(`[data-cooldown-bar="${state.cooldownQid}"]`);
+      const text = document.querySelector(`[data-cooldown-text="${state.cooldownQid}"]`);
+      if (bar) {
+        const pct = ((COOLDOWN_SECONDS - state.cooldownRemaining) / COOLDOWN_SECONDS) * 100;
+        bar.style.width = `${pct}%`;
+      }
+      if (text) {
+        text.textContent = state.cooldownRemaining > 0
+          ? `⏳ 請仔細閱讀提示，${state.cooldownRemaining} 秒後解鎖下一步 / Read the hint — unlocks in ${state.cooldownRemaining}s`
+          : `✅ 可以繼續了 / Ready to continue`;
+      }
+      if (btn && state.cooldownRemaining > 0) {
+        btn.textContent = `閱讀提示中 (${state.cooldownRemaining}s) / Reading Hint (${state.cooldownRemaining}s)`;
+      }
+    }
+
+    function shuffleOrder(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      // Ensure order actually changed when possible
+      if (copy.join('') === arr.join('')) {
+        [copy[0], copy[1]] = [copy[1], copy[0]];
+      }
+      return copy;
+    }
+
+    function loadTestState(testId) {
+      state.records = {};
+      state.retryQueue = [];
+      state.streak = 0;
+      state.bestStreak = 0;
+      try {
+        const key = TEST_BANKS[testId].storageKey;
+        const saved = localStorage.getItem(key);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.records) state.records = parsed.records;
+            if (Array.isArray(parsed.retryQueue)) state.retryQueue = parsed.retryQueue;
+            if (typeof parsed.streak === 'number') state.streak = parsed.streak;
+            if (typeof parsed.bestStreak === 'number') state.bestStreak = parsed.bestStreak;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      const payload = {
+        records: state.records,
+        retryQueue: state.retryQueue,
+        streak: state.streak,
+        bestStreak: state.bestStreak
+      };
+      try {
+        const key = TEST_BANKS[activeTestId].storageKey;
+        localStorage.setItem(key, JSON.stringify(payload));
+      } catch (e) {}
+      scheduleCloudSync(activeTestId, payload);
+    }
+
+    function scheduleCloudSync(testId, payload) {
+      setSyncBadge('syncing', '同步中...');
+      if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = setTimeout(async () => {
+        try {
+          const res = await fetch('/api/progress', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              profileId,
+              testId,
+              ...payload
+            })
+          });
+          if (!res.ok) throw new Error('Sync failed');
+          const json = await res.json();
+          backendStorageMode = json.storage || backendStorageMode;
+          lastSyncedAt = json.data?.updatedAt || new Date().toISOString();
+          setSyncBadge('synced', backendStorageMode === 'supabase' ? '☁️ 雲端已同步' : '💾 後端已儲存');
+        } catch (err) {
+          setSyncBadge('offline', '⚠️ 僅存本機');
+        }
+      }, 300);
+    }
+
+    async function loadProgressFromCloud(testId) {
+      setSyncBadge('syncing', '讀取雲端...');
+      try {
+        const res = await fetch('/api/progress?profileId=' + encodeURIComponent(profileId) + '&testId=' + encodeURIComponent(testId));
+        if (!res.ok) throw new Error('Load failed');
+        const json = await res.json();
+        backendStorageMode = json.storage || backendStorageMode;
+        if (json.data) {
+          const cloudData = json.data;
+          const localCount = Object.keys(state.records || {}).length;
+          const cloudCount = Object.keys(cloudData.records || {}).length;
+          if (cloudCount >= localCount || localCount === 0) {
+            state.records = cloudData.records || {};
+            state.retryQueue = Array.isArray(cloudData.retryQueue) ? cloudData.retryQueue : [];
+            state.streak = Number(cloudData.streak) || 0;
+            state.bestStreak = Number(cloudData.bestStreak) || 0;
+            try {
+              localStorage.setItem(TEST_BANKS[testId].storageKey, JSON.stringify({
+                records: state.records,
+                retryQueue: state.retryQueue,
+                streak: state.streak,
+                bestStreak: state.bestStreak
+              }));
+            } catch (e) {}
+          }
+          lastSyncedAt = cloudData.updatedAt || new Date().toISOString();
+        }
+        setSyncBadge('synced', backendStorageMode === 'supabase' ? '☁️ 雲端已同步' : '💾 後端已連線');
+      } catch (err) {
+        setSyncBadge('offline', '⚠️ 離線快取');
+      }
+    }
+
+    function updateTestSwitcherUI() {
+      const bank = TEST_BANKS[activeTestId];
+      document.querySelectorAll('.test-switch-btn').forEach(btn => {
+        const active = btn.dataset.test === activeTestId;
+        btn.className = active
+          ? 'test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition bg-blue-600 text-white shadow-2xs'
+          : 'test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900';
+      });
+      const sub = document.getElementById('active-test-subtitle');
+      if (sub) sub.textContent = bank.label;
+      const rZh = document.getElementById('reset-modal-test-zh');
+      const rEn = document.getElementById('reset-modal-test-en');
+      if (rZh) rZh.textContent = bank.label;
+      if (rEn) rEn.textContent = bank.label;
+      const badge = document.getElementById('score-modal-test-badge');
+      if (badge) badge.textContent = bank.label;
+    }
+
+    async function switchTest(testId) {
+      if (!TEST_BANKS[testId] || testId === activeTestId) return;
+      saveState();
+      clearCooldownTimer();
+      activeTestId = testId;
+      try {
+        localStorage.setItem('toeic_practice_active_test', activeTestId);
+      } catch (e) {}
+      updateTestSwitcherUI();
+      document.getElementById('app-container').innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">⏳ 正在從後端載入題庫與雲端進度...</div>';
+      try {
+        const bank = await fetchTestBank(activeTestId);
+        PASSAGES = bank.passages;
+        QUESTIONS = bank.questions;
+        DIAGNOSTICS = bank.diagnostics;
+        loadTestState(activeTestId);
+        await loadProgressFromCloud(activeTestId);
+        state.filter = 'all';
+        state.currentId = QUESTIONS[0]?.id || 101;
+        state.cooldownRemaining = 0;
+        state.cooldownQid = null;
+        state.reportAutoShown = false;
+        render();
+      } catch (err) {
+        document.getElementById('app-container').innerHTML = '<div class="bg-rose-50 rounded-2xl p-6 text-center text-sm text-rose-700 border border-rose-200">載入題庫失敗：' + err.message + '</div>';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    loadTestState(activeTestId);
+
+    function getRecord(qid) {
+      const r = state.records[qid];
+      if (!r) {
+        return {
+          wrongAttempts: [],
+          lastWrong: null,
+          solved: false,
+          phase: 'fresh',
+          optionOrder: ['A', 'B', 'C', 'D'],
+          diagPassed: false,
+          diagWrongIdx: null
+        };
+      }
+      return {
+        wrongAttempts: Array.isArray(r.wrongAttempts) ? r.wrongAttempts : [],
+        lastWrong: r.lastWrong || null,
+        solved: Boolean(r.solved),
+        phase: r.phase || (r.solved ? 'solved' : 'fresh'),
+        optionOrder: Array.isArray(r.optionOrder) && r.optionOrder.length === 4 ? r.optionOrder : ['A', 'B', 'C', 'D'],
+        diagPassed: Boolean(r.diagPassed),
+        diagWrongIdx: typeof r.diagWrongIdx === 'number' ? r.diagWrongIdx : null
+      };
+    }
+
+    function isDone(rec) {
+      return rec.solved;
+    }
+
+    function hasMistake(rec) {
+      return rec.wrongAttempts.length > 0;
+    }
+
+    function getFilteredQuestions() {
+      if (state.filter === 'part5') return QUESTIONS.filter(q => q.part === 5);
+      if (state.filter === 'part6') return QUESTIONS.filter(q => q.part === 6);
+      if (state.filter === 'part7') return QUESTIONS.filter(q => q.part === 7);
+      if (state.filter === 'wrong') {
+        return QUESTIONS.filter(q => hasMistake(getRecord(q.id)));
+      }
+      return QUESTIONS;
+    }
+
+    function updateStats() {
+      let doneCount = 0;
+      let firstTryCorrect = 0;
+      let mistakeCount = 0;
+
+      QUESTIONS.forEach(q => {
+        const rec = getRecord(q.id);
+        if (isDone(rec)) doneCount++;
+        if (rec.solved && rec.wrongAttempts.length === 0) firstTryCorrect++;
+        if (hasMistake(rec)) mistakeCount++;
+      });
+
+      document.getElementById('stat-progress').textContent = `${doneCount}/${QUESTIONS.length}`;
+      document.getElementById('stat-correct').textContent = firstTryCorrect;
+      document.getElementById('stat-wrong').textContent = mistakeCount;
+      const streakEl = document.getElementById('stat-streak');
+      const streakPill = document.getElementById('stat-streak-pill');
+      if (streakEl) streakEl.textContent = state.streak;
+      if (streakPill) {
+        streakPill.className = state.streak >= 3
+          ? 'flex items-center gap-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold shadow-sm transition'
+          : 'flex items-center gap-1 bg-orange-50 border border-orange-200 px-2.5 py-1.5 rounded-lg text-xs font-medium text-orange-700 transition';
+      }
+      document.getElementById('stat-retry').textContent = state.retryQueue.length;
+      document.getElementById('wrong-tab-count').textContent = mistakeCount;
+      document.getElementById('progress-bar').style.width = `${(doneCount / QUESTIONS.length) * 100}%`;
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === state.filter;
+        if (isActive) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition';
+        } else {
+          const extra = btn.dataset.filter === 'wrong' ? 'text-rose-700 hover:bg-rose-50' : 'text-slate-700 hover:bg-slate-200';
+          btn.className = `filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 ${extra} transition`;
+        }
+      });
+
+      renderNavGrid();
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('nav-grid');
+      if (!grid) return;
+      grid.innerHTML = QUESTIONS.map(q => {
+        const rec = getRecord(q.id);
+        const isCurrent = state.mode === 'focus' && state.currentId === q.id;
+        let cls = 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+        if (rec.solved && rec.wrongAttempts.length === 0) {
+          cls = 'bg-emerald-500 text-white hover:bg-emerald-600';
+        } else if (rec.solved && hasMistake(rec)) {
+          cls = 'bg-rose-500 text-white hover:bg-rose-600';
+        } else if (hasMistake(rec)) {
+          cls = 'bg-amber-400 text-slate-900 hover:bg-amber-500';
+        }
+        const ring = isCurrent ? 'ring-2 ring-blue-600 ring-offset-1' : '';
+        return `<button type="button" data-jump="${q.id}" class="h-8 rounded-lg text-xs font-semibold transition ${cls} ${ring}">${q.id}</button>`;
+      }).join('');
+    }
+
+    function formatStem(q) {
+      const rec = getRecord(q.id);
+      if (rec.solved) {
+        return q.stem.replace('-------', `<span class="blank-highlight answered-correct">${q.options[q.answer]}</span>`);
+      }
+      if (hasMistake(rec)) {
+        return q.stem.replace('-------', `<span class="blank-highlight answered-trying">(${q.id}) ?</span>`);
+      }
+      return q.stem.replace('-------', `<span class="blank-highlight">(${q.id})</span>`);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderPassage(passageId, activeQId) {
+      const p = PASSAGES[passageId];
+      if (!p) return '';
+
+      if (p.docs) {
+        const docsHtml = p.docs.map(doc => {
+          const paras = doc.body.map(para =>
+            `<p class="mb-3 last:mb-0 leading-relaxed whitespace-pre-line">${escapeHtml(para)}</p>`
+          ).join('');
+          return `
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs">
+              ${doc.label ? `<div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">${escapeHtml(doc.label)}</div>` : ''}
+              ${doc.heading ? `<div class="text-sm sm:text-base font-bold text-slate-900 mb-2">${escapeHtml(doc.heading)}</div>` : ''}
+              ${doc.meta ? `<div class="text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg p-2.5 mb-3 text-slate-600 whitespace-pre-line">${escapeHtml(doc.meta)}</div>` : ''}
+              <div class="text-sm text-slate-800">${paras}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="text-xs font-bold tracking-wide text-blue-700">${escapeHtml(p.title)}</div>
+            <div class="space-y-3">${docsHtml}</div>
+          </div>
+        `;
+      }
+
+      const paragraphs = p.body.map(para => {
+        const htmlPara = escapeHtml(para).replace(/\{\{(\d+)\}\}/g, (_, numStr) => {
+          const qId = Number(numStr);
+          const q = QUESTIONS.find(x => x.id === qId);
+          const rec = getRecord(qId);
+          const isActive = qId === activeQId;
+          let badgeClass = 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100';
+          let label = `(${qId}) _______`;
+          if (q) {
+            if (rec.solved) {
+              badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-300';
+              label = `(${qId}) ${q.options[q.answer]}`;
+            } else if (hasMistake(rec)) {
+              badgeClass = 'bg-amber-50 text-amber-800 border border-amber-300';
+              label = `(${qId}) 待重測 ?`;
+            }
+          }
+          const activeRing = isActive ? 'ring-2 ring-blue-500' : '';
+          return `<button type="button" data-jump="${qId}" class="passage-blank ${badgeClass} ${activeRing}">${label}</button>`;
+        });
+        return `<p class="mb-3 last:mb-0 leading-relaxed whitespace-pre-line">${htmlPara}</p>`;
+      }).join('');
+
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-bold tracking-wide text-blue-700 mb-2">${escapeHtml(p.title)}</div>
+          ${p.meta ? `<div class="text-xs font-mono bg-white border border-slate-200 rounded-xl p-3 mb-3 text-slate-600 whitespace-pre-line">${escapeHtml(p.meta)}</div>` : ''}
+          <div class="text-sm text-slate-800">${paragraphs}</div>
+        </div>
+      `;
+    }
+
+    function renderDiagnosticGate(q, rec) {
+      if (q.part !== 5 && q.part !== 6) return '';
+      if (rec.phase !== 'retry_active' || rec.diagPassed) return '';
+      const diag = DIAGNOSTICS[q.id];
+      if (!diag) return '';
+
+      const choicesHtml = diag.choices.map((c, idx) => {
+        const isWrongPicked = rec.diagWrongIdx === idx;
+        const cls = isWrongPicked
+          ? 'border-rose-400 bg-rose-50 text-rose-900'
+          : 'border-indigo-200 bg-white hover:border-indigo-500 hover:bg-indigo-50 text-slate-800';
+        return `
+          <button type="button" data-diag-qid="${q.id}" data-diag-idx="${idx}"
+            class="diag-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition ${cls}">
+            <div class="font-semibold">${escapeHtml(c.zh)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(c.en)}</div>
+          </button>
+        `;
+      }).join('');
+
+      const wrongNudge = rec.diagWrongIdx !== null
+        ? `<div class="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+             方向不太對喔，再看看題幹空格前後的線索！ / Not quite—check the words right before and after the blank!
+           </div>`
+        : '';
+
+      return `
+        <div class="mb-4 rounded-xl bg-indigo-50/90 border border-indigo-200 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs sm:text-sm font-bold text-indigo-900">
+              🧭 重測前小診斷：先判斷解題方向 / Diagnostic Check: Pick the Right Direction First
+            </span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold">
+              選對即解鎖選項 / Unlocks Options
+            </span>
+          </div>
+          <div class="space-y-0.5">
+            <p class="text-sm font-semibold text-indigo-950">${escapeHtml(diag.qZh)}</p>
+            <p class="text-xs text-indigo-800">${escapeHtml(diag.qEn)}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${choicesHtml}</div>
+          ${wrongNudge}
+        </div>
+      `;
+    }
+
+    function renderFeedback(q) {
+      const rec = getRecord(q.id);
+      if (rec.phase === 'fresh') return '';
+
+      // Cooldown or Awaiting Retry (just answered wrong -> locked, NO instant retry!)
+      if (rec.phase === 'cooldown' || rec.phase === 'awaiting_retry') {
+        const last = rec.lastWrong || rec.wrongAttempts[rec.wrongAttempts.length - 1];
+        const wrongInfo = q.wrongReasons[last];
+        const isCooling = rec.phase === 'cooldown' && state.cooldownQid === q.id && state.cooldownRemaining > 0;
+        const pct = isCooling ? ((COOLDOWN_SECONDS - state.cooldownRemaining) / COOLDOWN_SECONDS) * 100 : 100;
+
+        return `
+          <div class="mt-4 rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-sm font-bold text-amber-900">
+                💛 先停下來思考！此題已鎖定並排入延後重測 / Pause & Reflect — Queued for Spaced Retry
+              </span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                ${q.point.zh} · ${q.point.en}
+              </span>
+            </div>
+
+            <div class="rounded-lg bg-amber-100/70 border border-amber-200/80 px-3 py-2 space-y-0.5">
+              <p class="text-xs sm:text-sm font-semibold text-amber-950">${GENTLE_CATCH_CHEERS[q.id % GENTLE_CATCH_CHEERS.length].zh}</p>
+              <p class="text-[11px] text-amber-900/80">${GENTLE_CATCH_CHEERS[q.id % GENTLE_CATCH_CHEERS.length].en}</p>
+            </div>
+
+            <div class="bg-white rounded-lg border border-rose-200 p-3 space-y-1">
+              <div class="text-xs font-bold text-rose-700">
+                為什麼「${escapeHtml(q.options[last])}」不適合？ / Why "${escapeHtml(q.options[last])}" doesn't work:
+              </div>
+              <p class="text-sm text-slate-800 leading-relaxed">${wrongInfo.zh}</p>
+              <p class="text-xs text-slate-600 leading-relaxed">${wrongInfo.en}</p>
+            </div>
+
+            <div class="bg-blue-50/80 rounded-lg border border-blue-200 p-3 space-y-1">
+              <div class="text-xs font-bold text-blue-800">
+                🧭 思考引導提示 / Guiding Hint:
+              </div>
+              <p class="text-sm text-blue-950 leading-relaxed">${q.hint.zh}</p>
+              <p class="text-xs text-blue-900/80 leading-relaxed">${q.hint.en}</p>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="w-full bg-amber-200/70 rounded-full h-1.5 overflow-hidden">
+                <div data-cooldown-bar="${q.id}" class="bg-amber-600 h-1.5 transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <span data-cooldown-text="${q.id}" class="text-xs text-amber-900 font-medium">
+                  ${isCooling
+                    ? `⏳ 請仔細閱讀提示，${state.cooldownRemaining} 秒後解鎖下一步 / Read the hint — unlocks in ${state.cooldownRemaining}s`
+                    : `✅ 稍後 3 題後會重新出題（選項將洗牌${q.part <= 6 ? '，並先做小診斷' : ''}）/ Will reappear in 3 questions (shuffled)`}
+                </span>
+                <button type="button" data-defer-retry="${q.id}" ${isCooling ? 'disabled' : ''}
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-600 text-white hover:bg-amber-700 disabled:bg-amber-300 disabled:cursor-not-allowed transition">
+                  ${isCooling
+                    ? `閱讀提示中 (${state.cooldownRemaining}s) / Reading Hint (${state.cooldownRemaining}s)`
+                    : `了解提示，先做下一題 / Got It, Next Question →`}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Active Retry (after spaced delay)
+      if (rec.phase === 'retry_active') {
+        const unlockedMsg = (q.part === 5 || q.part === 6) && rec.diagPassed
+          ? `<div class="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-emerald-800">
+               ✨ 太棒了，你精準抓到考點方向了！選項已解鎖，趁勝追擊選出正解吧！ / Awesome — you spotted the exact clue! Options unlocked, go nail it!
+             </div>`
+          : '';
+        return unlockedMsg;
+      }
+
+      // Solved -> Full Bilingual Explanation
+      const otherKeys = ['A', 'B', 'C', 'D'].filter(k => k !== q.answer);
+      const otherHtml = otherKeys.map(k => {
+        const triedBadge = rec.wrongAttempts.includes(k)
+          ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-semibold">曾選過 Tried</span>'
+          : '';
+        return `
+          <li class="text-xs text-slate-700 space-y-0.5">
+            <div><span class="font-semibold text-slate-900">${escapeHtml(q.options[k])}</span>${triedBadge}：${q.wrongReasons[k].zh}</div>
+            <div class="text-slate-500 pl-2">${q.wrongReasons[k].en}</div>
+          </li>
+        `;
+      }).join('');
+
+      const hadTries = rec.wrongAttempts.length > 0;
+      const cheerObj = hadTries
+        ? COMEBACK_CHEERS[q.id % COMEBACK_CHEERS.length]
+        : FIRST_TRY_CHEERS[q.id % FIRST_TRY_CHEERS.length];
+      const bannerText = hadTries
+        ? `✓ 重測成功！正解為「${q.options[q.answer]}」｜ Mastered on Spaced Retry!`
+        : `✓ 一次答對！正解為「${q.options[q.answer]}」｜ Correct on First Try!`;
+      return `
+        <div class="mt-4 rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-sm font-bold text-emerald-800">${bannerText}</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              ${q.point.zh} · ${q.point.en}
+            </span>
+          </div>
+          <div class="rounded-lg bg-white/80 border border-emerald-200/80 px-3 py-2 space-y-0.5">
+            <p class="text-xs sm:text-sm font-semibold text-emerald-900">${cheerObj.zh}</p>
+            <p class="text-[11px] text-emerald-700">${cheerObj.en}</p>
+          </div>
+          <div class="space-y-1">
+            <p class="text-sm text-emerald-950 leading-relaxed">${q.correctReason.zh}</p>
+            <p class="text-xs text-emerald-900/85 leading-relaxed">${q.correctReason.en}</p>
+          </div>
+          <details class="text-xs text-slate-600 pt-1">
+            <summary class="cursor-pointer font-semibold text-emerald-800 hover:text-emerald-950 select-none">
+              查看其他選項解析 / View Other Options
+            </summary>
+            <ul class="mt-2 space-y-2 pl-1">${otherHtml}</ul>
+          </details>
+        </div>
+      `;
+    }
+
+    function renderQuestionCard(q) {
+      const rec = getRecord(q.id);
+      const displayLabels = ['A', 'B', 'C', 'D'];
+      const order = rec.optionOrder;
+
+      const isLockedForCooldownOrDefer = rec.phase === 'cooldown' || rec.phase === 'awaiting_retry';
+      const isLockedForDiag = rec.phase === 'retry_active' && (q.part === 5 || q.part === 6) && !rec.diagPassed;
+      const optionsLocked = rec.solved || isLockedForCooldownOrDefer || isLockedForDiag;
+
+      const optionsHtml = order.map((origKey, idx) => {
+        const shownLetter = displayLabels[idx];
+        const isCorrectKey = origKey === q.answer;
+        const isLastWrong = isLockedForCooldownOrDefer && origKey === rec.lastWrong;
+        const wasWrongBefore = rec.wrongAttempts.includes(origKey);
+
+        let btnCls = 'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/50 text-slate-800';
+        let badgeCls = 'bg-slate-100 text-slate-700';
+        let icon = '';
+
+        if (rec.solved) {
+          if (isCorrectKey) {
+            btnCls = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500';
+            badgeCls = 'bg-emerald-600 text-white';
+            icon = '<span class="ml-auto text-emerald-700 font-bold text-sm">✓</span>';
+          } else if (wasWrongBefore) {
+            btnCls = 'border-rose-300 bg-rose-50/70 text-rose-800 line-through decoration-rose-400';
+            badgeCls = 'bg-rose-500 text-white';
+            icon = '<span class="ml-auto text-rose-600 font-bold text-sm">✗</span>';
+          } else {
+            btnCls = 'border-slate-200 bg-slate-50/60 text-slate-500';
+            badgeCls = 'bg-slate-200 text-slate-600';
+          }
+        } else if (isLockedForCooldownOrDefer) {
+          if (isLastWrong) {
+            btnCls = 'border-rose-400 bg-rose-50 text-rose-900 cursor-not-allowed';
+            badgeCls = 'bg-rose-600 text-white';
+            icon = '<span class="ml-auto text-rose-600 font-bold text-sm">✗</span>';
+          } else {
+            btnCls = 'border-slate-200 bg-slate-50 text-slate-400 opacity-65 cursor-not-allowed';
+            badgeCls = 'bg-slate-200 text-slate-400';
+            icon = '<span class="ml-auto text-slate-400 text-xs">🔒</span>';
+          }
+        } else if (isLockedForDiag) {
+          btnCls = 'border-slate-200 bg-slate-50 text-slate-400 opacity-65 cursor-not-allowed';
+          badgeCls = 'bg-slate-200 text-slate-400';
+          icon = '<span class="ml-auto text-slate-400 text-xs">🔒</span>';
+        }
+
+        return `
+          <button type="button" data-qid="${q.id}" data-opt="${origKey}" ${optionsLocked ? 'disabled' : ''}
+            class="opt-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition ${btnCls}">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${badgeCls}">${shownLetter}</span>
+            <span class="text-sm sm:text-base font-medium">${escapeHtml(q.options[origKey])}</span>
+            ${icon}
+          </button>
+        `;
+      }).join('');
+
+      const retryBadge = rec.phase === 'retry_active'
+        ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">🔁 延後重測 · 選項已洗牌 / Spaced Retry (Shuffled)</span>`
+        : '';
+
+      const hasAnyActivity = rec.phase !== 'fresh';
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Q${q.id}</span>
+              <span class="text-xs font-medium text-slate-500">Part ${q.part}</span>
+              ${retryBadge}
+            </div>
+            ${hasAnyActivity ? `<button type="button" data-clear="${q.id}" class="text-xs text-slate-400 hover:text-slate-700 underline">重做此題 / Reset</button>` : ''}
+          </div>
+          <p class="text-base sm:text-lg text-slate-900 font-medium leading-relaxed mb-5">${formatStem(q)}</p>
+          ${renderDiagnosticGate(q, rec)}
+          <div class="grid grid-cols-1 ${q.part === 7 ? '' : 'sm:grid-cols-2'} gap-2.5">${optionsHtml}</div>
+          ${renderFeedback(q)}
+        </div>
+      `;
+    }
+
+    function render() {
+      updateStats();
+      const container = document.getElementById('app-container');
+      const list = getFilteredQuestions();
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div class="text-3xl mb-2">🎉</div>
+            <h2 class="text-lg font-bold text-slate-900 mb-1">目前沒有錯題！ / No Mistakes to Review!</h2>
+            <p class="text-sm text-slate-500 mb-4">你目前篩選的範圍內沒有答錯的題目。 / You have no wrong attempts in this view.</p>
+            <button type="button" id="btn-back-all" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition">回到全部題目 / Back to All</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.mode === 'list') {
+        let html = '<div class="space-y-6">';
+        let lastPassage = null;
+        list.forEach(q => {
+          if ((q.part === 6 || q.part === 7) && q.passageId !== lastPassage) {
+            html += renderPassage(q.passageId, q.id);
+            lastPassage = q.passageId;
+          }
+          html += renderQuestionCard(q);
+        });
+        html += '</div>';
+        container.innerHTML = html;
+        return;
+      }
+
+      let currentIndex = list.findIndex(q => q.id === state.currentId);
+      if (currentIndex === -1) {
+        currentIndex = 0;
+        state.currentId = list[0].id;
+      }
+      const q = list[currentIndex];
+      const prevQ = currentIndex > 0 ? list[currentIndex - 1] : null;
+      const nextQ = currentIndex < list.length - 1 ? list[currentIndex + 1] : null;
+
+      const hasPassage = (q.part === 6 || q.part === 7) && q.passageId;
+      const bodyLayout = hasPassage
+        ? `<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+             <div class="lg:col-span-7 lg:max-h-[75vh] lg:overflow-y-auto pr-0.5">${renderPassage(q.passageId, q.id)}</div>
+             <div class="lg:col-span-5">${renderQuestionCard(q)}</div>
+           </div>`
+        : `<div class="max-w-3xl mx-auto">${renderQuestionCard(q)}</div>`;
+
+      container.innerHTML = `
+        <div>
+          ${bodyLayout}
+          <div class="${hasPassage ? '' : 'max-w-3xl mx-auto'} mt-5 flex items-center justify-between gap-3 flex-wrap">
+            <button type="button" id="btn-prev" ${!prevQ ? 'disabled' : ''}
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              ← 上一題 Prev ${prevQ ? `(${prevQ.id})` : ''}
+            </button>
+            <span class="text-xs font-medium text-slate-500 text-center">
+              ${currentIndex + 1} / ${list.length} · 鍵盤 Keys: A–D / ← →
+            </span>
+            <button type="button" id="btn-next" ${!nextQ ? 'disabled' : ''}
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              下一題 Next ${nextQ ? `(${nextQ.id})` : ''} →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function activateRetryFor(qid) {
+      const rec = getRecord(qid);
+      state.records[qid] = {
+        ...rec,
+        phase: 'retry_active',
+        optionOrder: shuffleOrder(['A', 'B', 'C', 'D']),
+        diagPassed: false,
+        diagWrongIdx: null
+      };
+      state.retryQueue = state.retryQueue.filter(item => item.qid !== qid);
+      saveState();
+    }
+
+    function tickRetryQueueAndAdvance(fromQid) {
+      // Decrement dueAfterSteps for other queued items
+      state.retryQueue = state.retryQueue.map(item =>
+        item.qid === fromQid ? item : { ...item, dueAfterSteps: Math.max(0, item.dueAfterSteps - 1) }
+      );
+
+      // Check if any queued retry is now due (and not the same question just missed)
+      const list = getFilteredQuestions();
+      const dueItem = state.retryQueue.find(item =>
+        item.dueAfterSteps <= 0 && item.qid !== fromQid && list.some(q => q.id === item.qid)
+      );
+
+      if (dueItem) {
+        activateRetryFor(dueItem.qid);
+        state.currentId = dueItem.qid;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Otherwise move to next question in current list
+      const idx = list.findIndex(q => q.id === fromQid);
+      if (idx >= 0 && idx < list.length - 1) {
+        const nextId = list[idx + 1].id;
+        const nextRec = getRecord(nextId);
+        if (nextRec.phase === 'awaiting_retry') {
+          activateRetryFor(nextId);
+        }
+        state.currentId = nextId;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // At end of list: if any retry remains in queue, surface it now!
+      const anyQueued = state.retryQueue.find(item => list.some(q => q.id === item.qid));
+      if (anyQueued) {
+        activateRetryFor(anyQueued.qid);
+        state.currentId = anyQueued.qid;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function handleSelectOption(qid, origOpt) {
+      const q = QUESTIONS.find(x => x.id === qid);
+      if (!q) return;
+      const rec = getRecord(qid);
+
+      // Block clicking if already solved, cooling down, awaiting retry, or waiting for diagnostic
+      if (rec.solved || rec.phase === 'cooldown' || rec.phase === 'awaiting_retry') return;
+      if (rec.phase === 'retry_active' && (q.part === 5 || q.part === 6) && !rec.diagPassed) return;
+
+      if (origOpt === q.answer) {
+        const wasComeback = rec.wrongAttempts.length > 0;
+        state.records[qid] = {
+          ...rec,
+          solved: true,
+          phase: 'solved'
+        };
+        state.streak = (state.streak || 0) + 1;
+        if (state.streak > (state.bestStreak || 0)) state.bestStreak = state.streak;
+
+        state.retryQueue = state.retryQueue.filter(item => item.qid !== qid);
+        // Tick other queued items by 1 step on a correct answer
+        state.retryQueue = state.retryQueue.map(item => ({
+          ...item,
+          dueAfterSteps: Math.max(0, item.dueAfterSteps - 1)
+        }));
+        saveState();
+        render();
+
+        const doneNow = QUESTIONS.filter(item => getRecord(item.id).solved).length;
+        if (doneNow === QUESTIONS.length) {
+          showCheerToast('🏆', '太神啦！全部 100 題大功告成，為自己的堅持掌聲鼓勵！', 'All 100 questions completed — huge congratulations on your dedication!', true);
+        } else if ([10, 25, 50, 75].includes(doneNow)) {
+          showCheerToast('🎯', `完成 ${doneNow}/100 題里程碑！你的專注力超棒，繼續加油！`, `${doneNow}/100 milestone reached! Fantastic focus — keep going!`, true);
+        } else if (wasComeback) {
+          showCheerToast('💪', '錯題重測成功逆轉！你真的把這題學會了！', 'Comeback victory! You truly mastered a missed question!', true);
+        } else if ([3, 5, 10, 15, 20, 30].includes(state.streak)) {
+          showCheerToast('🔥', `連對 ${state.streak} 題！手感發燙中，勢不可擋！`, `${state.streak} in a row! You are on fire — unstoppable!`, true);
+        }
+
+        const allDone = doneNow === QUESTIONS.length;
+        if (allDone && !state.reportAutoShown) {
+          state.reportAutoShown = true;
+          setTimeout(() => openScoreModal(), 450);
+        }
+      } else {
+        state.streak = 0;
+        const wrongAttempts = rec.wrongAttempts.includes(origOpt)
+          ? rec.wrongAttempts
+          : [...rec.wrongAttempts, origOpt];
+
+        state.records[qid] = {
+          ...rec,
+          wrongAttempts,
+          lastWrong: origOpt,
+          solved: false,
+          phase: 'cooldown'
+        };
+
+        // Queue for spaced retry after 3 questions
+        const existingIdx = state.retryQueue.findIndex(item => item.qid === qid);
+        if (existingIdx >= 0) {
+          state.retryQueue[existingIdx].dueAfterSteps = RETRY_DELAY_STEPS;
+        } else {
+          state.retryQueue.push({ qid, dueAfterSteps: RETRY_DELAY_STEPS });
+        }
+
+        saveState();
+        render();
+        startCooldown(qid);
+      }
+    }
+
+    // Standard TOEIC Reading score curve (0–100 raw first-try correct -> 5–495 in 5-pt steps)
+    function rawToToeicReading(rawCorrect) {
+      const r = Math.max(0, Math.min(100, Math.round(rawCorrect)));
+      if (r <= 15) return 5;
+      if (r >= 97) return 495;
+      // Smooth piecewise linear approximation matching standard ETS Reading conversion tables
+      let score;
+      if (r <= 30) {
+        score = 5 + ((r - 15) / 15) * 65; // 15->5, 30->70
+      } else if (r <= 60) {
+        score = 70 + ((r - 30) / 30) * 185; // 30->70, 60->255
+      } else if (r <= 85) {
+        score = 255 + ((r - 60) / 25) * 165; // 60->255, 85->420
+      } else {
+        score = 420 + ((r - 85) / 12) * 75; // 85->420, 97->495
+      }
+      const rounded = Math.round(score / 5) * 5;
+      return Math.max(5, Math.min(495, rounded));
+    }
+
+    function getLevelInfo(score) {
+      if (score >= 455) return { cefr: 'C1', zh: '精通級（金色證書水準）', en: 'Advanced (Gold-level Reading)', color: 'text-amber-700 bg-amber-100 border-amber-300' };
+      if (score >= 385) return { cefr: 'B2+', zh: '高階級（藍色／金色證書水準）', en: 'Upper-Intermediate+ (Blue/Gold)', color: 'text-blue-700 bg-blue-100 border-blue-300' };
+      if (score >= 275) return { cefr: 'B1–B2', zh: '中高級（綠色／藍色證書水準）', en: 'Intermediate to Upper-Int.', color: 'text-emerald-700 bg-emerald-100 border-emerald-300' };
+      if (score >= 115) return { cefr: 'A2', zh: '基礎進階（棕色證書水準）', en: 'Elementary (Brown-level)', color: 'text-orange-700 bg-orange-100 border-orange-300' };
+      return { cefr: 'A1', zh: '入門級（橘色證書水準）', en: 'Beginner (Orange-level)', color: 'text-slate-700 bg-slate-100 border-slate-300' };
+    }
+
+    function renderScoreReport() {
+      const body = document.getElementById('score-modal-body');
+      const reviewBtn = document.getElementById('btn-score-review-wrong');
+      if (!body) return;
+
+      let totalDone = 0;
+      let totalAttempted = 0;
+      let firstTryCorrect = 0;
+      let totalMistakes = 0;
+      let retryMastered = 0;
+
+      const partStats = {
+        5: { labelZh: 'Part 5 單句填空', labelEn: 'Incomplete Sentences', total: 0, attempted: 0, firstCorrect: 0, mastered: 0 },
+        6: { labelZh: 'Part 6 短文填空', labelEn: 'Text Completion', total: 0, attempted: 0, firstCorrect: 0, mastered: 0 },
+        7: { labelZh: 'Part 7 閱讀測驗', labelEn: 'Reading Comprehension', total: 0, attempted: 0, firstCorrect: 0, mastered: 0 }
+      };
+
+      const weaknessMap = {};
+
+      QUESTIONS.forEach(q => {
+        const rec = getRecord(q.id);
+        const ps = partStats[q.part];
+        ps.total++;
+        const attempted = rec.phase !== 'fresh';
+        if (attempted) {
+          totalAttempted++;
+          ps.attempted++;
+        }
+        if (rec.solved) {
+          totalDone++;
+        }
+        if (rec.solved && rec.wrongAttempts.length === 0) {
+          firstTryCorrect++;
+          ps.firstCorrect++;
+        }
+        if (rec.wrongAttempts.length > 0) {
+          totalMistakes++;
+          if (rec.solved) {
+            retryMastered++;
+            ps.mastered++;
+          }
+          const key = `${q.point.zh}｜${q.point.en}`;
+          weaknessMap[key] = (weaknessMap[key] || 0) + 1;
+        }
+      });
+
+      const isComplete = totalDone === QUESTIONS.length;
+      const firstTryPct = totalAttempted > 0 ? Math.round((firstTryCorrect / totalAttempted) * 100) : 0;
+      const masteryPct = totalMistakes > 0 ? Math.round((retryMastered / totalMistakes) * 100) : 100;
+
+      const currentScore = rawToToeicReading(firstTryCorrect);
+      const projectedRaw = totalAttempted > 0 ? (firstTryCorrect / totalAttempted) * 100 : 0;
+      const projectedScore = totalAttempted > 0 ? rawToToeicReading(projectedRaw) : 5;
+      const displayScore = isComplete ? currentScore : projectedScore;
+      const level = getLevelInfo(displayScore);
+
+      const partRows = [5, 6, 7].map(pNum => {
+        const ps = partStats[pNum];
+        const pct = ps.attempted > 0 ? Math.round((ps.firstCorrect / ps.attempted) * 100) : 0;
+        const barColor = pct >= 80 ? 'bg-emerald-500' : pct >= 60 ? 'bg-blue-500' : 'bg-amber-500';
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <span class="text-sm font-bold text-slate-900">${ps.labelZh}</span>
+                <span class="text-xs text-slate-500 ml-1">${ps.labelEn}</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-700">
+                一次答對 First-try: <span class="text-emerald-700 font-bold">${ps.firstCorrect}/${ps.total}</span>
+                ${ps.mastered > 0 ? `<span class="ml-2 text-amber-700">重測掌握 +${ps.mastered}</span>` : ''}
+              </div>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+              <div class="${barColor} h-2 rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500">
+              <span>已作答 Attempted: ${ps.attempted}/${ps.total}</span>
+              <span>一次答對率 Accuracy: ${ps.attempted > 0 ? pct + '%' : '—'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const topWeaknesses = Object.entries(weaknessMap)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+
+      const weaknessHtml = topWeaknesses.length > 0
+        ? `<ul class="space-y-2">
+            ${topWeaknesses.map(([label, count]) => {
+              const [zh, en] = label.split('｜');
+              return `
+                <li class="flex items-center justify-between gap-2 bg-rose-50/70 border border-rose-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm">
+                  <div>
+                    <div class="font-semibold text-rose-950">${escapeHtml(zh)}</div>
+                    <div class="text-[11px] text-rose-700">${escapeHtml(en)}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-xs shrink-0">${count} 題 / Qs</span>
+                </li>
+              `;
+            }).join('')}
+          </ul>`
+        : `<div class="text-xs sm:text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+             🎉 目前沒有錯題紀錄！繼續保持！ / No mistakes recorded yet—keep it up!
+           </div>`;
+
+      const statusNote = isComplete
+        ? `<div class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+             🎉 恭喜完成全部 100 題測驗！以上為正式完賽預測分數。 / Congratulations on completing all 100 questions!
+           </div>`
+        : totalAttempted === 0
+        ? `<div class="text-xs text-slate-600 bg-slate-100 border border-slate-200 rounded-lg px-3 py-2">
+             尚未作答任何題目，開始作答後系統會即時推估你的多益閱讀分數。 / Start answering questions to see your projected TOEIC Reading score.
+           </div>`
+        : `<div class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+             目前已完成 ${totalDone}/100 題（已作答 ${totalAttempted} 題）：上方顯示「依目前一次答對率推估之完賽預測分」，目前實得累積分約為 <strong>${currentScore} 分</strong>。
+             <div class="text-[11px] text-amber-800 mt-0.5">In progress (${totalDone}/100 done): Projected score at your current first-try accuracy; current raw score so far is ~${currentScore}.</div>
+           </div>`;
+
+      body.innerHTML = `
+          ${statusNote}
+          <div class="rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 border border-amber-200 p-4 flex items-start gap-3">
+            <span class="text-2xl shrink-0">💌</span>
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-amber-900">
+                給你的暖心加油小語 ｜ Coach's Note ${state.bestStreak >= 2 ? `· 最高連對 Best Streak: 🔥 ${state.bestStreak}` : ''}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                ${totalAttempted === 0
+                  ? '萬事起頭難，只要先做第一題就已經贏過昨天的自己！不用急，一題一題穩穩推進吧 💪'
+                  : retryMastered > 0 && projectedScore >= 400
+                  ? `你的實力超強，而且還成功把 ${retryMastered} 題錯題親手翻盤掌握！這種實力加上韌性，正式考試絕對穩拿高分！`
+                  : projectedScore >= 400
+                  ? '非常出色的水準！你的語感與細節掌握度已經在金色證書區間，保持自信與穩定配速就對了！'
+                  : retryMastered > 0
+                  ? `你已經把 ${retryMastered} 題原本答錯的題目重新攻克了！每一題弄懂的錯題都是實打實的進步，繼續累積就會看到分數大幅跳升！`
+                  : '每一題認真讀提示、不靠猜題的練習都在幫大腦建立真正的反射能力，你比想像中進步得更快，繼續加油！'}
+              </p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                ${totalAttempted === 0
+                  ? 'The hardest step is starting — tackle Question 101 at your own pace and build steady momentum!'
+                  : retryMastered > 0 && projectedScore >= 400
+                  ? `Outstanding accuracy plus ${retryMastered} missed question(s) turned into mastery — that combination guarantees strong test-day results!`
+                  : projectedScore >= 400
+                  ? 'Impressive command of TOEIC Reading! Keep your steady pace and confidence — you are right in the top tier.'
+                  : retryMastered > 0
+                  ? `You already turned ${retryMastered} past mistake(s) into mastery! Every conquered weak spot directly lifts your real score.`
+                  : 'Every thoughtful rep without guessing builds lasting reading intuition. You are making real progress — keep going!'}
+              </p>
+            </div>
+          </div>
+
+        <div class="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 shadow-md">
+          <div class="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-blue-100 font-semibold">
+                ${isComplete ? 'TOEIC 閱讀預測分數 ｜ Predicted Reading Score' : '依目前正確率推估分數 ｜ Projected Reading Score'}
+              </div>
+              <div class="mt-1 flex items-baseline gap-2">
+                <span class="text-4xl sm:text-5xl font-extrabold tracking-tight">${totalAttempted > 0 ? displayScore : '—'}</span>
+                <span class="text-sm text-blue-200 font-semibold">/ 495</span>
+              </div>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl border text-xs font-bold ${level.color}">
+              <div>CEFR ${level.cefr} · ${level.zh}</div>
+              <div class="text-[11px] font-medium opacity-85">${level.en}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 mt-4 pt-4 border-t border-white/20 text-center">
+            <div class="bg-white/10 rounded-xl p-2.5">
+              <div class="text-lg sm:text-xl font-bold">${firstTryCorrect}/${QUESTIONS.length}</div>
+              <div class="text-[11px] text-blue-100">一次答對 / First-Try</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-2.5">
+              <div class="text-lg sm:text-xl font-bold">${totalAttempted > 0 ? firstTryPct + '%' : '—'}</div>
+              <div class="text-[11px] text-blue-100">一次正確率 / Accuracy</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-2.5">
+              <div class="text-lg sm:text-xl font-bold">${totalMistakes > 0 ? masteryPct + '%' : '—'}</div>
+              <div class="text-[11px] text-blue-100">重測掌握率 / Retry Mastery</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs sm:text-sm font-bold text-slate-800">各大題表現分析 ｜ Section Breakdown</h3>
+          <div class="space-y-2.5">${partRows}</div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs sm:text-sm font-bold text-slate-800">待加強考點排行 ｜ Top Areas to Improve</h3>
+          ${weaknessHtml}
+        </div>
+      `;
+
+      if (reviewBtn) {
+        reviewBtn.classList.toggle('hidden', totalMistakes === 0);
+      }
+    }
+
+    function openScoreModal() {
+      renderScoreReport();
+      document.getElementById('score-modal').classList.remove('hidden');
+    }
+
+    function closeScoreModal() {
+      document.getElementById('score-modal').classList.add('hidden');
+    }
+
+    document.addEventListener('click', e => {
+      const optBtn = e.target.closest('.opt-btn');
+      if (optBtn && !optBtn.disabled) {
+        handleSelectOption(Number(optBtn.dataset.qid), optBtn.dataset.opt);
+        return;
+      }
+
+      const diagBtn = e.target.closest('.diag-btn');
+      if (diagBtn) {
+        const qid = Number(diagBtn.dataset.diagQid);
+        const idx = Number(diagBtn.dataset.diagIdx);
+        const diag = DIAGNOSTICS[qid];
+        if (!diag) return;
+        const rec = getRecord(qid);
+        if (idx === diag.correctIdx) {
+          state.records[qid] = { ...rec, diagPassed: true, diagWrongIdx: null };
+        } else {
+          state.records[qid] = { ...rec, diagWrongIdx: idx };
+        }
+        saveState();
+        render();
+        return;
+      }
+
+      const deferBtn = e.target.closest('[data-defer-retry]');
+      if (deferBtn && !deferBtn.disabled) {
+        const qid = Number(deferBtn.dataset.deferRetry);
+        clearCooldownTimer();
+        if (state.mode === 'list') {
+          // In List View, scroll to next question and activate retry when scrolled back or clicked via Retry button
+          const list = getFilteredQuestions();
+          const idx = list.findIndex(q => q.id === qid);
+          if (idx >= 0 && idx < list.length - 1) {
+            const nextCard = document.querySelector(`[data-qid="${list[idx + 1].id}"]`);
+            if (nextCard) nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          render();
+        } else {
+          tickRetryQueueAndAdvance(qid);
+        }
+        return;
+      }
+
+      const clearBtn = e.target.closest('[data-clear]');
+      if (clearBtn) {
+        const qid = Number(clearBtn.dataset.clear);
+        if (state.cooldownQid === qid) clearCooldownTimer();
+        delete state.records[qid];
+        state.retryQueue = state.retryQueue.filter(item => item.qid !== qid);
+        saveState();
+        render();
+        return;
+      }
+
+      const jumpBtn = e.target.closest('[data-jump]');
+      if (jumpBtn) {
+        const qid = Number(jumpBtn.dataset.jump);
+        clearCooldownTimer();
+        const rec = getRecord(qid);
+        if (rec.phase === 'awaiting_retry' || rec.phase === 'cooldown') {
+          activateRetryFor(qid);
+        }
+        state.currentId = qid;
+        if (state.filter === 'wrong') state.filter = 'all';
+        render();
+        if (state.mode === 'list') {
+          const card = document.querySelector(`[data-qid="${qid}"]`);
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      const filterBtn = e.target.closest('.filter-btn');
+      if (filterBtn) {
+        clearCooldownTimer();
+        state.filter = filterBtn.dataset.filter;
+        const list = getFilteredQuestions();
+        if (list.length > 0 && !list.some(q => q.id === state.currentId)) {
+          state.currentId = list[0].id;
+        }
+        render();
+        return;
+      }
+
+      if (e.target.id === 'btn-back-all') {
+        clearCooldownTimer();
+        state.filter = 'all';
+        state.currentId = QUESTIONS[0].id;
+        render();
+        return;
+      }
+    });
+
+    document.getElementById('btn-retry-queue').addEventListener('click', () => {
+      if (state.retryQueue.length === 0) return;
+      clearCooldownTimer();
+      const nextRetry = state.retryQueue[0];
+      state.filter = 'all';
+      state.mode = 'focus';
+      document.getElementById('btn-toggle-mode').textContent = '清單模式 / List View';
+      activateRetryFor(nextRetry.qid);
+      state.currentId = nextRetry.qid;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('btn-toggle-nav').addEventListener('click', () => {
+      state.showNav = !state.showNav;
+      document.getElementById('question-nav-panel').classList.toggle('hidden', !state.showNav);
+    });
+
+    document.getElementById('btn-toggle-mode').addEventListener('click', () => {
+      clearCooldownTimer();
+      state.mode = state.mode === 'focus' ? 'list' : 'focus';
+      document.getElementById('btn-toggle-mode').textContent =
+        state.mode === 'focus' ? '清單模式 / List View' : '逐題模式 / Focus View';
+      render();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      clearCooldownTimer();
+      state.records = {};
+      state.retryQueue = [];
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.filter = 'all';
+      state.currentId = 101;
+      state.reportAutoShown = false;
+      saveState();
+      fetch('/api/progress?profileId=' + encodeURIComponent(profileId) + '&testId=' + encodeURIComponent(activeTestId), { method: 'DELETE' }).catch(() => {});
+      document.getElementById('reset-modal').classList.add('hidden');
+      render();
+    });
+
+    document.getElementById('app-container').addEventListener('click', e => {
+      if (e.target.id === 'btn-prev' || e.target.closest('#btn-prev')) {
+        clearCooldownTimer();
+        const list = getFilteredQuestions();
+        const idx = list.findIndex(q => q.id === state.currentId);
+        if (idx > 0) {
+          state.currentId = list[idx - 1].id;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+      if (e.target.id === 'btn-next' || e.target.closest('#btn-next')) {
+        clearCooldownTimer();
+        const curRec = getRecord(state.currentId);
+        if (curRec.phase === 'cooldown') {
+          state.records[state.currentId] = { ...curRec, phase: 'awaiting_retry' };
+          saveState();
+        }
+        tickRetryQueueAndAdvance(state.currentId);
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (state.mode !== 'focus') return;
+      if (!document.getElementById('reset-modal').classList.contains('hidden') || !document.getElementById('score-modal').classList.contains('hidden')) return;
+      const list = getFilteredQuestions();
+      const idx = list.findIndex(q => q.id === state.currentId);
+      if (idx === -1) return;
+
+      const q = list[idx];
+      const rec = getRecord(q.id);
+      const key = e.key.toUpperCase();
+      if (['A', 'B', 'C', 'D'].includes(key)) {
+        const slotIdx = ['A', 'B', 'C', 'D'].indexOf(key);
+        const origKey = rec.optionOrder[slotIdx];
+        handleSelectOption(q.id, origKey);
+      } else if (e.key === 'ArrowRight' && idx < list.length - 1) {
+        clearCooldownTimer();
+        tickRetryQueueAndAdvance(q.id);
+      } else if (e.key === 'ArrowLeft' && idx > 0) {
+        clearCooldownTimer();
+        state.currentId = list[idx - 1].id;
+        render();
+      }
+    });
+
+    document.getElementById('btn-score-report').addEventListener('click', openScoreModal);
+    document.getElementById('btn-close-score').addEventListener('click', closeScoreModal);
+    document.getElementById('btn-close-score-x').addEventListener('click', closeScoreModal);
+    document.getElementById('btn-score-review-wrong').addEventListener('click', () => {
+      closeScoreModal();
+      clearCooldownTimer();
+      state.filter = 'wrong';
+      const list = getFilteredQuestions();
+      if (list.length > 0) state.currentId = list[0].id;
+      render();
+    });
+
+    document.querySelectorAll('.test-switch-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTest(btn.dataset.test));
+    });
+
+
+    function updateSyncModalInfo() {
+      const modeMap = {
+        supabase: 'Supabase 雲端資料庫（永久同步）',
+        'local-file': '本機後端檔案 (.data/progress.json)',
+        memory: 'Vercel 暫存記憶體（建議設定 Supabase 永久儲存）',
+        checking: '檢查中...'
+      };
+      const modeEl = document.getElementById('sync-storage-mode');
+      const timeEl = document.getElementById('sync-last-time');
+      const inputEl = document.getElementById('sync-profile-input');
+      if (modeEl) modeEl.textContent = modeMap[backendStorageMode] || backendStorageMode;
+      if (timeEl) timeEl.textContent = lastSyncedAt ? new Date(lastSyncedAt).toLocaleString() : '尚未同步';
+      if (inputEl) inputEl.value = profileId;
+    }
+
+    document.getElementById('btn-sync-modal').addEventListener('click', () => {
+      updateSyncModalInfo();
+      document.getElementById('sync-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-sync').addEventListener('click', () => document.getElementById('sync-modal').classList.add('hidden'));
+    document.getElementById('btn-close-sync-x').addEventListener('click', () => document.getElementById('sync-modal').classList.add('hidden'));
+    document.getElementById('btn-copy-profile').addEventListener('click', async () => {
+      const val = document.getElementById('sync-profile-input').value.trim();
+      try {
+        await navigator.clipboard.writeText(val);
+        showCheerToast('📋', '已複製同步代碼！', 'Copied sync code: ' + val);
+      } catch (e) {}
+    });
+    document.getElementById('btn-apply-profile').addEventListener('click', async () => {
+      const val = document.getElementById('sync-profile-input').value.trim();
+      if (!/^[a-zA-Z0-9_-]+$/.test(val)) {
+        alert('同步代碼僅能包含英文字母、數字、底線 (_) 與連字號 (-)');
+        return;
+      }
+      profileId = val;
+      try { localStorage.setItem('toeic_profile_id', profileId); } catch (e) {}
+      document.getElementById('sync-modal').classList.add('hidden');
+      loadTestState(activeTestId);
+      await loadProgressFromCloud(activeTestId);
+      render();
+      showCheerToast('☁️', '已切換同步代碼並讀取雲端進度！', 'Profile switched to ' + profileId);
+    });
+    document.getElementById('btn-pull-cloud').addEventListener('click', async () => {
+      await loadProgressFromCloud(activeTestId);
+      updateSyncModalInfo();
+      render();
+      showCheerToast('🔄', '已從雲端重新拉取最新進度！', 'Synced from backend');
+    });
+
+    async function initApp() {
+      updateTestSwitcherUI();
+      document.getElementById('app-container').innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">⏳ 正在從後端載入題庫與雲端進度...</div>';
+      try {
+        const [bank] = await Promise.all([
+          fetchTestBank(activeTestId),
+          fetch('/api/health').then(r => r.json()).then(h => { backendStorageMode = h.storage || 'unknown'; }).catch(() => {})
+        ]);
+        PASSAGES = bank.passages;
+        QUESTIONS = bank.questions;
+        DIAGNOSTICS = bank.diagnostics;
+        loadTestState(activeTestId);
+        await loadProgressFromCloud(activeTestId);
+        render();
+      } catch (err) {
+        document.getElementById('app-container').innerHTML = '<div class="bg-rose-50 rounded-2xl p-6 text-center text-sm text-rose-700 border border-rose-200">無法連線至後端 API：' + err.message + '</div>';
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
