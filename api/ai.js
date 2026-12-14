@@ -5,7 +5,7 @@ import {
   readJsonBody
 } from './_lib/storage.js';
 
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-4-hydrogen';
 
 function buildSystemInstruction(questionContext) {
   const base = [
