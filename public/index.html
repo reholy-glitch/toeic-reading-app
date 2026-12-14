@@ -2290,20 +2290,24 @@
       } catch (e) {}
     }
 
-    function openAiTutorDrawer(qid = null) {
+    function openAiTutorDrawer(qid = null, autoFocus = true) {
       if (qid) aiFocusQid = qid;
       document.getElementById('ai-tutor-drawer').classList.remove('hidden');
       document.getElementById('btn-ai-fab').classList.add('hidden');
       document.body.classList.add('ai-open');
+      try { localStorage.setItem('toeic_ken_ai_drawer_open', 'true'); } catch (e) {}
       refreshAiStatus();
       renderAiMessages();
-      setTimeout(() => document.getElementById('ai-chat-input')?.focus(), 50);
+      if (autoFocus) {
+        setTimeout(() => document.getElementById('ai-chat-input')?.focus(), 50);
+      }
     }
 
     function closeAiTutorDrawer() {
       document.getElementById('ai-tutor-drawer').classList.add('hidden');
       document.getElementById('btn-ai-fab').classList.remove('hidden');
       document.body.classList.remove('ai-open');
+      try { localStorage.setItem('toeic_ken_ai_drawer_open', 'false'); } catch (e) {}
     }
 
     function toggleAiTutorDrawer() {
@@ -2512,6 +2516,13 @@
         loadTestState(activeTestId);
         await loadProgressFromCloud(activeTestId);
         render();
+        let shouldOpenAi = true;
+        try {
+          shouldOpenAi = localStorage.getItem('toeic_ken_ai_drawer_open') !== 'false';
+        } catch (e) {}
+        if (shouldOpenAi) {
+          openAiTutorDrawer(state.currentId, false);
+        }
       } catch (err) {
         document.getElementById('app-container').innerHTML = '<div class="bg-rose-50 rounded-2xl p-6 text-center text-sm text-rose-700 border border-rose-200">載入失敗：' + err.message + '</div>';
       }

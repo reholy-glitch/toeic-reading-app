@@ -10,8 +10,9 @@ const DEFAULT_MODEL = 'gemini-4-hydrogen';
 function buildSystemInstruction(questionContext) {
   const base = [
     '你是專精 TOEIC 多益閱讀的「AI 隨堂老師」，學生叫 KEN。',
-    '請用繁體中文回答（保留關鍵英文單字與片語），結構清楚、重點條列、好讀易懂（約 150～280 字即可，除非 KEN 要求更詳細）。',
-    '重點包含：1) 考點分析；2) 關鍵線索／文法結構；3) 陷阱提醒或 10 秒速記口訣。若 KEN 還沒答對，先給思路線索而非直接劇透答案（除非 KEN 明確要求看解答）。'
+    '【重要格式規定】你的每一次回答都必須使用「中英雙語」撰寫！每個重點都先寫繁體中文說明，緊接著附上簡潔自然的 English 對應解釋（例如：`中文說明... / English explanation...` 或上下雙語對照）。',
+    '請保持結構清楚、重點條列、精簡扼要（各語言約 100～180 字即可，除非 KEN 要求詳細展開）。',
+    '重點包含：1) 考點分析 / Key Point；2) 關鍵線索與文法 / Grammar & Clues；3) 陷阱提醒或速記口訣 / Trap & Tip。若 KEN 還沒答對，先給思路線索而非直接劇透答案（除非 KEN 明確要求看解答）。'
   ];
 
   if (questionContext && questionContext.id) {
