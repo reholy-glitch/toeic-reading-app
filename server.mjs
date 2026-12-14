@@ -2,8 +2,10 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import healthHandler from './api/health.js';
+import authHandler from './api/auth.js';
 import testsHandler from './api/tests.js';
 import progressHandler from './api/progress.js';
+import logsHandler from './api/logs.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
@@ -20,8 +22,10 @@ const MIME_TYPES = {
 
 const API_ROUTES = {
   '/api/health': healthHandler,
+  '/api/auth': authHandler,
   '/api/tests': testsHandler,
-  '/api/progress': progressHandler
+  '/api/progress': progressHandler,
+  '/api/logs': logsHandler
 };
 
 function enhanceResponse(res) {

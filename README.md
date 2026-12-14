@@ -1,39 +1,37 @@
-# TOEIC Reading 互動練習平台（前後端全端版）
+# TOEIC Reading 互動練習平台（KEN 專屬全端版）
 
-本專案將 TOEIC Reading Q101–200 互動練習網頁升級為支援 **線上瀏覽 + 後端 API + 雲端資料庫同步** 的全端架構，可直接部署於 **Vercel** 並搭配 **Supabase** 實現跨裝置作答進度同步與題庫管理。
+本專案為專為 **KEN** 設計的 TOEIC Reading Q101–200 互動練習平台，包含專屬登入保護、全狀態存檔與完整操作紀錄追蹤，並支援部署於 **Vercel + Supabase**。
+
+## 核心功能
+
+- **KEN 專屬登入保護**：進入網站需先登入 `KEN`（預設密碼 `ken950`，可透過環境變數 `KEN_PASSWORD` 自訂），未登入無法存取題庫、存檔與紀錄 API。
+- **全方位學習存檔**：作答紀錄、錯題重測佇列、連對數、目前題號、篩選分類與檢視模式皆自動存檔。
+- **完整操作紀錄時間軸（Activity Logs）**：記錄登入、登出、切回測驗、作答對錯、診斷作答、跳題、篩選與重置等所有操作，可於右上角「📜 操作紀錄」檢視。
 
 ## 專案結構
 
-- `public/index.html`：前端互動介面（支援雲端同步代碼、自動同步進度與離線快取降級）
-- `api/tests.js`：取得測驗清單與題庫解析 API（優先讀取 Supabase，若未設定則自動使用 `data/*.json`）
-- `api/progress.js`：跨裝置同步作答紀錄、連對數與錯題佇列 API（`GET` / `POST` / `DELETE`）
-- `api/health.js`：後端健康檢查與儲存引擎狀態
-- `data/test2.json`、`data/test3.json`：TEST 2 與 TEST 3 題庫與解析資料（各 100 題）
-- `supabase/schema.sql`：Supabase PostgreSQL 建表 SQL
-- `scripts/seed-supabase.mjs`：將本機題庫匯入 Supabase 的腳本
+- `public/index.html`：前端互動介面（含登入畫面、雲端存檔狀態與操作紀錄面板）
+- `api/auth.js`：KEN 身份驗證與 HMAC-SHA256 Session 管理
+- `api/tests.js`：取得測驗清單與題庫解析（需登入）
+- `api/progress.js`：KEN 的學習進度與 UI 狀態讀寫（需登入）
+- `api/logs.js`：KEN 的所有操作紀錄寫入與查詢（需登入）
+- `api/health.js`：後端健康檢查
+- `supabase/schema.sql`：Supabase PostgreSQL 建表 SQL（含 `toeic_tests`、`toeic_progress`、`toeic_activity_logs`）
 - `server.mjs`：本機開發伺服器（`npm start`）
 
 ## 本機啟動
-
-需要 Node.js 18+（無需安裝任何第三方套件）：
 
 ```bash
 npm start
 ```
 
-啟動後開啟瀏覽器前往 `http://localhost:3000`。
+啟動後開啟 `http://localhost:3000`，以帳號 `KEN`、密碼 `ken950` 登入。
 
-## 線上部署（Vercel + Supabase）
+## 線上部署環境變數（Vercel）
 
-1. **建立 Supabase 專案**（可選，未設定時後端會以暫存記憶體運行）：
-   - 在 Supabase Dashboard 的 **SQL Editor** 執行 `supabase/schema.sql`。
-   - 執行匯入題庫指令（需設定 `SUPABASE_URL` 與 `SUPABASE_SERVICE_ROLE_KEY`）：
-     ```bash
-     npm run seed
-     ```
-2. **部署至 Vercel**：
-   - 前往 [Vercel](https://vercel.com) 匯入此 GitHub Repository。
-   - 若有使用 Supabase，於 Vercel 專案 **Settings → Environment Variables** 加入：
-     - `SUPABASE_URL`
-     - `SUPABASE_SERVICE_ROLE_KEY`（或 `SUPABASE_ANON_KEY`）
-   - 點擊 **Deploy** 即可在線上瀏覽與同步作答進度。
+| 變數名稱 | 說明 |
+| --- | --- |
+| `KEN_PASSWORD` | 自訂 KEN 登入密碼（選填，預設 `ken950`） |
+| `AUTH_SECRET` | Session 簽章密鑰（建議於正式環境設定隨機長字串） |
+| `SUPABASE_URL` | Supabase 專案 URL（設定後啟用永久雲端存檔與操作紀錄） |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase Service Role Key |

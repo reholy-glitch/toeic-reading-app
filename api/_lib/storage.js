@@ -3,16 +3,15 @@ import path from 'node:path';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const IS_VERCEL = Boolean(process.env.VERCEL);
-const LOCAL_PROGRESS_DIR = IS_VERCEL
+const LOCAL_DIR = IS_VERCEL
   ? '/tmp/toeic-reading-progress'
   : path.resolve(process.cwd(), '.data');
-const LOCAL_PROGRESS_FILE = path.join(LOCAL_PROGRESS_DIR, 'progress.json');
+const LOCAL_PROGRESS_FILE = path.join(LOCAL_DIR, 'progress.json');
+const LOCAL_LOGS_FILE = path.join(LOCAL_DIR, 'activity_logs.json');
 
-const memoryStore = new Map();
+const memoryProgressStore = new Map();
+const memoryLogsStore = [];
 
-/**
- * 取得目前的 Supabase 設定（若有環境變數則啟用雲端資料庫）。
- */
 export function getSupabaseConfig() {
   const url = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
   const key =
@@ -23,38 +22,23 @@ export function getSupabaseConfig() {
   return { url, key };
 }
 
-/**
- * 判斷目前實際運作的儲存模式。
- */
 export function getStorageMode() {
   if (getSupabaseConfig()) return 'supabase';
   if (IS_VERCEL) return 'memory';
   return 'local-file';
 }
 
-/**
- * 驗證識別碼格式（僅允許英數字、底線與連字號）。
- */
 export function sanitizeId(raw, fallback = '') {
   if (typeof raw !== 'string') return fallback;
   const cleaned = raw.trim().slice(0, 64);
   return /^[a-zA-Z0-9_-]+$/.test(cleaned) ? cleaned : fallback;
 }
 
-/**
- * 解析 HTTP Request Body（相容 Vercel 與本機 Node http）。
- */
 export async function readJsonBody(req) {
-  if (req.body && typeof req.body === 'object') {
-    return req.body;
-  }
-  if (typeof req.body === 'string') {
-    return JSON.parse(req.body);
-  }
+  if (req.body && typeof req.body === 'object') return req.body;
+  if (typeof req.body === 'string') return JSON.parse(req.body);
   const chunks = [];
-  for await (const chunk of req) {
-    chunks.push(chunk);
-  }
+  for await (const chunk of req) chunks.push(chunk);
   const raw = Buffer.concat(chunks).toString('utf8').trim();
   if (!raw) return {};
   return JSON.parse(raw);
@@ -93,19 +77,16 @@ function readLocalTestFile(testId) {
 
 function listLocalTests() {
   if (!fs.existsSync(DATA_DIR)) return [];
-  const files = fs.readdirSync(DATA_DIR).filter((f) => f.endsWith('.json'));
-  return files
+  return fs
+    .readdirSync(DATA_DIR)
+    .filter((f) => f.endsWith('.json'))
     .map((file) => {
       try {
-        const data = JSON.parse(
-          fs.readFileSync(path.join(DATA_DIR, file), 'utf8')
-        );
+        const data = JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'));
         return {
           id: data.id || file.replace(/\.json$/, ''),
           label: data.label || data.id || file,
-          questionCount: Array.isArray(data.questions)
-            ? data.questions.length
-            : 0
+          questionCount: Array.isArray(data.questions) ? data.questions.length : 0
         };
       } catch {
         return null;
@@ -115,9 +96,6 @@ function listLocalTests() {
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
-/**
- * 取得測驗清單（優先讀取 Supabase，若未設定或無資料則退回本機 JSON）。
- */
 export async function getTestList() {
   if (getSupabaseConfig()) {
     try {
@@ -138,15 +116,9 @@ export async function getTestList() {
       console.warn('從 Supabase 讀取測驗清單失敗，改用本機題庫:', err.message);
     }
   }
-  return {
-    source: 'local-json',
-    tests: listLocalTests()
-  };
+  return { source: 'local-json', tests: listLocalTests() };
 }
 
-/**
- * 取得單一測驗完整題庫（passages, questions, diagnostics）。
- */
 export async function getTestBank(testId) {
   const safeId = sanitizeId(testId);
   if (!safeId) return null;
@@ -169,9 +141,7 @@ export async function getTestBank(testId) {
 }
 
 function readProgressStore() {
-  if (IS_VERCEL) {
-    return Object.fromEntries(memoryStore.entries());
-  }
+  if (IS_VERCEL) return Object.fromEntries(memoryProgressStore.entries());
   try {
     if (!fs.existsSync(LOCAL_PROGRESS_FILE)) return {};
     return JSON.parse(fs.readFileSync(LOCAL_PROGRESS_FILE, 'utf8'));
@@ -182,19 +152,14 @@ function readProgressStore() {
 
 function writeProgressStore(store) {
   if (IS_VERCEL) {
-    memoryStore.clear();
-    for (const [k, v] of Object.entries(store)) {
-      memoryStore.set(k, v);
-    }
+    memoryProgressStore.clear();
+    for (const [k, v] of Object.entries(store)) memoryProgressStore.set(k, v);
     return;
   }
-  fs.mkdirSync(LOCAL_PROGRESS_DIR, { recursive: true });
+  fs.mkdirSync(LOCAL_DIR, { recursive: true });
   fs.writeFileSync(LOCAL_PROGRESS_FILE, JSON.stringify(store, null, 2));
 }
 
-/**
- * 讀取特定使用者代碼與測驗的雲端進度。
- */
 export async function getProgress(profileId, testId) {
   const pId = sanitizeId(profileId);
   const tId = sanitizeId(testId);
@@ -202,7 +167,7 @@ export async function getProgress(profileId, testId) {
 
   if (getSupabaseConfig()) {
     const rows = await supabaseFetch(
-      `toeic_progress?profile_id=eq.${encodeURIComponent(pId)}&test_id=eq.${encodeURIComponent(tId)}&select=records,retry_queue,streak,best_streak,updated_at&limit=1`
+      `toeic_progress?profile_id=eq.${encodeURIComponent(pId)}&test_id=eq.${encodeURIComponent(tId)}&select=records,retry_queue,streak,best_streak,ui_state,updated_at&limit=1`
     );
     if (!Array.isArray(rows) || rows.length === 0) {
       return { storage: 'supabase', data: null };
@@ -215,46 +180,45 @@ export async function getProgress(profileId, testId) {
         retryQueue: Array.isArray(row.retry_queue) ? row.retry_queue : [],
         streak: Number(row.streak) || 0,
         bestStreak: Number(row.best_streak) || 0,
+        uiState: row.ui_state && typeof row.ui_state === 'object' ? row.ui_state : {},
         updatedAt: row.updated_at
       }
     };
   }
 
   const store = readProgressStore();
-  const key = `${pId}:${tId}`;
   return {
     storage: getStorageMode(),
-    data: store[key] || null
+    data: store[`${pId}:${tId}`] || null
   };
 }
 
-/**
- * 儲存特定使用者代碼與測驗的進度。
- */
 export async function saveProgress(profileId, testId, payload) {
   const pId = sanitizeId(profileId);
   const tId = sanitizeId(testId);
   if (!pId || !tId) throw new Error('無效的 profileId 或 testId');
 
+  const uiState = payload.uiState && typeof payload.uiState === 'object'
+    ? {
+        filter: String(payload.uiState.filter || 'all').slice(0, 20),
+        mode: String(payload.uiState.mode || 'focus').slice(0, 20),
+        currentId: Number(payload.uiState.currentId) || 101
+      }
+    : {};
+
   const cleanData = {
-    records:
-      payload.records && typeof payload.records === 'object'
-        ? payload.records
-        : {},
+    records: payload.records && typeof payload.records === 'object' ? payload.records : {},
     retryQueue: Array.isArray(payload.retryQueue) ? payload.retryQueue : [],
     streak: Number.isFinite(Number(payload.streak)) ? Number(payload.streak) : 0,
-    bestStreak: Number.isFinite(Number(payload.bestStreak))
-      ? Number(payload.bestStreak)
-      : 0,
+    bestStreak: Number.isFinite(Number(payload.bestStreak)) ? Number(payload.bestStreak) : 0,
+    uiState,
     updatedAt: new Date().toISOString()
   };
 
   if (getSupabaseConfig()) {
     await supabaseFetch('toeic_progress?on_conflict=profile_id,test_id', {
       method: 'POST',
-      headers: {
-        Prefer: 'resolution=merge-duplicates,return=minimal'
-      },
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify({
         profile_id: pId,
         test_id: tId,
@@ -262,6 +226,7 @@ export async function saveProgress(profileId, testId, payload) {
         retry_queue: cleanData.retryQueue,
         streak: cleanData.streak,
         best_streak: cleanData.bestStreak,
+        ui_state: cleanData.uiState,
         updated_at: cleanData.updatedAt
       })
     });
@@ -274,9 +239,6 @@ export async function saveProgress(profileId, testId, payload) {
   return { storage: getStorageMode(), data: cleanData };
 }
 
-/**
- * 清除特定使用者代碼與測驗的進度。
- */
 export async function deleteProgress(profileId, testId) {
   const pId = sanitizeId(profileId);
   const tId = sanitizeId(testId);
@@ -294,4 +256,85 @@ export async function deleteProgress(profileId, testId) {
   delete store[`${pId}:${tId}`];
   writeProgressStore(store);
   return { storage: getStorageMode(), deleted: true };
+}
+
+function readLocalLogs() {
+  if (IS_VERCEL) return [...memoryLogsStore];
+  try {
+    if (!fs.existsSync(LOCAL_LOGS_FILE)) return [];
+    const parsed = JSON.parse(fs.readFileSync(LOCAL_LOGS_FILE, 'utf8'));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalLogs(logs) {
+  const trimmed = logs.slice(-2000);
+  if (IS_VERCEL) {
+    memoryLogsStore.length = 0;
+    memoryLogsStore.push(...trimmed);
+    return;
+  }
+  fs.mkdirSync(LOCAL_DIR, { recursive: true });
+  fs.writeFileSync(LOCAL_LOGS_FILE, JSON.stringify(trimmed, null, 2));
+}
+
+export async function appendActivityLogs(profileId, entries) {
+  const pId = sanitizeId(profileId, 'KEN');
+  const normalized = (Array.isArray(entries) ? entries : [entries])
+    .filter((e) => e && typeof e.action === 'string')
+    .map((e) => ({
+      profile_id: pId,
+      action: String(e.action).trim().slice(0, 64),
+      test_id: sanitizeId(e.testId || '', '') || null,
+      question_id: Number.isFinite(Number(e.questionId)) ? Number(e.questionId) : null,
+      details: e.details && typeof e.details === 'object' ? e.details : {},
+      created_at: e.createdAt && !Number.isNaN(Date.parse(e.createdAt))
+        ? new Date(e.createdAt).toISOString()
+        : new Date().toISOString()
+    }));
+
+  if (normalized.length === 0) {
+    return { storage: getStorageMode(), inserted: 0 };
+  }
+
+  if (getSupabaseConfig()) {
+    await supabaseFetch('toeic_activity_logs', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify(normalized)
+    });
+    return { storage: 'supabase', inserted: normalized.length };
+  }
+
+  const existing = readLocalLogs();
+  existing.push(...normalized);
+  writeLocalLogs(existing);
+  return { storage: getStorageMode(), inserted: normalized.length };
+}
+
+export async function getActivityLogs(profileId, { limit = 150, testId = '' } = {}) {
+  const pId = sanitizeId(profileId, 'KEN');
+  const safeLimit = Math.min(Math.max(Number(limit) || 100, 1), 500);
+  const safeTestId = sanitizeId(testId || '', '');
+
+  if (getSupabaseConfig()) {
+    let query = `toeic_activity_logs?profile_id=eq.${encodeURIComponent(pId)}&order=created_at.desc&limit=${safeLimit}`;
+    if (safeTestId) {
+      query += `&test_id=eq.${encodeURIComponent(safeTestId)}`;
+    }
+    const rows = await supabaseFetch(query);
+    return {
+      storage: 'supabase',
+      logs: Array.isArray(rows) ? rows : []
+    };
+  }
+
+  const all = readLocalLogs()
+    .filter((item) => item.profile_id === pId && (!safeTestId || item.test_id === safeTestId))
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .slice(0, safeLimit);
+
+  return { storage: getStorageMode(), logs: all };
 }
