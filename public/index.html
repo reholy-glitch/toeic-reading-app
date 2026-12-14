@@ -74,7 +74,24 @@
     }
     .typing-caret {
       border-bottom: 2px solid #7c3aed;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
       animation: typingCaretBlink 0.9s infinite;
+    }
+    @keyframes comboPop {
+      0% { opacity: 0; transform: translateY(6px) scale(0.75); }
+      35% { opacity: 1; transform: translateY(-4px) scale(1.12); }
+      100% { opacity: 0; transform: translateY(-18px) scale(1); }
+    }
+    .combo-float-badge {
+      animation: comboPop 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes unlockGlow {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); transform: scale(0.985); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); transform: scale(1.01); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); transform: scale(1); }
+    }
+    .unlock-glow {
+      animation: unlockGlow 0.55s ease-out;
     }
     body {
       transition: padding 0.2s ease;
@@ -1513,40 +1530,68 @@
         const now = audioCtx.currentTime;
 
         if (type === 'hit') {
+          const combo = typingRuntime[state.currentId]?.combo || 0;
+          // 機械青軸雙層音色：主音調隨連擊攀升 + 高頻清脆 click
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(760 + Math.min(400, (typingRuntime[state.currentId]?.combo || 0) * 12), now);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+          osc.frequency.setValueAtTime(780 + Math.min(480, combo * 14), now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
-          osc.stop(now + 0.035);
-        } else if (type === 'error') {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(170, now);
-          osc.frequency.linearRampToValueAtTime(120, now + 0.08);
-          gain.gain.setValueAtTime(0.07, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.095);
-        } else if (type === 'unlock') {
-          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          osc.stop(now + 0.04);
+
+          const clickOsc = audioCtx.createOscillator();
+          const clickGain = audioCtx.createGain();
+          clickOsc.type = 'sine';
+          clickOsc.frequency.setValueAtTime(2200, now);
+          clickOsc.frequency.exponentialRampToValueAtTime(900, now + 0.012);
+          clickGain.gain.setValueAtTime(0.05, now);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.014);
+          clickOsc.connect(clickGain);
+          clickGain.connect(audioCtx.destination);
+          clickOsc.start(now);
+          clickOsc.stop(now + 0.015);
+        } else if (type === 'milestone') {
+          [880, 1318.5].forEach((freq, idx) => {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+            gain.gain.setValueAtTime(0.09, now + idx * 0.045);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.14);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.045);
+            osc.stop(now + idx * 0.045 + 0.15);
+          });
+        } else if (type === 'error') {
+          [185, 130].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+            gain.gain.setValueAtTime(0.075, now + idx * 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.07);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.04);
+            osc.stop(now + idx * 0.04 + 0.075);
+          });
+        } else if (type === 'unlock') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
             osc.frequency.setValueAtTime(freq, now + idx * 0.055);
-            gain.gain.setValueAtTime(0.08, now + idx * 0.055);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.16);
+            gain.gain.setValueAtTime(0.11, now + idx * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.22);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start(now + idx * 0.055);
-            osc.stop(now + idx * 0.055 + 0.17);
+            osc.stop(now + idx * 0.055 + 0.23);
           });
         }
       } catch (e) {}
@@ -1645,9 +1690,9 @@
 
       if (rt.unlocked) {
         return `
-          <div class="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
+          <div class="unlock-glow mb-4 rounded-xl bg-emerald-50 border-2 border-emerald-300 px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
             <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-800">
-              <span>⌨️ 打字解鎖成功！</span>
+              <span>✨ ⌨️ 打字解鎖成功！</span>
               <span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700 text-[11px]">⚡ ${rt.wpm} WPM</span>
               <span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700 text-[11px]">🎯 ${rt.accuracy}%</span>
               <span class="px-2 py-0.5 rounded-full bg-white border border-orange-200 text-orange-700 text-[11px]">🔥 ${rt.maxCombo} Combo</span>
@@ -1658,7 +1703,8 @@
       }
 
       return `
-        <div id="typing-arena-${q.id}" class="mb-4 rounded-2xl bg-gradient-to-br from-violet-50 via-white to-sky-50 border-2 border-violet-200 p-4 space-y-3 shadow-2xs cursor-text" onclick="document.getElementById('typing-mobile-input')?.focus()">
+        <div id="typing-arena-${q.id}" class="relative mb-4 rounded-2xl bg-gradient-to-br from-violet-50 via-white to-sky-50 border-2 border-violet-200 p-4 space-y-3 shadow-2xs cursor-text" onclick="document.getElementById('typing-mobile-input')?.focus()">
+          <div id="typing-fx-${q.id}" class="pointer-events-none absolute right-4 top-2 z-10"></div>
           <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
             <div class="flex items-center gap-1.5 font-bold text-violet-900">
               <span>⌨️ 打字解鎖挑戰</span>
@@ -1704,12 +1750,33 @@
       }
       if (wpmEl) wpmEl.textContent = `⚡ ${rt.wpm} WPM`;
       if (accEl) accEl.textContent = `🎯 ${rt.accuracy}%`;
-      if (comboEl) comboEl.textContent = `🔥 x${rt.combo}`;
+      if (comboEl) {
+        comboEl.textContent = `🔥 x${rt.combo}`;
+        if (rt.combo >= 50) {
+          comboEl.className = 'px-2 py-0.5 rounded-md bg-gradient-to-r from-amber-400 via-rose-500 to-violet-600 text-white font-extrabold shadow-sm';
+        } else if (rt.combo >= 25) {
+          comboEl.className = 'px-2 py-0.5 rounded-md bg-violet-600 text-white font-bold ring-2 ring-violet-300';
+        } else if (rt.combo >= 10) {
+          comboEl.className = 'px-2 py-0.5 rounded-md bg-rose-500 text-white font-bold';
+        } else {
+          comboEl.className = 'px-2 py-0.5 rounded-md bg-orange-50 border border-orange-200 text-orange-700 font-bold';
+        }
+      }
       if (isError && arenaEl) {
         arenaEl.classList.remove('typing-shake');
         void arenaEl.offsetWidth;
         arenaEl.classList.add('typing-shake');
       }
+    }
+
+    function spawnComboFx(qid, combo) {
+      const fx = document.getElementById(`typing-fx-${qid}`);
+      if (!fx) return;
+      const badge = document.createElement('span');
+      badge.className = 'combo-float-badge inline-block px-2.5 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-md';
+      badge.textContent = combo >= 50 ? `👑 ${combo} GODLIKE!` : (combo >= 25 ? `⚡ ${combo} COMBO!` : `🔥 ${combo} HIT!`);
+      fx.innerHTML = '';
+      fx.appendChild(badge);
     }
 
     function handleTypingChar(q, ch) {
@@ -1737,8 +1804,11 @@
           rt.unlocked = true;
           if (rt.wpm > state.bestWpm) state.bestWpm = rt.wpm;
           playTypingSound('unlock');
-          if ((rt.accuracy === 100 || rt.wpm >= 55) && typeof confetti === 'function') {
-            try { confetti({ particleCount: 28, spread: 50, origin: { y: 0.72 }, disableForReducedMotion: true }); } catch (e) {}
+          if ((rt.accuracy >= 95 || rt.wpm >= 45) && typeof confetti === 'function') {
+            try {
+              confetti({ particleCount: 36, angle: 60, spread: 55, origin: { x: 0.15, y: 0.72 }, disableForReducedMotion: true });
+              confetti({ particleCount: 36, angle: 120, spread: 55, origin: { x: 0.85, y: 0.72 }, disableForReducedMotion: true });
+            } catch (e) {}
           }
           recordActivity('typing_unlock', q.id, {
             wpm: rt.wpm,
@@ -1749,7 +1819,12 @@
           render();
           return;
         }
-        playTypingSound('hit');
+        if ([10, 25, 50, 75, 100].includes(rt.combo)) {
+          playTypingSound('milestone');
+          spawnComboFx(q.id, rt.combo);
+        } else {
+          playTypingSound('hit');
+        }
         updateTypingArenaDOM(q, false);
       } else {
         rt.wrongCount++;
