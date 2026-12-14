@@ -1346,7 +1346,7 @@
               ← 上一題 Prev ${prevQ ? `(${prevQ.id})` : ''}
             </button>
             <span class="text-xs font-medium text-slate-500 text-center">
-              ${currentIndex + 1} / ${list.length} · 鍵盤 Keys: A–D / ← →
+              ${currentIndex + 1} / ${list.length} · 鍵盤 Keys: 1–4 / ← →
             </span>
             <button type="button" id="btn-next" ${!nextQ ? 'disabled' : ''}
               class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
@@ -1938,9 +1938,8 @@
 
       const q = list[idx];
       const rec = getRecord(q.id);
-      const key = e.key.toUpperCase();
-      if (['A', 'B', 'C', 'D'].includes(key)) {
-        const slotIdx = ['A', 'B', 'C', 'D'].indexOf(key);
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const slotIdx = ['1', '2', '3', '4'].indexOf(e.key);
         const origKey = rec.optionOrder[slotIdx];
         handleSelectOption(q.id, origKey);
       } else if (e.key === 'ArrowRight' && idx < list.length - 1) {
