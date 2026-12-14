@@ -160,7 +160,7 @@
               <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
                 閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
               </h1>
-              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.2</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.3</span>
               <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
                 <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
                   TEST 2
@@ -1536,36 +1536,36 @@
           const gain = audioCtx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(780 + Math.min(480, combo * 14), now);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
-          osc.stop(now + 0.04);
+          osc.stop(now + 0.045);
 
           const clickOsc = audioCtx.createOscillator();
           const clickGain = audioCtx.createGain();
           clickOsc.type = 'sine';
           clickOsc.frequency.setValueAtTime(2200, now);
-          clickOsc.frequency.exponentialRampToValueAtTime(900, now + 0.012);
-          clickGain.gain.setValueAtTime(0.05, now);
-          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.014);
+          clickOsc.frequency.exponentialRampToValueAtTime(900, now + 0.015);
+          clickGain.gain.setValueAtTime(0.12, now);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
           clickOsc.connect(clickGain);
           clickGain.connect(audioCtx.destination);
           clickOsc.start(now);
-          clickOsc.stop(now + 0.015);
+          clickOsc.stop(now + 0.02);
         } else if (type === 'milestone') {
           [880, 1318.5].forEach((freq, idx) => {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(freq, now + idx * 0.045);
-            gain.gain.setValueAtTime(0.09, now + idx * 0.045);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.14);
+            gain.gain.setValueAtTime(0.18, now + idx * 0.045);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.16);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start(now + idx * 0.045);
-            osc.stop(now + idx * 0.045 + 0.15);
+            osc.stop(now + idx * 0.045 + 0.17);
           });
         } else if (type === 'error') {
           [185, 130].forEach((freq, idx) => {
@@ -1573,12 +1573,12 @@
             const gain = audioCtx.createGain();
             osc.type = 'sawtooth';
             osc.frequency.setValueAtTime(freq, now + idx * 0.04);
-            gain.gain.setValueAtTime(0.075, now + idx * 0.04);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.07);
+            gain.gain.setValueAtTime(0.16, now + idx * 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.08);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start(now + idx * 0.04);
-            osc.stop(now + idx * 0.04 + 0.075);
+            osc.stop(now + idx * 0.04 + 0.085);
           });
         } else if (type === 'unlock') {
           [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
@@ -1586,12 +1586,12 @@
             const gain = audioCtx.createGain();
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(freq, now + idx * 0.055);
-            gain.gain.setValueAtTime(0.11, now + idx * 0.055);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.22);
+            gain.gain.setValueAtTime(0.22, now + idx * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.25);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start(now + idx * 0.055);
-            osc.stop(now + idx * 0.055 + 0.23);
+            osc.stop(now + idx * 0.055 + 0.26);
           });
         }
       } catch (e) {}
@@ -1764,8 +1764,12 @@
       }
       if (isError && arenaEl) {
         arenaEl.classList.remove('typing-shake');
+        arenaEl.classList.add('border-rose-500', 'bg-rose-50/40');
         void arenaEl.offsetWidth;
         arenaEl.classList.add('typing-shake');
+        setTimeout(() => {
+          arenaEl.classList.remove('border-rose-500', 'bg-rose-50/40');
+        }, 220);
       }
     }
 
@@ -1804,7 +1808,7 @@
           rt.unlocked = true;
           if (rt.wpm > state.bestWpm) state.bestWpm = rt.wpm;
           playTypingSound('unlock');
-          if ((rt.accuracy >= 95 || rt.wpm >= 45) && typeof confetti === 'function') {
+          if (typeof confetti === 'function') {
             try {
               confetti({ particleCount: 36, angle: 60, spread: 55, origin: { x: 0.15, y: 0.72 }, disableForReducedMotion: true });
               confetti({ particleCount: 36, angle: 120, spread: 55, origin: { x: 0.85, y: 0.72 }, disableForReducedMotion: true });
@@ -1819,7 +1823,7 @@
           render();
           return;
         }
-        if ([10, 25, 50, 75, 100].includes(rt.combo)) {
+        if (rt.combo > 0 && rt.combo % 5 === 0) {
           playTypingSound('milestone');
           spawnComboFx(q.id, rt.combo);
         } else {
