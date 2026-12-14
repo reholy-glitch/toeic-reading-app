@@ -133,28 +133,39 @@
   <!-- Top Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <div class="px-2.5 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs tracking-wide shadow-sm">
-          TOEIC
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
-              閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
-            </h1>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.2</span>
-            <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
-              <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
-                TEST 2
-              </button>
-              <button type="button" data-test="test3" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition bg-blue-600 text-white shadow-2xs">
-                TEST 3
-              </button>
-            </div>
+      <div class="flex items-center gap-2.5 flex-wrap w-full justify-between">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="px-2.5 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs tracking-wide shadow-sm">
+            TOEIC
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500">
-            <span id="active-test-subtitle" class="font-semibold text-blue-700">TEST 3</span> · Part 5 (101–140) · Part 6 (141–152) · Part 7 閱讀測驗 Reading Comprehension (153–200)
-          </p>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+                閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
+              </h1>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.2</span>
+              <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
+                <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                  TEST 2
+                </button>
+                <button type="button" data-test="test3" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition bg-blue-600 text-white shadow-2xs">
+                  TEST 3
+                </button>
+              </div>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500">
+              <span id="active-test-subtitle" class="font-semibold text-blue-700">TEST 3</span> · Part 5 (101–140) · Part 6 (141–152) · Part 7 閱讀測驗 Reading Comprehension (153–200)
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="header-user-badge" class="flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg text-xs font-bold text-blue-800">
+            <span>👤 KEN</span>
+          </div>
+          <button id="btn-logout" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-300 text-rose-700 bg-rose-50 hover:bg-rose-100 transition shadow-2xs">
+            🚪 登出 / 切換帳號
+          </button>
         </div>
       </div>
 
@@ -183,9 +194,6 @@
         <button id="btn-score-report" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-2xs">
           📊 成績報告 / Score
         </button>
-        <div id="header-user-badge" class="flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg text-xs font-bold text-blue-800">
-          <span>👤 KEN</span>
-        </div>
         <button id="btn-ai-header" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition shadow-2xs">
           🧑‍🏫 隨堂老師
         </button>
@@ -198,9 +206,6 @@
         </button>
         <button id="btn-reset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
           重新作答 / Reset
-        </button>
-        <button id="btn-logout" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 transition">
-          登出
         </button>
       </div>
     </div>
