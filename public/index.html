@@ -95,28 +95,36 @@
   <!-- KEN Exclusive Login Overlay -->
   <div id="login-overlay" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-200">
-      <div class="flex items-center gap-3 mb-5">
-        <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-sm shadow-md">
-          KEN
+      <div class="flex items-center gap-3 mb-4">
+        <div id="login-avatar" class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-sm shadow-md">
+          TOEIC
         </div>
         <div>
-          <h1 class="text-lg font-bold text-slate-900">KEN 專屬多益閱讀空間</h1>
+          <h1 class="text-lg font-bold text-slate-900">多益閱讀互動學習空間</h1>
           <p class="text-xs text-slate-500">TOEIC Reading Q101–200 · 個人學習存檔與操作紀錄</p>
         </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button type="button" id="btn-pick-ken" class="px-3 py-2 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-50 text-blue-800 transition">
+          👤 KEN（正式帳號）
+        </button>
+        <button type="button" id="btn-pick-test" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50 hover:border-amber-300 transition">
+          🧪 TEST（測試帳號）
+        </button>
       </div>
       <form id="login-form" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">使用者帳號 / Username</label>
-          <input id="login-username" type="text" value="KEN" readonly class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-100 text-slate-800 border border-slate-300 rounded-xl cursor-not-allowed" />
+          <input id="login-username" type="text" value="KEN" required class="w-full px-3.5 py-2.5 text-sm font-bold bg-white text-slate-800 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 uppercase" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">通行密碼 / Password</label>
-          <input id="login-password" type="password" required placeholder="請輸入 KEN 專屬密碼" autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <p class="text-[11px] text-slate-400 mt-1">支援透過 Vercel 環境變數 <code class="font-mono text-slate-600">KEN_PASSWORD</code> 隨時變更密碼。</p>
+          <input id="login-password" type="password" required placeholder="請輸入密碼" autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <p id="login-pwd-hint" class="text-[11px] text-slate-400 mt-1">正式帳號 <code class="font-mono text-slate-600">KEN</code> 與測試帳號 <code class="font-mono text-slate-600">TEST</code> 的存檔與紀錄完全隔離。</p>
         </div>
         <div id="login-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
         <button id="btn-login-submit" type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm">
-          登入並載入學習紀錄 / Sign In as KEN
+          登入並載入學習紀錄 / Sign In
         </button>
       </form>
     </div>
@@ -175,7 +183,7 @@
         <button id="btn-score-report" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-2xs">
           📊 成績報告 / Score
         </button>
-        <div class="flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg text-xs font-bold text-blue-800">
+        <div id="header-user-badge" class="flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg text-xs font-bold text-blue-800">
           <span>👤 KEN</span>
         </div>
         <button id="btn-ai-header" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition shadow-2xs">
@@ -466,8 +474,31 @@
     let syncDebounceTimer = null;
     let logsFlushTimer = null;
     let pendingLogs = [];
-    const profileId = 'KEN';
-    const LOGS_CACHE_KEY = 'toeic_ken_logs_cache';
+    let profileId = 'KEN';
+    function getLogsCacheKey() {
+      return `toeic_${profileId}_logs_cache`;
+    }
+    function getAiChatStorageKey() {
+      return `toeic_${profileId}_ai_threads_v1`;
+    }
+    function getTestStorageKey(testId) {
+      return `toeic_${profileId}_v3_${testId}`;
+    }
+    function setActiveUser(username) {
+      profileId = String(username || 'KEN').toUpperCase();
+      const badge = document.getElementById('header-user-badge');
+      if (badge) {
+        if (profileId === 'TEST') {
+          badge.className = 'flex items-center gap-1.5 bg-amber-100 border border-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-900';
+          badge.innerHTML = '<span>🧪 TEST（測試帳號）</span>';
+        } else {
+          badge.className = 'flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg text-xs font-bold text-blue-800';
+          badge.innerHTML = `<span>👤 ${escapeHtml(profileId)}</span>`;
+        }
+      }
+      Object.keys(typingRuntime).forEach(k => delete typingRuntime[k]);
+      aiThreads = loadAiThreads();
+    }
 
     function getAuthToken() {
       try { return localStorage.getItem('toeic_ken_token') || ''; } catch { return ''; }
@@ -489,7 +520,7 @@
 
     function loadCachedLogs() {
       try {
-        const raw = localStorage.getItem(LOGS_CACHE_KEY);
+        const raw = localStorage.getItem(getLogsCacheKey());
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
       } catch { return []; }
@@ -499,7 +530,7 @@
       try {
         const existing = loadCachedLogs();
         existing.unshift(entry);
-        localStorage.setItem(LOGS_CACHE_KEY, JSON.stringify(existing.slice(0, 500)));
+        localStorage.setItem(getLogsCacheKey(), JSON.stringify(existing.slice(0, 500)));
       } catch (e) {}
     }
 
@@ -576,7 +607,7 @@
         passages: data.passages || {},
         questions: Array.isArray(data.questions) ? data.questions : [],
         diagnostics: data.diagnostics || {},
-        storageKey: testId === 'test2' ? 'toeic_ken_v3_test2' : 'toeic_ken_v3_' + testId,
+        storageKey: getTestStorageKey(testId),
         loaded: true
       };
       return TEST_BANKS[testId];
@@ -729,7 +760,7 @@
       state.mode = 'focus';
       state.currentId = 101;
       try {
-        const key = TEST_BANKS[testId].storageKey;
+        const key = getTestStorageKey(testId);
         const saved = localStorage.getItem(key);
         if (saved) {
           const parsed = JSON.parse(saved);
@@ -787,7 +818,7 @@
         }
       };
       try {
-        const key = TEST_BANKS[activeTestId].storageKey;
+        const key = getTestStorageKey(activeTestId);
         localStorage.setItem(key, JSON.stringify(payload));
       } catch (e) {}
       scheduleCloudSync(activeTestId, payload);
@@ -846,7 +877,7 @@
               state.mode === 'focus' ? '清單模式 / List View' : '逐題模式 / Focus View';
             updateTypingToolbarUI();
             try {
-              localStorage.setItem(TEST_BANKS[testId].storageKey, JSON.stringify({
+              localStorage.setItem(getTestStorageKey(testId), JSON.stringify({
                 records: state.records,
                 retryQueue: state.retryQueue,
                 streak: state.streak,
@@ -2735,6 +2766,23 @@
       document.getElementById('login-overlay').classList.add('hidden');
     }
 
+    document.getElementById('btn-pick-ken').addEventListener('click', () => {
+      document.getElementById('login-username').value = 'KEN';
+      document.getElementById('login-password').value = '';
+      document.getElementById('btn-pick-ken').className = 'px-3 py-2 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-50 text-blue-800 transition';
+      document.getElementById('btn-pick-test').className = 'px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50 hover:border-amber-300 transition';
+      document.getElementById('login-pwd-hint').innerHTML = '正式帳號 <code class="font-mono text-slate-600">KEN</code> 與測試帳號 <code class="font-mono text-slate-600">TEST</code> 的存檔與紀錄完全隔離。';
+      document.getElementById('login-password').focus();
+    });
+
+    document.getElementById('btn-pick-test').addEventListener('click', () => {
+      document.getElementById('login-username').value = 'TEST';
+      document.getElementById('login-password').value = 'test1234';
+      document.getElementById('btn-pick-test').className = 'px-3 py-2 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-50 text-amber-900 transition';
+      document.getElementById('btn-pick-ken').className = 'px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:border-blue-300 transition';
+      document.getElementById('login-pwd-hint').innerHTML = '測試帳號預設密碼：<code class="font-mono text-amber-800 font-bold">test1234</code>（測試操作不會影響 KEN 正式資料）。';
+    });
+
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errEl = document.getElementById('login-error');
@@ -2754,22 +2802,23 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || '登入失敗');
         if (data.token) setAuthToken(data.token);
+        setActiveUser(data.username || username);
         document.getElementById('login-password').value = '';
         hideLoginOverlay();
-        appendCachedLog({ profile_id: 'KEN', action: 'login', test_id: activeTestId, details: { message: '使用者 KEN 登入系統' }, created_at: new Date().toISOString() });
+        appendCachedLog({ profile_id: profileId, action: 'login', test_id: activeTestId, details: { message: `使用者 ${profileId} 登入系統` }, created_at: new Date().toISOString() });
         await initApp();
       } catch (err) {
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = '登入並載入學習紀錄 / Sign In as KEN';
+        submitBtn.textContent = '登入並載入學習紀錄 / Sign In';
       }
     });
 
     document.getElementById('btn-logout').addEventListener('click', async () => {
       await flushActivityLogs();
-      appendCachedLog({ profile_id: 'KEN', action: 'logout', test_id: activeTestId, details: { message: '使用者 KEN 登出系統' }, created_at: new Date().toISOString() });
+      appendCachedLog({ profile_id: profileId, action: 'logout', test_id: activeTestId, details: { message: `使用者 ${profileId} 登出系統` }, created_at: new Date().toISOString() });
       try {
         await authFetch('/api/auth', {
           method: 'POST',
@@ -2793,13 +2842,13 @@
 
     function loadAiThreads() {
       try {
-        const raw = localStorage.getItem(AI_CHAT_STORAGE_KEY);
+        const raw = localStorage.getItem(getAiChatStorageKey());
         const parsed = raw ? JSON.parse(raw) : {};
         return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
       } catch { return {}; }
     }
 
-    let aiThreads = loadAiThreads();
+    let aiThreads = {};
 
     function getAiThreadKey() {
       const attach = document.getElementById('ai-attach-context')?.checked;
@@ -2817,7 +2866,7 @@
       const k = getAiThreadKey();
       aiThreads[k] = msgs.slice(-20);
       try {
-        localStorage.setItem(AI_CHAT_STORAGE_KEY, JSON.stringify(aiThreads));
+        localStorage.setItem(getAiChatStorageKey(), JSON.stringify(aiThreads));
       } catch (e) {}
     }
 
@@ -3003,7 +3052,7 @@
       renderAiMessages();
 
       appendCachedLog({
-        profile_id: 'KEN',
+        profile_id: profileId,
         action: 'ai_tutor_ask',
         test_id: activeTestId,
         question_id: qCtx?.id || null,
@@ -3184,6 +3233,7 @@
         const res = await authFetch('/api/auth');
         const data = await res.json();
         if (data.authenticated) {
+          setActiveUser(data.username || 'KEN');
           hideLoginOverlay();
           await initApp();
           return;

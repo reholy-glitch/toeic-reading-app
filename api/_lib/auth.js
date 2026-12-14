@@ -1,10 +1,11 @@
 import crypto from 'node:crypto';
 
-export const ALLOWED_USER = 'KEN';
+export const ALLOWED_USERS = ['KEN', 'TEST'];
 const SESSION_COOKIE = 'toeic_ken_session';
 const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-function getPassword() {
+function getPasswordForUser(user) {
+  if (user === 'TEST') return process.env.TEST_PASSWORD || 'test1234';
   return process.env.KEN_PASSWORD || '88888888';
 }
 
@@ -19,15 +20,21 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-export function verifyCredentials(username, password) {
-  const normalizedUser = String(username || '').trim().toUpperCase();
-  if (normalizedUser !== ALLOWED_USER) return false;
-  return safeEqual(String(password || ''), getPassword());
+export function normalizeUsername(username) {
+  const u = String(username || '').trim().toUpperCase();
+  return ALLOWED_USERS.includes(u) ? u : '';
 }
 
-export function signSessionToken() {
+export function verifyCredentials(username, password) {
+  const user = normalizeUsername(username);
+  if (!user) return '';
+  return safeEqual(String(password || ''), getPasswordForUser(user)) ? user : '';
+}
+
+export function signSessionToken(username = 'KEN') {
+  const user = normalizeUsername(username) || 'KEN';
   const payload = {
-    sub: ALLOWED_USER,
+    sub: user,
     exp: Date.now() + TOKEN_TTL_MS
   };
   const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
@@ -49,7 +56,7 @@ export function verifySessionToken(token) {
   if (!safeEqual(sig, expectedSig)) return null;
   try {
     const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
-    if (payload.sub !== ALLOWED_USER) return null;
+    if (!ALLOWED_USERS.includes(payload.sub)) return null;
     if (!payload.exp || payload.exp < Date.now()) return null;
     return payload;
   } catch {
@@ -86,7 +93,7 @@ export function getSessionFromRequest(req) {
 export function requireAuth(req, res) {
   const session = getSessionFromRequest(req);
   if (!session) {
-    res.status(401).json({ error: '未登入或登入已過期，請以 KEN 身份登入' });
+    res.status(401).json({ error: '未登入或登入已過期，請重新登入' });
     return null;
   }
   return session;

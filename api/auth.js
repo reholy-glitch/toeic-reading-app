@@ -1,5 +1,5 @@
 import {
-  ALLOWED_USER,
+  ALLOWED_USERS,
   clearSessionCookie,
   getSessionFromRequest,
   setSessionCookie,
@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const session = getSessionFromRequest(req);
       if (!session) {
-        return res.status(200).json({ authenticated: false, allowedUser: ALLOWED_USER });
+        return res.status(200).json({ authenticated: false, allowedUsers: ALLOWED_USERS });
       }
       return res.status(200).json({
         authenticated: true,
@@ -28,7 +28,7 @@ export default async function handler(req, res) {
         if (session) {
           await appendActivityLogs(session.sub, {
             action: 'logout',
-            details: { message: '使用者 KEN 登出系統' }
+            details: { message: `使用者 ${session.sub} 登出系統` }
           }).catch(() => {});
         }
         clearSessionCookie(res);
@@ -36,21 +36,22 @@ export default async function handler(req, res) {
       }
 
       const { username, password } = body;
-      if (!verifyCredentials(username, password)) {
-        return res.status(401).json({ error: '帳號必須為 KEN 且密碼正確' });
+      const verifiedUser = verifyCredentials(username, password);
+      if (!verifiedUser) {
+        return res.status(401).json({ error: '帳號或密碼錯誤（僅限 KEN 或 TEST）' });
       }
 
-      const token = signSessionToken();
+      const token = signSessionToken(verifiedUser);
       setSessionCookie(res, token);
-      await appendActivityLogs(ALLOWED_USER, {
+      await appendActivityLogs(verifiedUser, {
         action: 'login',
-        details: { message: '使用者 KEN 登入系統' }
+        details: { message: `使用者 ${verifiedUser} 登入系統` }
       }).catch(() => {});
 
       return res.status(200).json({
         ok: true,
         authenticated: true,
-        username: ALLOWED_USER,
+        username: verifiedUser,
         token
       });
     }
