@@ -10,15 +10,15 @@ const DEFAULT_MODEL = 'gemini-4-hydrogen';
 function buildSystemInstruction(questionContext) {
   const base = [
     '你是專精 TOEIC 多益閱讀的「AI 隨堂老師」，學生叫 KEN。',
-    '請用繁體中文回答（保留關鍵英文單字與片語），務必精簡扼要、重點條列，控制在 180 字左右（除非 KEN 要求詳細展開），以確保秒回體驗。',
-    '重點包含：考點分析、關鍵字／文法結構、陷阱提醒；若 KEN 還沒答對，先給思路線索而非直接劇透答案（除非 KEN 明確要求看解答）。'
+    '請用繁體中文回答（保留關鍵英文單字與片語），結構清楚、重點條列、好讀易懂（約 150～280 字即可，除非 KEN 要求更詳細）。',
+    '重點包含：1) 考點分析；2) 關鍵線索／文法結構；3) 陷阱提醒或 10 秒速記口訣。若 KEN 還沒答對，先給思路線索而非直接劇透答案（除非 KEN 明確要求看解答）。'
   ];
 
   if (questionContext && questionContext.id) {
     const q = questionContext;
     base.push(`\n【當前題目】${(q.testId || '').toUpperCase()} Q${q.id} (Part ${q.part || '?'})`);
     if (q.passageTitle || q.passageBody) {
-      base.push(`文章：${q.passageTitle || ''}\n${String(q.passageBody || '').slice(0, 2000)}`);
+      base.push(`文章：${q.passageTitle || ''}\n${String(q.passageBody || '').slice(0, 1800)}`);
     }
     if (q.stem) base.push(`題幹：${q.stem}`);
     if (q.options) {
@@ -41,26 +41,20 @@ function buildSystemInstruction(questionContext) {
   return base.join('\n');
 }
 
-async function callGemini({ endpoint, systemText, contents, thinkingLevel }) {
+function buildGeminiPayload(systemText, contents, thinkingLevel) {
+  // Gemini 4.x / 3.8 的 maxOutputTokens 包含 thinking tokens，因此需設足夠上限避免回答被截斷
   const generationConfig = {
     temperature: 0.4,
-    maxOutputTokens: 750
+    maxOutputTokens: 3072
   };
   if (thinkingLevel) {
     generationConfig.thinkingConfig = { thinkingLevel };
   }
-
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: systemText }] },
-      contents,
-      generationConfig
-    })
-  });
-  const json = await res.json();
-  return { res, json };
+  return {
+    system_instruction: { parts: [{ text: systemText }] },
+    contents,
+    generationConfig
+  };
 }
 
 export default async function handler(req, res) {
@@ -99,7 +93,7 @@ export default async function handler(req, res) {
       : envModel;
     const safeModel = /^[a-zA-Z0-9._-]+$/.test(rawModel) ? rawModel : DEFAULT_MODEL;
     const requestedLevel = ['low', 'medium'].includes(body.thinkingLevel) ? body.thinkingLevel : 'low';
-    const supportsThinkingLevel = /^gemini-(3|4)/i.test(safeModel);
+    const supportsThinkingLevel = /^gemini-(3\.8|4)/i.test(safeModel);
 
     const messages = Array.isArray(body.messages) ? body.messages : [];
     const contents = messages
@@ -114,39 +108,132 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: '請輸入問題內容' });
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const systemText = buildSystemInstruction(body.questionContext);
+    const wantsStream = body.stream !== false;
+    const lastUserMsg = contents[contents.length - 1]?.parts?.[0]?.text || '';
 
-    let { res: geminiRes, json: geminiJson } = await callGemini({
-      endpoint,
-      systemText,
-      contents,
-      thinkingLevel: supportsThinkingLevel ? requestedLevel : null
+    if (wantsStream) {
+      const streamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+      let geminiRes = await fetch(streamUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(
+          buildGeminiPayload(systemText, contents, supportsThinkingLevel ? requestedLevel : null)
+        )
+      });
+
+      if (!geminiRes.ok && supportsThinkingLevel) {
+        const errText = await geminiRes.text();
+        if (errText.toLowerCase().includes('thinking')) {
+          geminiRes = await fetch(streamUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(buildGeminiPayload(systemText, contents, null))
+          });
+        } else {
+          let errMsg = `Gemini API 錯誤 (${geminiRes.status})`;
+          try {
+            errMsg = JSON.parse(errText)?.error?.message || errMsg;
+          } catch {}
+          return res.status(geminiRes.status).json({ error: errMsg });
+        }
+      }
+
+      if (!geminiRes.ok) {
+        const errJson = await geminiRes.json().catch(() => ({}));
+        return res.status(geminiRes.status).json({
+          error: errJson?.error?.message || `Gemini API 錯誤 (${geminiRes.status})`
+        });
+      }
+
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive'
+      });
+
+      const reader = geminiRes.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let finishReason = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const jsonStr = line.slice(5).trim();
+          if (!jsonStr || jsonStr === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const candidate = parsed?.candidates?.[0];
+            if (candidate?.finishReason) finishReason = candidate.finishReason;
+            const chunkText = (candidate?.content?.parts || [])
+              .filter((p) => !p.thought && typeof p.text === 'string')
+              .map((p) => p.text)
+              .join('');
+            if (chunkText) {
+              res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
+            }
+          } catch {}
+        }
+      }
+
+      const latencyMs = Date.now() - startMs;
+      res.write(`data: ${JSON.stringify({ done: true, model: safeModel, latencyMs, finishReason })}\n\n`);
+      res.end();
+
+      appendActivityLogs(session.sub, {
+        action: 'ai_tutor_ask',
+        testId: body.questionContext?.testId || body.testId || '',
+        questionId: body.questionContext?.id || null,
+        details: {
+          promptPreview: lastUserMsg.slice(0, 80),
+          model: safeModel,
+          latencyMs
+        }
+      }).catch(() => {});
+      return;
+    }
+
+    // Non-streaming fallback
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    let geminiRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(
+        buildGeminiPayload(systemText, contents, supportsThinkingLevel ? requestedLevel : null)
+      )
     });
+    let geminiJson = await geminiRes.json();
 
-    // 若特定模型不支援 thinkingConfig，自動降級移除再重試一次
     if (!geminiRes.ok && supportsThinkingLevel && JSON.stringify(geminiJson).toLowerCase().includes('thinking')) {
-      ({ res: geminiRes, json: geminiJson } = await callGemini({
-        endpoint,
-        systemText,
-        contents,
-        thinkingLevel: null
-      }));
+      geminiRes = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildGeminiPayload(systemText, contents, null))
+      });
+      geminiJson = await geminiRes.json();
     }
 
     if (!geminiRes.ok) {
-      const msg = geminiJson?.error?.message || `Gemini API 錯誤 (${geminiRes.status})`;
-      return res.status(geminiRes.status).json({ error: msg });
+      return res.status(geminiRes.status).json({
+        error: geminiJson?.error?.message || `Gemini API 錯誤 (${geminiRes.status})`
+      });
     }
 
     const replyText =
       geminiJson?.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text || '')
+        ?.filter((p) => !p.thought && typeof p.text === 'string')
+        .map((p) => p.text)
         .join('')
         .trim() || '抱歉，老師剛剛沒有收到完整的回覆，請再試一次！';
 
     const latencyMs = Date.now() - startMs;
-    const lastUserMsg = contents[contents.length - 1]?.parts?.[0]?.text || '';
     await appendActivityLogs(session.sub, {
       action: 'ai_tutor_ask',
       testId: body.questionContext?.testId || body.testId || '',
@@ -167,6 +254,10 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     console.error('/api/ai error:', err);
-    return res.status(500).json({ error: err.message || 'AI 服務發生錯誤' });
+    if (!res.headersSent) {
+      return res.status(500).json({ error: err.message || 'AI 服務發生錯誤' });
+    }
+    res.write(`data: ${JSON.stringify({ error: err.message || 'AI 串流中斷' })}\n\n`);
+    res.end();
   }
 }
