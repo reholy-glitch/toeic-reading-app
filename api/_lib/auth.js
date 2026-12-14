@@ -5,7 +5,7 @@ const SESSION_COOKIE = 'toeic_ken_session';
 const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 function getPassword() {
-  return process.env.KEN_PASSWORD || 'ken950';
+  return process.env.KEN_PASSWORD || '88888888';
 }
 
 function getSecret() {

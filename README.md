@@ -4,7 +4,7 @@
 
 ## 核心功能
 
-- **KEN 專屬登入保護**：進入網站需先登入 `KEN`（預設密碼 `ken950`，可透過環境變數 `KEN_PASSWORD` 自訂），未登入無法存取題庫、存檔與紀錄 API。
+- **KEN 專屬登入保護**：進入網站需先登入 `KEN`（可透過環境變數 `KEN_PASSWORD` 自訂密碼），未登入無法存取題庫、存檔與紀錄 API。
 - **全方位學習存檔**：作答紀錄、錯題重測佇列、連對數、目前題號、篩選分類與檢視模式皆自動存檔。
 - **完整操作紀錄時間軸（Activity Logs）**：記錄登入、登出、切回測驗、作答對錯、診斷作答、跳題、篩選與重置等所有操作，可於右上角「📜 操作紀錄」檢視。
 
@@ -25,13 +25,13 @@
 npm start
 ```
 
-啟動後開啟 `http://localhost:3000`，以帳號 `KEN`、密碼 `ken950` 登入。
+啟動後開啟 `http://localhost:3000`，以帳號 `KEN` 登入。
 
 ## 線上部署環境變數（Vercel）
 
 | 變數名稱 | 說明 |
 | --- | --- |
-| `KEN_PASSWORD` | 自訂 KEN 登入密碼（選填，預設 `ken950`） |
+| `KEN_PASSWORD` | 自訂 KEN 登入密碼 |
 | `AUTH_SECRET` | Session 簽章密鑰（建議於正式環境設定隨機長字串） |
 | `SUPABASE_URL` | Supabase 專案 URL（設定後啟用永久雲端存檔與操作紀錄） |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase Service Role Key |
