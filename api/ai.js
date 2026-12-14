@@ -42,11 +42,12 @@ function buildSystemInstruction(questionContext) {
   return base.join('\n');
 }
 
-function buildGeminiPayload(systemText, contents, thinkingLevel) {
+function buildGeminiPayload(systemText, contents, thinkingLevel, extraConfig = {}) {
   // Gemini 4.x / 3.8 的 maxOutputTokens 包含 thinking tokens，因此需設足夠上限避免回答被截斷
   const generationConfig = {
     temperature: 0.4,
-    maxOutputTokens: 3072
+    maxOutputTokens: 3072,
+    ...extraConfig
   };
   if (thinkingLevel) {
     generationConfig.thinkingConfig = { thinkingLevel };
@@ -56,6 +57,31 @@ function buildGeminiPayload(systemText, contents, thinkingLevel) {
     contents,
     generationConfig
   };
+}
+
+function buildDrillPrompt(q) {
+  const opts = q.options
+    ? ['A', 'B', 'C', 'D'].map((k) => `(${k}) ${q.options[k] || ''}`).join(' | ')
+    : '';
+  return [
+    '你是一位專業的 TOEIC 多益出題老師。請根據下面這題學生剛答錯的題目，設計一題「全新句子、但考查完全相同核心文法／字彙／閱讀推論考點」的單選類題（不要抄襲原句，情境與單字要換新，難度相當）。',
+    `原題 Part：Part ${q.part || 5}`,
+    `原題考點：${q.pointZh || ''} / ${q.pointEn || ''}`,
+    `原題題幹：${q.stem || ''}`,
+    `原題選項：${opts}`,
+    `原題正解：${q.answer || ''}`,
+    '',
+    '請嚴格輸出 JSON（不要加 markdown ```json 標記），格式如下：',
+    '{',
+    '  "stem": "A complete TOEIC-style sentence with ______ for the blank.",',
+    '  "options": { "A": "...", "B": "...", "C": "...", "D": "..." },',
+    '  "answer": "B",',
+    '  "pointZh": "考點中文名稱",',
+    '  "pointEn": "Grammar / Vocabulary point in English",',
+    '  "explanationZh": "簡潔清晰的繁體中文解析（說明為何選正解以及常見陷阱）",',
+    '  "explanationEn": "Concise English explanation of why the answer is correct."',
+    '}'
+  ].join('\n');
 }
 
 export default async function handler(req, res) {
@@ -95,6 +121,72 @@ export default async function handler(req, res) {
     const safeModel = /^[a-zA-Z0-9._-]+$/.test(rawModel) ? rawModel : DEFAULT_MODEL;
     const requestedLevel = ['low', 'medium'].includes(body.thinkingLevel) ? body.thinkingLevel : 'low';
     const supportsThinkingLevel = /^gemini-(3\.8|4)/i.test(safeModel);
+
+    // 類題生成模式 (答錯看完提示後的過關練習題)
+    if (body.mode === 'drill') {
+      const qCtx = body.questionContext || {};
+      if (!qCtx.stem) {
+        return res.status(400).json({ error: '缺少原題內容，無法生成類題' });
+      }
+      const drillEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const drillSystem = '你是專業的 TOEIC 多益命題專家，只輸出合法純 JSON。';
+      const drillContents = [{ role: 'user', parts: [{ text: buildDrillPrompt(qCtx) }] }];
+      const extraCfg = { temperature: 0.6, maxOutputTokens: 2048, responseMimeType: 'application/json' };
+
+      let geminiRes = await fetch(drillEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(
+          buildGeminiPayload(drillSystem, drillContents, supportsThinkingLevel ? 'low' : null, extraCfg)
+        )
+      });
+      let geminiJson = await geminiRes.json();
+
+      if (!geminiRes.ok && supportsThinkingLevel && JSON.stringify(geminiJson).toLowerCase().includes('thinking')) {
+        geminiRes = await fetch(drillEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildGeminiPayload(drillSystem, drillContents, null, extraCfg))
+        });
+        geminiJson = await geminiRes.json();
+      }
+
+      if (!geminiRes.ok) {
+        return res.status(geminiRes.status).json({
+          error: geminiJson?.error?.message || `Gemini API 錯誤 (${geminiRes.status})`
+        });
+      }
+
+      const rawText = (geminiJson?.candidates?.[0]?.content?.parts || [])
+        .filter((p) => !p.thought && typeof p.text === 'string')
+        .map((p) => p.text)
+        .join('')
+        .trim()
+        .replace(/^```json\s*/i, '')
+        .replace(/```$/i, '')
+        .trim();
+
+      let drill = null;
+      try {
+        drill = JSON.parse(rawText);
+      } catch {
+        return res.status(502).json({ error: 'AI 生成類題格式異常，請重試一次' });
+      }
+
+      if (!drill?.stem || !drill?.options || !['A', 'B', 'C', 'D'].includes(drill?.answer)) {
+        return res.status(502).json({ error: 'AI 生成類題欄位不完整，請重試一次' });
+      }
+
+      const latencyMs = Date.now() - startMs;
+      await appendActivityLogs(session.sub, {
+        action: 'ai_drill_generated',
+        testId: qCtx.testId || body.testId || '',
+        questionId: qCtx.id || null,
+        details: { model: safeModel, latencyMs, pointZh: drill.pointZh }
+      }).catch(() => {});
+
+      return res.status(200).json({ ok: true, drill, model: safeModel, latencyMs });
+    }
 
     const messages = Array.isArray(body.messages) ? body.messages : [];
     const contents = messages
