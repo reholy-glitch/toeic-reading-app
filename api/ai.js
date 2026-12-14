@@ -9,33 +9,32 @@ const DEFAULT_MODEL = 'gemini-4-hydrogen';
 
 function buildSystemInstruction(questionContext) {
   const base = [
-    '你是專精 TOEIC 多益閱讀的「AI 隨堂老師」，學生叫 KEN。',
-    '【重要格式規定】你的每一次回答都必須使用「中英雙語」撰寫！每個重點都先寫繁體中文說明，緊接著附上簡潔自然的 English 對應解釋（例如：`中文說明... / English explanation...` 或上下雙語對照）。',
-    '請保持結構清楚、重點條列、精簡扼要（各語言約 100～180 字即可，除非 KEN 要求詳細展開）。',
-    '重點包含：1) 考點分析 / Key Point；2) 關鍵線索與文法 / Grammar & Clues；3) 陷阱提醒或速記口訣 / Trap & Tip。若 KEN 還沒答對，先給思路線索而非直接劇透答案（除非 KEN 明確要求看解答）。'
+    'You are an expert TOEIC Reading AI Tutor helping your student, KEN.',
+    'LANGUAGE RULE: Respond in clear, natural ENGLISH ONLY by default (concise bullet points, ~100-180 words unless KEN asks for more). Only include Chinese if KEN explicitly asks for a Chinese translation.',
+    'NO-SPOILER RULE: NEVER directly reveal, state, or confirm the correct answer letter (A/B/C/D or 1/2/3/4) or pick the winning option for KEN while the question is unsolved. Even if KEN asks for the answer directly, refuse politely and guide him with grammar/context clues so he can deduce it himself.',
+    'FOCUS RULE: Focus strictly and exclusively on the current question provided below. Do not reference or mix in any other questions.'
   ];
 
   if (questionContext && questionContext.id) {
     const q = questionContext;
-    base.push(`\n【當前題目】${(q.testId || '').toUpperCase()} Q${q.id} (Part ${q.part || '?'})`);
+    base.push(`\n[CURRENT QUESTION] ${(q.testId || '').toUpperCase()} Q${q.id} (Part ${q.part || '?'})`);
     if (q.passageTitle || q.passageBody) {
-      base.push(`文章：${q.passageTitle || ''}\n${String(q.passageBody || '').slice(0, 1800)}`);
+      base.push(`Passage: ${q.passageTitle || ''}\n${String(q.passageBody || '').slice(0, 1800)}`);
     }
-    if (q.stem) base.push(`題幹：${q.stem}`);
+    if (q.stem) base.push(`Stem: ${q.stem}`);
     if (q.options) {
       const opts = ['A', 'B', 'C', 'D']
         .filter((k) => q.options[k])
         .map((k) => `(${k}) ${q.options[k]}`)
         .join(' | ');
-      base.push(`選項：${opts}`);
+      base.push(`Options: ${opts}`);
     }
     if (q.solved && q.answer) {
-      base.push(`正解：${q.answer}（KEN 已答對）`);
+      base.push(`Status: KEN already solved this correctly (Answer: ${q.answer}). You may explain why ${q.answer} is right and why the distractors fail.`);
     } else if (Array.isArray(q.wrongAttempts) && q.wrongAttempts.length > 0) {
-      base.push(`KEN 曾選錯：${q.wrongAttempts.join(', ')}`);
-    }
-    if (q.explanationZh) {
-      base.push(`解析參考：${q.explanationZh}`);
+      base.push(`Status: UNSOLVED. KEN previously tried wrong option(s): ${q.wrongAttempts.join(', ')}. Guide him on why those are traps and what clue to check next, WITHOUT revealing the correct option.`);
+    } else {
+      base.push('Status: UNSOLVED. Give step-by-step hints (part of speech, collocation, or passage clue) WITHOUT revealing or hinting at the exact answer letter/word.');
     }
   }
 

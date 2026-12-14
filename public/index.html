@@ -412,9 +412,9 @@
 
     <!-- Quick Prompts -->
     <div class="px-3 py-2 border-t border-slate-200 bg-white flex gap-1.5 overflow-x-auto">
-      <button type="button" data-ai-quick="請幫我解析這題的考點、文法結構，以及為什麼不能選其他干擾選項？" class="ai-quick-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition">💡 解析這題考點</button>
-      <button type="button" data-ai-quick="請整理這題最重要的核心單字、搭配詞與 10 秒速記口訣。" class="ai-quick-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">📖 核心單字與口訣</button>
-      <button type="button" data-ai-quick="我還沒看答案，請先給我解題線索和判斷方向，不要直接講出選項字母！" class="ai-quick-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">🧭 先給線索提示</button>
+      <button type="button" data-ai-quick="Give me a grammar and context clue for this question without revealing the answer." class="ai-quick-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">🧭 Clue (No Answer)</button>
+      <button type="button" data-ai-quick="Break down the sentence structure and key vocabulary in this question." class="ai-quick-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">📖 Structure & Vocab</button>
+      <button type="button" data-ai-quick="Explain why my wrong option(s) do not fit here, without giving away the correct option." class="ai-quick-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition">💡 Why Trap Fails</button>
     </div>
 
     <!-- Input Bar -->
@@ -1495,7 +1495,7 @@
       updateStats();
       if (!document.getElementById('ai-tutor-drawer')?.classList.contains('hidden')) {
         aiFocusQid = state.currentId;
-        updateAiContextBar();
+        renderAiMessages();
       }
       const container = document.getElementById('app-container');
       const list = getFilteredQuestions();
@@ -2415,28 +2415,42 @@
     // ==========================================
     // AI Tutor (隨堂老師) Logic
     // ==========================================
-    const AI_CHAT_STORAGE_KEY = 'toeic_ken_ai_chat_v1';
+    const AI_CHAT_STORAGE_KEY = 'toeic_ken_ai_threads_v1';
     const AI_CUSTOM_KEY_STORAGE = 'toeic_ken_gemini_key';
     const AI_MODEL_STORAGE = 'toeic_ken_gemini_model';
     let aiFocusQid = null;
     let aiServerStatus = { hasServerKey: false, defaultModel: 'gemini-4-hydrogen' };
     let aiSending = false;
 
-    function loadAiMessages() {
+    function loadAiThreads() {
       try {
         const raw = localStorage.getItem(AI_CHAT_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch { return []; }
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch { return {}; }
     }
 
-    function saveAiMessages(msgs) {
+    let aiThreads = loadAiThreads();
+
+    function getAiThreadKey() {
+      const attach = document.getElementById('ai-attach-context')?.checked;
+      const targetQid = aiFocusQid || state.currentId;
+      if (attach && targetQid) return `${activeTestId}:q${targetQid}`;
+      return `${activeTestId}:free`;
+    }
+
+    function getCurrentAiMessages() {
+      const k = getAiThreadKey();
+      return Array.isArray(aiThreads[k]) ? aiThreads[k] : [];
+    }
+
+    function saveCurrentAiMessages(msgs) {
+      const k = getAiThreadKey();
+      aiThreads[k] = msgs.slice(-20);
       try {
-        localStorage.setItem(AI_CHAT_STORAGE_KEY, JSON.stringify(msgs.slice(-40)));
+        localStorage.setItem(AI_CHAT_STORAGE_KEY, JSON.stringify(aiThreads));
       } catch (e) {}
     }
-
-    let aiMessages = loadAiMessages();
 
     function formatAiTextHtml(raw) {
       let html = escapeHtml(raw || '');
@@ -2466,18 +2480,20 @@
       const box = document.getElementById('ai-chat-messages');
       if (!box) return;
       updateAiContextBar();
-      if (aiMessages.length === 0) {
+      const msgs = getCurrentAiMessages();
+      if (msgs.length === 0) {
+        const targetQid = aiFocusQid || state.currentId;
         box.innerHTML = `
           <div class="bg-white border border-violet-100 rounded-2xl p-4 text-xs text-slate-600 space-y-2 shadow-2xs">
-            <div class="font-bold text-violet-800 text-sm">👋 KEN 你好！我是你的多益 AI 隨堂老師</div>
-            <p>寫題目時遇到卡關的文法、看不懂的長難句、或不確定為什麼錯選項，隨時在這裡問我！</p>
-            <p class="text-[11px] text-slate-400">你可以直接點擊下方的快捷提問按鈕，或在輸入框打字發問。</p>
+            <div class="font-bold text-violet-800 text-sm">👋 Hi KEN! Ready for Q${targetQid || ''}?</div>
+            <p>I'll guide you in <strong>English</strong> using clues from this exact question — without spoiling the answer or mixing other questions.</p>
+            <p class="text-[11px] text-slate-400">Click a quick prompt below or type your question.</p>
           </div>
         `;
         return;
       }
 
-      box.innerHTML = aiMessages.map(m => {
+      box.innerHTML = msgs.map(m => {
         const isUser = m.role === 'user';
         if (isUser) {
           return `
@@ -2609,9 +2625,10 @@
       const clean = String(text || '').trim();
       if (!clean || aiSending) return;
       const qCtx = buildQuestionContextPayload();
+      const msgs = getCurrentAiMessages();
       const userMsg = { role: 'user', text: clean, qid: qCtx?.id || null };
-      aiMessages.push(userMsg);
-      saveAiMessages(aiMessages);
+      msgs.push(userMsg);
+      saveCurrentAiMessages(msgs);
       aiSending = true;
       document.getElementById('btn-ai-send').disabled = true;
       renderAiMessages();
@@ -2641,7 +2658,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            messages: aiMessages.slice(-8),
+            messages: msgs.slice(-8),
             questionContext: qCtx,
             testId: activeTestId,
             customApiKey,
@@ -2662,7 +2679,7 @@
 
         if (contentType.includes('text/event-stream') && res.body) {
           const modelMsg = { role: 'model', text: '', model };
-          aiMessages.push(modelMsg);
+          msgs.push(modelMsg);
           const reader = res.body.getReader();
           const decoder = new TextDecoder();
           let buffer = '';
@@ -2695,17 +2712,17 @@
             }
           }
           if (!modelMsg.text.trim()) {
-            modelMsg.text = '抱歉，老師剛剛沒有收到完整的回覆，請再試一次！';
+            modelMsg.text = 'Sorry, I did not receive a complete response. Please try again.';
           }
-          saveAiMessages(aiMessages);
+          saveCurrentAiMessages(msgs);
         } else {
           const data = await res.json();
-          aiMessages.push({ role: 'model', text: data.reply, model: data.model, latencyMs: data.latencyMs });
-          saveAiMessages(aiMessages);
+          msgs.push({ role: 'model', text: data.reply, model: data.model, latencyMs: data.latencyMs });
+          saveCurrentAiMessages(msgs);
         }
       } catch (err) {
-        aiMessages.push({ role: 'model', text: '⚠️ 無法取得隨堂老師回覆：' + err.message });
-        saveAiMessages(aiMessages);
+        msgs.push({ role: 'model', text: '⚠️ Error: ' + err.message });
+        saveCurrentAiMessages(msgs);
       } finally {
         aiSending = false;
         document.getElementById('btn-ai-send').disabled = false;
@@ -2741,11 +2758,10 @@
       showCheerToast('⚙️', `已切換為 ${m}！`, 'Saved Gemini settings');
     });
     document.getElementById('btn-ai-clear').addEventListener('click', () => {
-      aiMessages = [];
-      saveAiMessages(aiMessages);
+      saveCurrentAiMessages([]);
       renderAiMessages();
     });
-    document.getElementById('ai-attach-context').addEventListener('change', updateAiContextBar);
+    document.getElementById('ai-attach-context').addEventListener('change', renderAiMessages);
     document.querySelectorAll('.ai-quick-btn').forEach(btn => {
       btn.addEventListener('click', () => sendAiTutorMessage(btn.dataset.aiQuick));
     });
