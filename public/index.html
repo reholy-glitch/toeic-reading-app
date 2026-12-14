@@ -1721,7 +1721,8 @@
       const typed = normalizeTypingText(ch);
       rt.keystrokes++;
 
-      if (typed === expected) {
+      const isMatch = typed === expected || (/^[a-zA-Z]$/.test(expected) && typed.toLowerCase() === expected.toLowerCase());
+      if (isMatch) {
         rt.cursor++;
         rt.combo++;
         if (rt.combo > rt.maxCombo) rt.maxCombo = rt.combo;
@@ -2465,7 +2466,8 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    document.getElementById('btn-toggle-typing').addEventListener('click', () => {
+    document.getElementById('btn-toggle-typing').addEventListener('click', (e) => {
+      e.currentTarget.blur();
       state.typingMode = !state.typingMode;
       updateTypingToolbarUI();
       recordActivity('toggle_typing_mode', state.currentId, { enabled: state.typingMode });
@@ -2582,8 +2584,8 @@
       // 打字遊戲模式進行中：攔截一般字元按鍵用來打字解鎖選項
       if (state.typingMode && !rec.solved && rec.phase !== 'cooldown' && rec.phase !== 'awaiting_retry' && !isTypingUnlocked(q.id)) {
         if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
-          if (e.key === ' ') e.preventDefault();
           if (activeId !== 'typing-mobile-input') {
+            if (e.key === ' ') e.preventDefault();
             handleTypingChar(q, e.key);
           }
           return;
