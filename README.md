@@ -33,5 +33,7 @@ npm start
 | --- | --- |
 | `KEN_PASSWORD` | 自訂 KEN 登入密碼 |
 | `AUTH_SECRET` | Session 簽章密鑰（建議於正式環境設定隨機長字串） |
+| `GEMINI_API_KEY` | Google Gemini API Key（啟用「AI 隨堂老師」即時問答） |
+| `GEMINI_MODEL` | Gemini 模型名稱（選填，預設 `gemini-2.5-flash`） |
 | `SUPABASE_URL` | Supabase 專案 URL（設定後啟用永久雲端存檔與操作紀錄） |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase Service Role Key |

@@ -149,6 +149,9 @@
         <div class="flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg text-xs font-bold text-blue-800">
           <span>👤 KEN</span>
         </div>
+        <button id="btn-ai-header" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition shadow-2xs">
+          🧑‍🏫 隨堂老師
+        </button>
         <button id="btn-logs-modal" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
           📜 操作紀錄
         </button>
@@ -317,6 +320,75 @@
       </div>
     </div>
   </div>
+
+  <!-- AI Tutor Floating Button -->
+  <button id="btn-ai-fab" type="button" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-xl border border-violet-400/40 transition transform hover:scale-105">
+    <span>🧑‍🏫</span>
+    <span>問隨堂老師</span>
+  </button>
+
+  <!-- AI Tutor Drawer -->
+  <aside id="ai-tutor-drawer" class="hidden fixed inset-y-0 right-0 z-50 w-full sm:w-[440px] bg-white border-l border-slate-200 shadow-2xl flex flex-col">
+    <div class="px-4 py-3.5 border-b border-slate-200 bg-gradient-to-r from-violet-600 to-indigo-600 text-white flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-lg">🧑‍🏫</div>
+        <div>
+          <h2 class="text-sm font-bold leading-tight">TOEIC AI 隨堂老師</h2>
+          <p class="text-[11px] text-violet-100">專屬 KEN 的即時文法與閱讀解題家教</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-ai-settings-toggle" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 transition">⚙️ API 設定</button>
+        <button id="btn-ai-clear" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 transition" title="清除目前對話">清空</button>
+        <button id="btn-ai-close" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/20 font-bold">✕</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Gemini API Settings -->
+    <div id="ai-settings-panel" class="hidden px-4 py-3 bg-slate-50 border-b border-slate-200 space-y-2.5 text-xs">
+      <div class="flex items-center justify-between">
+        <span class="text-slate-600 font-medium">後端伺服器環境變數狀態：</span>
+        <span id="ai-server-key-status" class="font-bold text-slate-800">檢查中...</span>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">自訂 Gemini API Key（若 Vercel 已設 <code class="font-mono">GEMINI_API_KEY</code> 可留空）</label>
+        <input id="ai-custom-key" type="password" placeholder="AIzaSy..." class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 font-mono" />
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="text-[11px] font-semibold text-slate-600 shrink-0">模型：</label>
+        <input id="ai-model-input" type="text" value="gemini-2.5-flash" class="flex-1 px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white font-mono" />
+        <button id="btn-ai-save-settings" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition">儲存</button>
+      </div>
+    </div>
+
+    <!-- Current Question Context Bar -->
+    <div class="px-4 py-2.5 bg-violet-50/70 border-b border-violet-100 flex items-center justify-between gap-2 text-xs">
+      <div class="min-w-0">
+        <span class="font-bold text-violet-800" id="ai-context-badge">📌 鎖定題目：Q101</span>
+        <p class="text-[11px] text-slate-500 truncate" id="ai-context-preview">自動帶入目前題幹、文章與作答記錄</p>
+      </div>
+      <label class="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 shrink-0 cursor-pointer select-none">
+        <input id="ai-attach-context" type="checkbox" checked class="rounded text-violet-600" />
+        <span>帶入此題</span>
+      </label>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 text-sm"></div>
+
+    <!-- Quick Prompts -->
+    <div class="px-3 py-2 border-t border-slate-200 bg-white flex gap-1.5 overflow-x-auto">
+      <button type="button" data-ai-quick="請幫我解析這題的考點、文法結構，以及為什麼不能選其他干擾選項？" class="ai-quick-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition">💡 解析這題考點</button>
+      <button type="button" data-ai-quick="請整理這題最重要的核心單字、搭配詞與 10 秒速記口訣。" class="ai-quick-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">📖 核心單字與口訣</button>
+      <button type="button" data-ai-quick="我還沒看答案，請先給我解題線索和判斷方向，不要直接講出選項字母！" class="ai-quick-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">🧭 先給線索提示</button>
+    </div>
+
+    <!-- Input Bar -->
+    <form id="ai-chat-form" class="p-3 border-t border-slate-200 bg-white flex items-end gap-2">
+      <textarea id="ai-chat-input" rows="2" placeholder="隨時向隨堂老師發問（Enter 送出、Shift+Enter 換行）..." class="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+      <button id="btn-ai-send" type="submit" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50 transition shrink-0">送出</button>
+    </form>
+  </aside>
 
   <script>
     const TEST_BANKS = {
@@ -1169,7 +1241,10 @@
               <span class="text-xs font-medium text-slate-500">Part ${q.part}</span>
               ${retryBadge}
             </div>
-            ${hasAnyActivity ? `<button type="button" data-clear="${q.id}" class="text-xs text-slate-400 hover:text-slate-700 underline">重做此題 / Reset</button>` : ''}
+            <div class="flex items-center gap-2.5">
+              <button type="button" data-ask-ai="${q.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition">💬 問隨堂老師</button>
+              ${hasAnyActivity ? `<button type="button" data-clear="${q.id}" class="text-xs text-slate-400 hover:text-slate-700 underline">重做此題 / Reset</button>` : ''}
+            </div>
           </div>
           <p class="text-base sm:text-lg text-slate-900 font-medium leading-relaxed mb-5">${formatStem(q)}</p>
           ${renderDiagnosticGate(q, rec)}
@@ -1684,6 +1759,13 @@
         return;
       }
 
+      const askAiBtn = e.target.closest('[data-ask-ai]');
+      if (askAiBtn) {
+        const qid = Number(askAiBtn.dataset.askAi);
+        openAiTutorForQuestion(qid);
+        return;
+      }
+
       const jumpBtn = e.target.closest('[data-jump]');
       if (jumpBtn) {
         const qid = Number(jumpBtn.dataset.jump);
@@ -1810,6 +1892,7 @@
     });
 
     document.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
       if (!document.getElementById('login-overlay').classList.contains('hidden')) return;
       if (!document.getElementById('logs-modal').classList.contains('hidden')) return;
       if (!document.getElementById('sync-modal').classList.contains('hidden')) return;
@@ -1901,7 +1984,8 @@
       clear_question: { icon: '↩️', label: '重做單題', cls: 'bg-orange-100 text-orange-800' },
       reset_test: { icon: '🗑️', label: '重置測驗', cls: 'bg-rose-100 text-rose-800' },
       open_score_report: { icon: '📊', label: '檢視成績報告', cls: 'bg-indigo-100 text-indigo-800' },
-      toggle_navigator: { icon: '🧭', label: '題號總覽', cls: 'bg-slate-100 text-slate-700' }
+      toggle_navigator: { icon: '🧭', label: '題號總覽', cls: 'bg-slate-100 text-slate-700' },
+      ai_tutor_ask: { icon: '🧑‍🏫', label: '問隨堂老師', cls: 'bg-violet-100 text-violet-800' }
     };
 
     function formatLogDetail(log) {
@@ -1914,6 +1998,7 @@
       if (d.filter) parts.push('篩選: ' + d.filter);
       if (d.mode) parts.push('模式: ' + d.mode);
       if (d.direction) parts.push('方向: ' + d.direction);
+      if (d.promptPreview) parts.push(`「${d.promptPreview}」`);
       if (d.message) parts.push(d.message);
       if (d.isComeback) parts.push('逆轉勝');
       return parts.join(' · ') || '操作執行';
@@ -2026,6 +2111,264 @@
       } catch (e) {}
       setAuthToken('');
       showLoginOverlay();
+    });
+
+    // ==========================================
+    // AI Tutor (隨堂老師) Logic
+    // ==========================================
+    const AI_CHAT_STORAGE_KEY = 'toeic_ken_ai_chat_v1';
+    const AI_CUSTOM_KEY_STORAGE = 'toeic_ken_gemini_key';
+    const AI_MODEL_STORAGE = 'toeic_ken_gemini_model';
+    let aiFocusQid = null;
+    let aiServerStatus = { hasServerKey: false, defaultModel: 'gemini-2.5-flash' };
+    let aiSending = false;
+
+    function loadAiMessages() {
+      try {
+        const raw = localStorage.getItem(AI_CHAT_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+
+    function saveAiMessages(msgs) {
+      try {
+        localStorage.setItem(AI_CHAT_STORAGE_KEY, JSON.stringify(msgs.slice(-40)));
+      } catch (e) {}
+    }
+
+    let aiMessages = loadAiMessages();
+
+    function formatAiTextHtml(raw) {
+      let html = escapeHtml(raw || '');
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+      html = html.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-200/80 text-violet-900 font-mono text-[11px]">$1</code>');
+      html = html.replace(/\n/g, '<br>');
+      return html;
+    }
+
+    function updateAiContextBar() {
+      const targetQid = aiFocusQid || state.currentId;
+      const q = QUESTIONS.find(x => x.id === targetQid);
+      const badgeEl = document.getElementById('ai-context-badge');
+      const prevEl = document.getElementById('ai-context-preview');
+      const attach = document.getElementById('ai-attach-context')?.checked;
+      if (!badgeEl || !prevEl) return;
+      if (!attach || !q) {
+        badgeEl.textContent = '💬 自由提問模式（未鎖定單題）';
+        prevEl.textContent = '可詢問任何多益文法、單字或閱讀技巧';
+      } else {
+        badgeEl.textContent = `📌 鎖定題目：${activeTestId.toUpperCase()} · Q${q.id} (Part ${q.part})`;
+        prevEl.textContent = q.stem || '閱讀文章題目';
+      }
+    }
+
+    function renderAiMessages() {
+      const box = document.getElementById('ai-chat-messages');
+      if (!box) return;
+      updateAiContextBar();
+      if (aiMessages.length === 0) {
+        box.innerHTML = `
+          <div class="bg-white border border-violet-100 rounded-2xl p-4 text-xs text-slate-600 space-y-2 shadow-2xs">
+            <div class="font-bold text-violet-800 text-sm">👋 KEN 你好！我是你的多益 AI 隨堂老師</div>
+            <p>寫題目時遇到卡關的文法、看不懂的長難句、或不確定為什麼錯選項，隨時在這裡問我！</p>
+            <p class="text-[11px] text-slate-400">你可以直接點擊下方的快捷提問按鈕，或在輸入框打字發問。</p>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = aiMessages.map(m => {
+        const isUser = m.role === 'user';
+        if (isUser) {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] bg-violet-600 text-white rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-xs">
+                ${m.qid ? `<div class="text-[10px] text-violet-200 font-semibold mb-0.5">針對 Q${m.qid} 發問</div>` : ''}
+                <div>${escapeHtml(m.text).replace(/\n/g, '<br>')}</div>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-[92%] bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-2xs">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-violet-700 mb-1">
+                <span>🧑‍🏫 隨堂老師</span>
+                ${m.model ? `<span class="font-normal text-[10px] text-slate-400">(${escapeHtml(m.model)})</span>` : ''}
+              </div>
+              <div>${formatAiTextHtml(m.text)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (aiSending) {
+        box.innerHTML += `
+          <div class="flex justify-start">
+            <div class="bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs text-slate-500 animate-pulse">
+              🧑‍🏫 隨堂老師正在思考並整理重點中...
+            </div>
+          </div>
+        `;
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function refreshAiStatus() {
+      try {
+        const res = await authFetch('/api/ai');
+        if (res.ok) {
+          aiServerStatus = await res.json();
+        }
+      } catch (e) {}
+      const statusEl = document.getElementById('ai-server-key-status');
+      const modelEl = document.getElementById('ai-model-input');
+      const keyEl = document.getElementById('ai-custom-key');
+      if (statusEl) {
+        statusEl.textContent = aiServerStatus.hasServerKey ? '✅ 已設定 GEMINI_API_KEY' : '⚠️ 未設定（可填下方暫用 Key）';
+        statusEl.className = aiServerStatus.hasServerKey ? 'font-bold text-emerald-700' : 'font-bold text-amber-700';
+      }
+      try {
+        const savedModel = localStorage.getItem(AI_MODEL_STORAGE);
+        if (modelEl) modelEl.value = savedModel || aiServerStatus.defaultModel || 'gemini-2.5-flash';
+        const savedKey = localStorage.getItem(AI_CUSTOM_KEY_STORAGE);
+        if (keyEl && savedKey) keyEl.value = savedKey;
+      } catch (e) {}
+    }
+
+    function openAiTutorDrawer(qid = null) {
+      if (qid) aiFocusQid = qid;
+      document.getElementById('ai-tutor-drawer').classList.remove('hidden');
+      refreshAiStatus();
+      renderAiMessages();
+      setTimeout(() => document.getElementById('ai-chat-input')?.focus(), 50);
+    }
+
+    function openAiTutorForQuestion(qid) {
+      document.getElementById('ai-attach-context').checked = true;
+      openAiTutorDrawer(qid);
+    }
+
+    function buildQuestionContextPayload() {
+      if (!document.getElementById('ai-attach-context')?.checked) return null;
+      const targetQid = aiFocusQid || state.currentId;
+      const q = QUESTIONS.find(x => x.id === targetQid);
+      if (!q) return null;
+      const rec = getRecord(q.id);
+      const passage = q.passageId ? PASSAGES[q.passageId] : null;
+      return {
+        testId: activeTestId,
+        id: q.id,
+        part: q.part,
+        stem: q.stem,
+        options: q.options,
+        answer: rec.solved ? q.answer : undefined,
+        solved: rec.solved,
+        wrongAttempts: rec.wrongAttempts,
+        explanationZh: rec.solved ? q.correctReason?.zh : '',
+        passageTitle: passage?.title || '',
+        passageBody: passage?.body || passage?.meta || ''
+      };
+    }
+
+    async function sendAiTutorMessage(text) {
+      const clean = String(text || '').trim();
+      if (!clean || aiSending) return;
+      const qCtx = buildQuestionContextPayload();
+      const userMsg = { role: 'user', text: clean, qid: qCtx?.id || null };
+      aiMessages.push(userMsg);
+      saveAiMessages(aiMessages);
+      aiSending = true;
+      document.getElementById('btn-ai-send').disabled = true;
+      renderAiMessages();
+
+      appendCachedLog({
+        profile_id: 'KEN',
+        action: 'ai_tutor_ask',
+        test_id: activeTestId,
+        question_id: qCtx?.id || null,
+        details: { promptPreview: clean.slice(0, 80) },
+        created_at: new Date().toISOString()
+      });
+
+      let customApiKey = '';
+      let model = 'gemini-2.5-flash';
+      try {
+        customApiKey = localStorage.getItem(AI_CUSTOM_KEY_STORAGE) || document.getElementById('ai-custom-key')?.value.trim() || '';
+        model = localStorage.getItem(AI_MODEL_STORAGE) || document.getElementById('ai-model-input')?.value.trim() || 'gemini-2.5-flash';
+      } catch (e) {}
+
+      try {
+        const res = await authFetch('/api/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: aiMessages.slice(-12),
+            questionContext: qCtx,
+            testId: activeTestId,
+            customApiKey,
+            model
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (data.code === 'MISSING_API_KEY') {
+            document.getElementById('ai-settings-panel').classList.remove('hidden');
+          }
+          throw new Error(data.error || 'AI 回覆失敗');
+        }
+        aiMessages.push({ role: 'model', text: data.reply, model: data.model });
+        saveAiMessages(aiMessages);
+      } catch (err) {
+        aiMessages.push({ role: 'model', text: '⚠️ 無法取得隨堂老師回覆：' + err.message });
+        saveAiMessages(aiMessages);
+      } finally {
+        aiSending = false;
+        document.getElementById('btn-ai-send').disabled = false;
+        renderAiMessages();
+      }
+    }
+
+    document.getElementById('btn-ai-header').addEventListener('click', () => openAiTutorDrawer(state.currentId));
+    document.getElementById('btn-ai-fab').addEventListener('click', () => openAiTutorDrawer(state.currentId));
+    document.getElementById('btn-ai-close').addEventListener('click', () => document.getElementById('ai-tutor-drawer').classList.add('hidden'));
+    document.getElementById('btn-ai-settings-toggle').addEventListener('click', () => {
+      document.getElementById('ai-settings-panel').classList.toggle('hidden');
+    });
+    document.getElementById('btn-ai-save-settings').addEventListener('click', () => {
+      const k = document.getElementById('ai-custom-key').value.trim();
+      const m = document.getElementById('ai-model-input').value.trim() || 'gemini-2.5-flash';
+      try {
+        if (k) localStorage.setItem(AI_CUSTOM_KEY_STORAGE, k);
+        else localStorage.removeItem(AI_CUSTOM_KEY_STORAGE);
+        localStorage.setItem(AI_MODEL_STORAGE, m);
+      } catch (e) {}
+      document.getElementById('ai-settings-panel').classList.add('hidden');
+      showCheerToast('⚙️', '已儲存隨堂老師 API 設定！', 'Saved Gemini settings');
+    });
+    document.getElementById('btn-ai-clear').addEventListener('click', () => {
+      aiMessages = [];
+      saveAiMessages(aiMessages);
+      renderAiMessages();
+    });
+    document.getElementById('ai-attach-context').addEventListener('change', updateAiContextBar);
+    document.querySelectorAll('.ai-quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => sendAiTutorMessage(btn.dataset.aiQuick));
+    });
+    document.getElementById('ai-chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const val = input.value.trim();
+      if (!val || aiSending) return;
+      input.value = '';
+      sendAiTutorMessage(val);
+    });
+    document.getElementById('ai-chat-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('ai-chat-form').requestSubmit();
+      }
     });
 
     async function initApp() {

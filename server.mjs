@@ -6,6 +6,7 @@ import authHandler from './api/auth.js';
 import testsHandler from './api/tests.js';
 import progressHandler from './api/progress.js';
 import logsHandler from './api/logs.js';
+import aiHandler from './api/ai.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
@@ -25,7 +26,8 @@ const API_ROUTES = {
   '/api/auth': authHandler,
   '/api/tests': testsHandler,
   '/api/progress': progressHandler,
-  '/api/logs': logsHandler
+  '/api/logs': logsHandler,
+  '/api/ai': aiHandler
 };
 
 function enhanceResponse(res) {
