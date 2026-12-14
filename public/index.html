@@ -655,10 +655,6 @@
             state.records[qid] = { ...rec, phase: 'awaiting_retry' };
             saveState();
             render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
             if (!rec.aiDrillPassed) {
               triggerAiDrill(qid);
             }
@@ -856,10 +852,6 @@
         state.cooldownQid = null;
         state.reportAutoShown = false;
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
       } catch (err) {
         document.getElementById('app-container').innerHTML = '<div class="bg-rose-50 rounded-2xl p-6 text-center text-sm text-rose-700 border border-rose-200">載入題庫失敗：' + err.message + '</div>';
       }
@@ -954,17 +946,9 @@
         aiDrillRuntime[qid] = { loading: false, error: null };
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
       } catch (err) {
         aiDrillRuntime[qid] = { loading: false, error: err.message };
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
       }
     }
 
@@ -984,10 +968,6 @@
         });
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         showCheerToast('🎯', '太棒了！AI 類似考點挑戰通過，已解鎖繼續作答！', 'Similar-point drill passed — unlocked!', true);
       } else {
         const wrongAttempts = Array.isArray(drill.wrongAttempts) ? [...drill.wrongAttempts] : [];
@@ -998,10 +978,6 @@
         };
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
       }
     }
 
@@ -1619,10 +1595,6 @@
         activateRetryFor(dueItem.qid);
         state.currentId = dueItem.qid;
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
@@ -1637,10 +1609,6 @@
         }
         state.currentId = nextId;
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
@@ -1651,10 +1619,6 @@
         activateRetryFor(anyQueued.qid);
         state.currentId = anyQueued.qid;
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
@@ -1692,10 +1656,6 @@
         });
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
 
         const doneNow = QUESTIONS.filter(item => getRecord(item.id).solved).length;
         if (doneNow === QUESTIONS.length) {
@@ -1745,10 +1705,6 @@
         });
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         startCooldown(qid);
       }
     }
@@ -2015,10 +1971,6 @@
         }
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         return;
       }
 
@@ -2035,10 +1987,6 @@
             if (nextCard) nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
           render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         } else {
           tickRetryQueueAndAdvance(qid);
         }
@@ -2054,10 +2002,6 @@
         recordActivity('clear_question', qid, {});
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         return;
       }
 
@@ -2094,10 +2038,6 @@
         state.records[qid] = { ...rec, aiDrillPassed: true };
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         return;
       }
 
@@ -2118,10 +2058,6 @@
         recordActivity('jump_question', qid, {});
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         if (state.mode === 'list') {
           const card = document.querySelector(`[data-qid="${qid}"]`);
           if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2144,10 +2080,6 @@
         recordActivity('change_filter', state.currentId, { filter: state.filter });
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         return;
       }
 
@@ -2158,10 +2090,6 @@
         recordActivity('change_filter', state.currentId, { filter: 'all' });
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
         return;
       }
     });
@@ -2232,10 +2160,6 @@
           recordActivity('navigate_question', state.currentId, { direction: 'prev' });
           saveState();
           render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       }
@@ -2293,10 +2217,6 @@
         recordActivity('navigate_question', state.currentId, { direction: 'prev_key' });
         saveState();
         render();
-        const curRec = getRecord(state.currentId);
-        if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
-          triggerAiDrill(state.currentId);
-        }
       }
     });
 
