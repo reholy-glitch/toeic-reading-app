@@ -202,7 +202,11 @@ export async function saveProgress(profileId, testId, payload) {
     ? {
         filter: String(payload.uiState.filter || 'all').slice(0, 20),
         mode: String(payload.uiState.mode || 'focus').slice(0, 20),
-        currentId: Number(payload.uiState.currentId) || 101
+        currentId: Number(payload.uiState.currentId) || 101,
+        typingMode: Boolean(payload.uiState.typingMode),
+        typingSound: payload.uiState.typingSound !== false,
+        bestWpm: Math.max(0, Number(payload.uiState.bestWpm) || 0),
+        maxCombo: Math.max(0, Number(payload.uiState.maxCombo) || 0)
       }
     : {};
 

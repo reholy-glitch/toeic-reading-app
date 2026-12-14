@@ -60,6 +60,22 @@
     .cheer-toast-show {
       animation: cheerPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    @keyframes typingShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .typing-shake {
+      animation: typingShake 0.18s ease-in-out;
+    }
+    @keyframes typingCaretBlink {
+      0%, 49% { border-bottom-color: #7c3aed; background-color: #ede9fe; }
+      50%, 100% { border-bottom-color: #a78bfa; background-color: #f5f3ff; }
+    }
+    .typing-caret {
+      border-bottom: 2px solid #7c3aed;
+      animation: typingCaretBlink 0.9s infinite;
+    }
     body {
       transition: padding 0.2s ease;
     }
@@ -201,7 +217,13 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btn-toggle-typing" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-violet-200 bg-white text-violet-700 hover:bg-violet-50 transition" title="打字遊戲模式：打完題目才解鎖選項">
+          ⌨️ 打字遊戲：關
+        </button>
+        <button id="btn-toggle-typing-sound" type="button" class="hidden px-2 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="切換打字音效">
+          🔊
+        </button>
         <button id="btn-toggle-nav" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
           題號總覽 / Navigator
         </button>
@@ -584,7 +606,11 @@
       showNav: false,
       cooldownRemaining: 0,
       cooldownQid: null,
-      reportAutoShown: false
+      reportAutoShown: false,
+      typingMode: false,
+      typingSound: true,
+      bestWpm: 0,
+      maxCombo: 0
     };
 
     const FIRST_TRY_CHEERS = [
@@ -716,12 +742,32 @@
               if (parsed.uiState.filter) state.filter = parsed.uiState.filter;
               if (parsed.uiState.mode) state.mode = parsed.uiState.mode;
               if (Number(parsed.uiState.currentId)) state.currentId = Number(parsed.uiState.currentId);
+              if (typeof parsed.uiState.typingMode === 'boolean') state.typingMode = parsed.uiState.typingMode;
+              if (typeof parsed.uiState.typingSound === 'boolean') state.typingSound = parsed.uiState.typingSound;
+              if (typeof parsed.uiState.bestWpm === 'number') state.bestWpm = parsed.uiState.bestWpm;
+              if (typeof parsed.uiState.maxCombo === 'number') state.maxCombo = parsed.uiState.maxCombo;
             }
           }
         }
       } catch (e) {}
       document.getElementById('btn-toggle-mode').textContent =
         state.mode === 'focus' ? '清單模式 / List View' : '逐題模式 / Focus View';
+      updateTypingToolbarUI();
+    }
+
+    function updateTypingToolbarUI() {
+      const btn = document.getElementById('btn-toggle-typing');
+      const sndBtn = document.getElementById('btn-toggle-typing-sound');
+      if (btn) {
+        btn.textContent = state.typingMode ? '⌨️ 打字遊戲：開' : '⌨️ 打字遊戲：關';
+        btn.className = state.typingMode
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-xs transition'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-violet-200 bg-white text-violet-700 hover:bg-violet-50 transition';
+      }
+      if (sndBtn) {
+        sndBtn.classList.toggle('hidden', !state.typingMode);
+        sndBtn.textContent = state.typingSound ? '🔊' : '🔇';
+      }
     }
 
     function saveState() {
@@ -733,7 +779,11 @@
         uiState: {
           filter: state.filter,
           mode: state.mode,
-          currentId: state.currentId
+          currentId: state.currentId,
+          typingMode: state.typingMode,
+          typingSound: state.typingSound,
+          bestWpm: state.bestWpm,
+          maxCombo: state.maxCombo
         }
       };
       try {
@@ -787,9 +837,14 @@
               if (cloudData.uiState.filter) state.filter = cloudData.uiState.filter;
               if (cloudData.uiState.mode) state.mode = cloudData.uiState.mode;
               if (Number(cloudData.uiState.currentId)) state.currentId = Number(cloudData.uiState.currentId);
+              if (typeof cloudData.uiState.typingMode === 'boolean') state.typingMode = cloudData.uiState.typingMode;
+              if (typeof cloudData.uiState.typingSound === 'boolean') state.typingSound = cloudData.uiState.typingSound;
+              if (typeof cloudData.uiState.bestWpm === 'number') state.bestWpm = cloudData.uiState.bestWpm;
+              if (typeof cloudData.uiState.maxCombo === 'number') state.maxCombo = cloudData.uiState.maxCombo;
             }
             document.getElementById('btn-toggle-mode').textContent =
               state.mode === 'focus' ? '清單模式 / List View' : '逐題模式 / Focus View';
+            updateTypingToolbarUI();
             try {
               localStorage.setItem(TEST_BANKS[testId].storageKey, JSON.stringify({
                 records: state.records,
@@ -1406,6 +1461,268 @@
       `;
     }
 
+    // ==========================================
+    // Typing Game Mode (Arcade Combo Engine)
+    // ==========================================
+    const typingRuntime = {}; // { [qid]: { chars, blankBreaks, cursor, wrongCount, keystrokes, combo, maxCombo, startMs, endMs, wpm, accuracy, unlocked } }
+    let audioCtx = null;
+
+    function playTypingSound(type) {
+      if (!state.typingSound) return;
+      try {
+        const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextCls) return;
+        if (!audioCtx) audioCtx = new AudioContextCls();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        if (type === 'hit') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(760 + Math.min(400, (typingRuntime[state.currentId]?.combo || 0) * 12), now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.035);
+        } else if (type === 'error') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.linearRampToValueAtTime(120, now + 0.08);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.095);
+        } else if (type === 'unlock') {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+            gain.gain.setValueAtTime(0.08, now + idx * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.16);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.055);
+            osc.stop(now + idx * 0.055 + 0.17);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function normalizeTypingText(raw) {
+      return String(raw || '')
+        .replace(/[’‘]/g, "'")
+        .replace(/[“”]/g, '"')
+        .replace(/[—–]/g, '-')
+        .replace(/…/g, '...')
+        .replace(/\u00A0/g, ' ');
+    }
+
+    function buildTypingPlan(stem) {
+      const normalized = normalizeTypingText(stem);
+      const token = '<<<BLANK>>>';
+      const replaced = normalized
+        .replace(/_{2,}|-{3,}/g, token)
+        .replace(/\s*<<<BLANK>>>\s*/g, ` ${token} `)
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const blankBreaks = new Set();
+      let chars = '';
+      const segments = replaced.split(token);
+      segments.forEach((seg, idx) => {
+        const part = idx === 0 ? seg : seg.replace(/^\s+/, '');
+        chars += part;
+        if (idx < segments.length - 1) {
+          blankBreaks.add(chars.length);
+        }
+      });
+      chars = chars.replace(/\s+/g, ' ').trim();
+      return { chars, blankBreaks };
+    }
+
+    function getTypingRuntime(q) {
+      if (!typingRuntime[q.id]) {
+        const plan = buildTypingPlan(q.stem);
+        typingRuntime[q.id] = {
+          chars: plan.chars,
+          blankBreaks: plan.blankBreaks,
+          cursor: 0,
+          wrongCount: 0,
+          keystrokes: 0,
+          combo: 0,
+          maxCombo: 0,
+          startMs: null,
+          endMs: null,
+          wpm: 0,
+          accuracy: 100,
+          unlocked: plan.chars.length === 0
+        };
+      }
+      return typingRuntime[q.id];
+    }
+
+    function isTypingUnlocked(qid) {
+      if (!state.typingMode) return true;
+      const q = QUESTIONS.find(x => x.id === qid);
+      if (!q) return true;
+      return Boolean(getTypingRuntime(q).unlocked);
+    }
+
+    function renderTypingTextSpans(rt) {
+      const { chars, blankBreaks, cursor } = rt;
+      let html = '';
+      for (let i = 0; i < chars.length; i++) {
+        if (blankBreaks.has(i)) {
+          const passedBlank = cursor >= i;
+          html += `<span class="inline-block mx-1 px-2 py-0.5 rounded-md text-xs font-bold border ${passedBlank ? 'bg-emerald-100 border-emerald-300 text-emerald-700' : 'bg-violet-100 border-violet-300 text-violet-700'}">____</span>`;
+        }
+        const ch = chars[i];
+        const display = ch === ' ' ? '&nbsp;' : escapeHtml(ch);
+        if (i < cursor) {
+          html += `<span class="text-emerald-600 font-semibold">${display}</span>`;
+        } else if (i === cursor) {
+          html += `<span class="typing-caret text-violet-950 font-bold rounded-xs px-[1px]">${display}</span>`;
+        } else {
+          html += `<span class="text-slate-400">${display}</span>`;
+        }
+      }
+      if (blankBreaks.has(chars.length)) {
+        html += `<span class="inline-block mx-1 px-2 py-0.5 rounded-md text-xs font-bold border bg-violet-100 border-violet-300 text-violet-700">____</span>`;
+      }
+      return html;
+    }
+
+    function renderTypingArena(q, rec) {
+      if (!state.typingMode || rec.solved || rec.phase === 'cooldown' || rec.phase === 'awaiting_retry') {
+        return '';
+      }
+      const rt = getTypingRuntime(q);
+      const pct = rt.chars.length > 0 ? Math.round((rt.cursor / rt.chars.length) * 100) : 100;
+
+      if (rt.unlocked) {
+        return `
+          <div class="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-800">
+              <span>⌨️ 打字解鎖成功！</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700 text-[11px]">⚡ ${rt.wpm} WPM</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700 text-[11px]">🎯 ${rt.accuracy}%</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-orange-200 text-orange-700 text-[11px]">🔥 ${rt.maxCombo} Combo</span>
+            </div>
+            <span class="text-[11px] font-semibold text-emerald-700">請按 1–4 或點擊下方作答</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div id="typing-arena-${q.id}" class="mb-4 rounded-2xl bg-gradient-to-br from-violet-50 via-white to-sky-50 border-2 border-violet-200 p-4 space-y-3 shadow-2xs cursor-text" onclick="document.getElementById('typing-mobile-input')?.focus()">
+          <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+            <div class="flex items-center gap-1.5 font-bold text-violet-900">
+              <span>⌨️ 打字解鎖挑戰</span>
+              <span class="text-[11px] font-normal text-slate-500">打完句子即可選答案</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap font-mono text-[11px]">
+              <span id="typing-wpm-${q.id}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-bold">⚡ ${rt.wpm} WPM</span>
+              <span id="typing-acc-${q.id}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-bold">🎯 ${rt.accuracy}%</span>
+              <span id="typing-combo-${q.id}" class="px-2 py-0.5 rounded-md bg-orange-50 border border-orange-200 text-orange-700 font-bold">🔥 x${rt.combo}</span>
+              ${state.bestWpm > 0 ? `<span class="px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 font-bold">🏆 ${state.bestWpm}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="w-full bg-slate-200/80 h-1.5 rounded-full overflow-hidden">
+            <div id="typing-bar-${q.id}" class="bg-gradient-to-r from-violet-500 to-emerald-500 h-1.5 transition-all duration-150" style="width: ${pct}%"></div>
+          </div>
+
+          <div id="typing-text-${q.id}" class="bg-white rounded-xl border border-violet-200/80 p-3.5 text-base sm:text-lg leading-relaxed font-mono tracking-wide select-none break-words">
+            ${renderTypingTextSpans(rt)}
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>💡 直接在鍵盤輸入英文（遇到 ____ 空格會自動跳過）</span>
+            <input id="typing-mobile-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="w-24 px-2 py-0.5 text-[11px] border border-slate-200 rounded bg-white text-center lg:opacity-0 lg:w-1 lg:h-1 lg:p-0 lg:border-0" placeholder="手機點此打字" />
+          </div>
+        </div>
+      `;
+    }
+
+    function updateTypingArenaDOM(q, isError = false) {
+      const rt = getTypingRuntime(q);
+      const textEl = document.getElementById(`typing-text-${q.id}`);
+      const barEl = document.getElementById(`typing-bar-${q.id}`);
+      const wpmEl = document.getElementById(`typing-wpm-${q.id}`);
+      const accEl = document.getElementById(`typing-acc-${q.id}`);
+      const comboEl = document.getElementById(`typing-combo-${q.id}`);
+      const arenaEl = document.getElementById(`typing-arena-${q.id}`);
+
+      if (textEl) textEl.innerHTML = renderTypingTextSpans(rt);
+      if (barEl) {
+        const pct = rt.chars.length > 0 ? Math.round((rt.cursor / rt.chars.length) * 100) : 100;
+        barEl.style.width = `${pct}%`;
+      }
+      if (wpmEl) wpmEl.textContent = `⚡ ${rt.wpm} WPM`;
+      if (accEl) accEl.textContent = `🎯 ${rt.accuracy}%`;
+      if (comboEl) comboEl.textContent = `🔥 x${rt.combo}`;
+      if (isError && arenaEl) {
+        arenaEl.classList.remove('typing-shake');
+        void arenaEl.offsetWidth;
+        arenaEl.classList.add('typing-shake');
+      }
+    }
+
+    function handleTypingChar(q, ch) {
+      const rt = getTypingRuntime(q);
+      if (rt.unlocked || rt.cursor >= rt.chars.length) return;
+      if (!rt.startMs) rt.startMs = Date.now();
+
+      const expected = rt.chars[rt.cursor];
+      const typed = normalizeTypingText(ch);
+      rt.keystrokes++;
+
+      if (typed === expected) {
+        rt.cursor++;
+        rt.combo++;
+        if (rt.combo > rt.maxCombo) rt.maxCombo = rt.combo;
+        if (rt.combo > state.maxCombo) state.maxCombo = rt.combo;
+
+        const elapsedMin = Math.max((Date.now() - rt.startMs) / 60000, 1 / 60);
+        rt.wpm = Math.round((rt.cursor / 5) / elapsedMin);
+        rt.accuracy = Math.max(0, Math.round(((rt.keystrokes - rt.wrongCount) / rt.keystrokes) * 100));
+
+        if (rt.cursor >= rt.chars.length) {
+          rt.endMs = Date.now();
+          rt.unlocked = true;
+          if (rt.wpm > state.bestWpm) state.bestWpm = rt.wpm;
+          playTypingSound('unlock');
+          if ((rt.accuracy === 100 || rt.wpm >= 55) && typeof confetti === 'function') {
+            try { confetti({ particleCount: 28, spread: 50, origin: { y: 0.72 }, disableForReducedMotion: true }); } catch (e) {}
+          }
+          recordActivity('typing_unlock', q.id, {
+            wpm: rt.wpm,
+            accuracy: rt.accuracy,
+            maxCombo: rt.maxCombo
+          });
+          saveState();
+          render();
+          return;
+        }
+        playTypingSound('hit');
+        updateTypingArenaDOM(q, false);
+      } else {
+        rt.wrongCount++;
+        rt.combo = 0;
+        rt.accuracy = Math.max(0, Math.round(((rt.keystrokes - rt.wrongCount) / rt.keystrokes) * 100));
+        playTypingSound('error');
+        updateTypingArenaDOM(q, true);
+      }
+    }
+
     function renderQuestionCard(q) {
       const rec = getRecord(q.id);
       const displayLabels = ['A', 'B', 'C', 'D'];
@@ -1413,7 +1730,8 @@
 
       const isLockedForCooldownOrDefer = rec.phase === 'cooldown' || rec.phase === 'awaiting_retry';
       const isLockedForDiag = rec.phase === 'retry_active' && (q.part === 5 || q.part === 6) && !rec.diagPassed;
-      const optionsLocked = rec.solved || isLockedForCooldownOrDefer || isLockedForDiag;
+      const isLockedForTyping = state.typingMode && !rec.solved && !isLockedForCooldownOrDefer && !isTypingUnlocked(q.id);
+      const optionsLocked = rec.solved || isLockedForCooldownOrDefer || isLockedForDiag || isLockedForTyping;
 
       const optionsHtml = order.map((origKey, idx) => {
         const shownLetter = displayLabels[idx];
@@ -1483,7 +1801,8 @@
               ${hasAnyActivity ? `<button type="button" data-clear="${q.id}" class="text-xs text-slate-400 hover:text-slate-700 underline">重做此題 / Reset</button>` : ''}
             </div>
           </div>
-          <p class="text-base sm:text-lg text-slate-900 font-medium leading-relaxed mb-5">${formatStem(q)}</p>
+          <p class="text-base sm:text-lg text-slate-900 font-medium leading-relaxed mb-5 ${state.typingMode && !rec.solved && !isLockedForCooldownOrDefer && !isTypingUnlocked(q.id) ? 'hidden' : ''}">${formatStem(q)}</p>
+          ${renderTypingArena(q, rec)}
           ${renderDiagnosticGate(q, rec)}
           <div class="grid grid-cols-1 ${q.part === 7 ? '' : 'sm:grid-cols-2'} gap-2.5">${optionsHtml}</div>
           ${renderFeedback(q)}
@@ -1998,6 +2317,7 @@
         const qid = Number(clearBtn.dataset.clear);
         if (state.cooldownQid === qid) clearCooldownTimer();
         delete state.records[qid];
+        delete typingRuntime[qid];
         state.retryQueue = state.retryQueue.filter(item => item.qid !== qid);
         recordActivity('clear_question', qid, {});
         saveState();
@@ -2109,6 +2429,37 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
+    document.getElementById('btn-toggle-typing').addEventListener('click', () => {
+      state.typingMode = !state.typingMode;
+      updateTypingToolbarUI();
+      recordActivity('toggle_typing_mode', state.currentId, { enabled: state.typingMode });
+      saveState();
+      render();
+      showCheerToast(
+        state.typingMode ? '⌨️' : '📝',
+        state.typingMode ? '已開啟打字遊戲模式！打完題目即可選答案' : '已關閉打字遊戲模式',
+        state.typingMode ? 'Typing Game Mode ON — type to unlock options!' : 'Typing Game Mode OFF'
+      );
+    });
+
+    document.getElementById('btn-toggle-typing-sound').addEventListener('click', () => {
+      state.typingSound = !state.typingSound;
+      updateTypingToolbarUI();
+      saveState();
+    });
+
+    document.getElementById('app-container').addEventListener('input', e => {
+      if (e.target.id === 'typing-mobile-input') {
+        const val = e.target.value;
+        e.target.value = '';
+        if (!val || !state.typingMode) return;
+        const q = QUESTIONS.find(x => x.id === state.currentId);
+        if (q) {
+          for (const ch of val) handleTypingChar(q, ch);
+        }
+      }
+    });
+
     document.getElementById('btn-toggle-nav').addEventListener('click', () => {
       state.showNav = !state.showNav;
       document.getElementById('question-nav-panel').classList.toggle('hidden', !state.showNav);
@@ -2136,6 +2487,7 @@
     document.getElementById('btn-confirm-reset').addEventListener('click', () => {
       clearCooldownTimer();
       state.records = {};
+      Object.keys(typingRuntime).forEach(k => delete typingRuntime[k]);
       state.retryQueue = [];
       state.streak = 0;
       state.bestStreak = 0;
@@ -2177,7 +2529,8 @@
     });
 
     document.addEventListener('keydown', e => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      const activeId = document.activeElement?.id || '';
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && activeId !== 'typing-mobile-input') return;
       if (!document.getElementById('login-overlay').classList.contains('hidden')) return;
       if (!document.getElementById('logs-modal').classList.contains('hidden')) return;
       if (!document.getElementById('sync-modal').classList.contains('hidden')) return;
@@ -2189,6 +2542,18 @@
 
       const q = list[idx];
       const rec = getRecord(q.id);
+
+      // 打字遊戲模式進行中：攔截一般字元按鍵用來打字解鎖選項
+      if (state.typingMode && !rec.solved && rec.phase !== 'cooldown' && rec.phase !== 'awaiting_retry' && !isTypingUnlocked(q.id)) {
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+          if (e.key === ' ') e.preventDefault();
+          if (activeId !== 'typing-mobile-input') {
+            handleTypingChar(q, e.key);
+          }
+          return;
+        }
+      }
+
       if (['1', '2', '3', '4'].includes(e.key)) {
         const slotIdx = ['1', '2', '3', '4'].indexOf(e.key);
         if (rec.phase === 'awaiting_retry' && !rec.aiDrillPassed && rec.aiDrill) {
@@ -2284,7 +2649,9 @@
       toggle_navigator: { icon: '🧭', label: '題號總覽', cls: 'bg-slate-100 text-slate-700' },
       ai_tutor_ask: { icon: '🧑‍🏫', label: '問隨堂老師', cls: 'bg-violet-100 text-violet-800' },
       ai_drill_generated: { icon: '🎯', label: 'AI 類題出題', cls: 'bg-violet-100 text-violet-800' },
-      ai_drill_passed: { icon: '🛡️', label: '通過 AI 類題', cls: 'bg-emerald-100 text-emerald-800' }
+      ai_drill_passed: { icon: '🛡️', label: '通過 AI 類題', cls: 'bg-emerald-100 text-emerald-800' },
+      toggle_typing_mode: { icon: '⌨️', label: '打字遊戲模式', cls: 'bg-violet-100 text-violet-800' },
+      typing_unlock: { icon: '⚡', label: '打字解鎖成功', cls: 'bg-emerald-100 text-emerald-800' }
     };
 
     function formatLogDetail(log) {
@@ -2293,6 +2660,8 @@
       if (log.test_id) parts.push(log.test_id.toUpperCase());
       if (log.question_id) parts.push('Q' + log.question_id);
       if (d.selected) parts.push(`選 ${d.selected}${d.answer ? ' / 正解 ' + d.answer : ''}`);
+      if (d.wpm !== undefined) parts.push(`${d.wpm} WPM · ${d.accuracy}% · Combo ${d.maxCombo}`);
+      if (typeof d.enabled === 'boolean') parts.push(d.enabled ? '開啟' : '關閉');
       if (d.from && d.to) parts.push(`${d.from.toUpperCase()} → ${d.to.toUpperCase()}`);
       if (d.filter) parts.push('篩選: ' + d.filter);
       if (d.mode) parts.push('模式: ' + d.mode);
