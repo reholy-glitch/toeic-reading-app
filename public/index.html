@@ -365,7 +365,7 @@
               <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
                 閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
               </h1>
-              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.11</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.12</span>
               <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
                 <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
                   TEST 2
@@ -1955,8 +1955,8 @@
       return Boolean(getTypingRuntime(q).unlocked);
     }
 
-    const PIKA_NORMAL_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/25.png';
-    const PIKA_SHINY_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/shiny/25.png';
+    const PIKA_NORMAL_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/25.gif';
+    const PIKA_SHINY_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/shiny/25.gif';
     const PIKA_GMAX_IMG = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10199.png';
     const POKEBALL_IMG = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
     let pikaGlobalCharge = 0; // 0 ~ 100
@@ -2192,7 +2192,7 @@
       setTimeout(() => {
         overlay.classList.add('hidden');
         overlay.innerHTML = '';
-      }, 1750);
+      }, 2200);
     }
 
     function triggerPikachuPunish() {
@@ -2293,33 +2293,60 @@
       }, 2100);
     }
 
-    function renderPokemonCenterDesk() {
-      if (!state.pikaInPokeball) return '';
-      return `
-        <div class="mb-5 rounded-2xl border-2 border-rose-300 bg-gradient-to-r from-rose-50 via-white to-pink-50 p-4 shadow-sm">
-          <div class="flex flex-col sm:flex-row items-center gap-4">
-            <!-- Pokémon Center Healing Machine / Desk -->
-            <div class="relative shrink-0 w-36 h-24 rounded-2xl bg-gradient-to-b from-slate-100 to-slate-200 border-2 border-rose-300 shadow-inner flex flex-col items-center justify-center px-3 py-2">
-              <div class="flex items-center gap-1.5 mb-1.5">
-                <span class="heal-lamp-pulse w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
-                <span class="text-[10px] font-black tracking-widest text-rose-600 uppercase">POKÉ CENTER</span>
-                <span class="heal-lamp-pulse w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+    function renderPokemonCenterDesk(q, rec) {
+      const isHealing = state.pikaInPokeball || (rec && (rec.phase === 'cooldown' || (rec.phase === 'awaiting_retry' && !rec.aiDrillPassed)));
+      if (isHealing) {
+        return `
+          <div class="mb-5 rounded-2xl border-2 border-rose-300 bg-gradient-to-r from-rose-50 via-white to-pink-50 p-4 shadow-sm">
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <!-- Pokémon Center Healing Machine / Desk -->
+              <div class="relative shrink-0 w-36 h-24 rounded-2xl bg-gradient-to-b from-slate-100 to-slate-200 border-2 border-rose-300 shadow-inner flex flex-col items-center justify-center px-3 py-2">
+                <div class="flex items-center gap-1.5 mb-1.5">
+                  <span class="heal-lamp-pulse w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+                  <span class="text-[10px] font-black tracking-widest text-rose-600 uppercase">POKÉ CENTER</span>
+                  <span class="heal-lamp-pulse w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+                </div>
+                <div class="flex items-center justify-center gap-2 bg-slate-800/90 rounded-xl px-3 py-1.5 border border-slate-600 shadow-inner">
+                  <img src="${POKEBALL_IMG}" alt="Pikachu in Pokeball" class="pokeball-wobble w-9 h-9 object-contain drop-shadow-[0_0_8px_rgba(244,63,94,0.85)]" />
+                  <span class="w-6 h-6 rounded-full border border-slate-600 bg-slate-700/60"></span>
+                  <span class="w-6 h-6 rounded-full border border-slate-600 bg-slate-700/60"></span>
+                </div>
               </div>
-              <div class="flex items-center justify-center gap-2 bg-slate-800/90 rounded-xl px-3 py-1.5 border border-slate-600 shadow-inner">
-                <img src="${POKEBALL_IMG}" alt="Pikachu in Pokeball" class="pokeball-wobble w-9 h-9 object-contain drop-shadow-[0_0_8px_rgba(244,63,94,0.85)]" />
-                <span class="w-6 h-6 rounded-full border border-slate-600 bg-slate-700/60"></span>
-                <span class="w-6 h-6 rounded-full border border-slate-600 bg-slate-700/60"></span>
+              <div class="flex-1 min-w-0 text-center sm:text-left space-y-1">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">
+                  🏥 寶可夢中心恢復檯 · 治療中
+                </div>
+                <p class="text-sm font-bold text-slate-800">
+                  皮卡丘因答錯已收進精靈球並在恢復檯上休養中
+                </p>
+                <p class="text-xs text-slate-600">
+                  完成下方的 <span class="font-bold text-rose-700">AI 類似考點挑戰</span> 或 <span class="font-bold text-emerald-700">答對下一題</span>，即可治癒皮卡丘讓牠跳出精靈球！
+                </p>
               </div>
             </div>
-            <div class="flex-1 min-w-0 text-center sm:text-left space-y-1">
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">
-                🏥 寶可夢中心恢復檯 · 治療中
+          </div>
+        `;
+      }
+
+      if (state.typingMode && !rec?.solved) return '';
+      const isShiny = state.streak >= 3 || pikaGlobalCharge >= 50;
+      const buddyImg = isShiny ? PIKA_SHINY_GIF : PIKA_NORMAL_GIF;
+      return `
+        <div class="mb-5 rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50/90 via-yellow-50/60 to-white px-4 py-3 shadow-xs">
+          <div class="flex items-center gap-4">
+            <div class="relative shrink-0 w-16 h-16 rounded-2xl bg-slate-900/90 border border-amber-400/60 flex items-center justify-center shadow-inner overflow-hidden">
+              <div class="absolute inset-0 bg-yellow-400/15 animate-pulse"></div>
+              <img src="${buddyImg}" alt="Pikachu Buddy" class="relative w-14 h-14 object-contain drop-shadow-[0_0_10px_rgba(250,204,21,0.85)]" />
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold ${isShiny ? 'bg-amber-400 text-slate-950' : 'bg-yellow-100 text-amber-800 border border-amber-300'}">
+                  ${isShiny ? '⚡⚡ 閃光皮卡丘 · 連勝覺醒' : '⚡ 皮卡丘 · 備戰中'}
+                </span>
+                <span class="text-xs font-bold text-slate-600">連勝 ${state.streak}</span>
               </div>
-              <p class="text-sm font-bold text-slate-800">
-                皮卡丘因答錯已收進精靈球並在恢復檯上休養中
-              </p>
-              <p class="text-xs text-slate-600">
-                完成下方的 <span class="font-bold text-rose-700">AI 類似考點挑戰</span> 或 <span class="font-bold text-emerald-700">答對下一題</span>，即可治癒皮卡丘讓牠跳出精靈球！
+              <p class="text-xs text-slate-600 mt-1">
+                答對觸發華麗雷電必殺技；若答錯將被收進精靈球送往寶可夢中心恢復檯！
               </p>
             </div>
           </div>
@@ -2757,7 +2784,7 @@
             </div>
           </div>
           <p class="text-base sm:text-lg text-slate-900 font-medium leading-relaxed mb-5 ${state.typingMode && !rec.solved && !isLockedForCooldownOrDefer && !isTypingUnlocked(q.id) ? 'hidden' : ''}">${formatStem(q)}</p>
-          ${renderPokemonCenterDesk()}
+          ${renderPokemonCenterDesk(q, rec)}
           ${renderTypingArena(q, rec)}
           ${renderDiagnosticGate(q, rec)}
           <div class="grid grid-cols-1 ${q.part === 7 ? '' : 'sm:grid-cols-2'} gap-2.5">${optionsHtml}</div>
