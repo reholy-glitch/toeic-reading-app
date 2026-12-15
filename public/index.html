@@ -142,13 +142,29 @@
       animation: pikaPunishShake 0.45s ease-in-out;
     }
     @keyframes pikaBannerIn {
-      0% { opacity: 0; transform: scale(0.75) translateY(16px); }
-      18% { opacity: 1; transform: scale(1.05) translateY(0); }
-      85% { opacity: 1; transform: scale(1) translateY(0); }
-      100% { opacity: 0; transform: scale(0.95) translateY(-10px); }
+      0% { opacity: 0; transform: scale(0.55) translateY(28px); }
+      18% { opacity: 1; transform: scale(1.06) translateY(0); }
+      84% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(0.95) translateY(-14px); }
     }
     .pika-banner-anim {
-      animation: pikaBannerIn 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: pikaBannerIn 1.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes pikaHeroZoom {
+      0% { transform: scale(0.45) rotate(-8deg); filter: brightness(2.2); }
+      30% { transform: scale(1.12) rotate(3deg); filter: brightness(1.3); }
+      60% { transform: scale(0.98) rotate(-1deg); filter: brightness(1.1); }
+      100% { transform: scale(1.03) rotate(0deg); filter: brightness(1); }
+    }
+    .pika-hero-zoom {
+      animation: pikaHeroZoom 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes pikaFloatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .pika-float-idle {
+      animation: pikaFloatIdle 2.2s ease-in-out infinite;
     }
     @keyframes boltFlash {
       0% { opacity: 0; filter: brightness(1.8); }
@@ -331,7 +347,7 @@
               <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
                 閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
               </h1>
-              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.7</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.8</span>
               <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
                 <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
                   TEST 2
@@ -1869,9 +1885,163 @@
       return Boolean(getTypingRuntime(q).unlocked);
     }
 
-    const PIKA_NORMAL_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/25.gif';
-    const PIKA_SHINY_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/shiny/25.gif';
+    const PIKA_NORMAL_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/25.png';
+    const PIKA_SHINY_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/shiny/25.png';
+    const PIKA_GMAX_IMG = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10199.png';
     let pikaGlobalCharge = 0; // 0 ~ 100
+    let pikaCanvasRaf = null;
+
+    function runPikachuLightningCanvas(mode = 'thunder', intensity = 1) {
+      const canvas = document.getElementById('pika-fx-canvas');
+      if (!canvas) return;
+      if (pikaCanvasRaf) cancelAnimationFrame(pikaCanvasRaf);
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const isPunish = mode === 'punish';
+      const primaryColor = isPunish ? '#f43f5e' : (intensity >= 2 ? '#f472b6' : '#fde047');
+      const secondaryColor = isPunish ? '#991b1b' : '#38bdf8';
+
+      // 分形閃電產生器 (Midpoint Displacement + 分岔)
+      function buildBolt(x1, y1, x2, y2, displace, branches = []) {
+        if (displace < 4) {
+          return [[x1, y1, x2, y2]];
+        }
+        const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * displace;
+        const my = (y1 + y2) / 2 + (Math.random() - 0.5) * displace * 0.6;
+        if (displace > 22 && Math.random() < 0.38) {
+          const bx = mx + (Math.random() - 0.5) * displace * 2.1;
+          const by = my + Math.abs(y2 - y1) * 0.28 + Math.random() * 80;
+          branches.push(...buildBolt(mx, my, bx, by, displace * 0.55, []));
+        }
+        return [
+          ...buildBolt(x1, y1, mx, my, displace / 1.85, branches),
+          ...buildBolt(mx, my, x2, y2, displace / 1.85, branches),
+          ...branches
+        ];
+      }
+
+      // 爆射電火花粒子與衝擊波
+      const cx = W / 2;
+      const cy = H / 2;
+      const sparkCount = isPunish ? 75 : (intensity >= 2 ? 120 : 80);
+      const sparks = Array.from({ length: sparkCount }, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 4 + Math.random() * (intensity >= 2 ? 18 : 13);
+        return {
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: 0.015 + Math.random() * 0.02,
+          size: 2 + Math.random() * 3.5,
+          color: Math.random() < 0.3 ? secondaryColor : primaryColor
+        };
+      });
+      const rings = [
+        { r: 20, maxR: Math.max(W, H) * 0.55, alpha: 0.9, width: 8, color: primaryColor },
+        { r: 10, maxR: Math.max(W, H) * 0.42, alpha: 0.7, width: 5, color: '#ffffff' }
+      ];
+
+      const startAt = performance.now();
+      const duration = 1650;
+
+      function frame(now) {
+        const elapsed = now - startAt;
+        const t = Math.min(1, elapsed / duration);
+        ctx.clearRect(0, 0, W, H);
+
+        // 衝擊波圓環
+        for (const ring of rings) {
+          ring.r += (ring.maxR - ring.r) * 0.11;
+          ring.alpha *= 0.93;
+          if (ring.alpha > 0.02) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, ring.r, 0, Math.PI * 2);
+            ctx.strokeStyle = ring.color;
+            ctx.globalAlpha = ring.alpha;
+            ctx.lineWidth = ring.width * (1 - t * 0.6);
+            ctx.shadowBlur = 24;
+            ctx.shadowColor = ring.color;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 前 950ms 狂劈分形閃電
+        if (elapsed < 950) {
+          const boltCount = isPunish ? 3 : (intensity >= 2 ? 6 : 4);
+          const fade = 1 - elapsed / 950;
+          for (let b = 0; b < boltCount; b++) {
+            const sx = b % 2 === 0 ? Math.random() * W : cx + (Math.random() - 0.5) * 260;
+            const sy = b < 2 ? 0 : cy;
+            const ex = b < 2 ? cx + (Math.random() - 0.5) * 180 : Math.random() * W;
+            const ey = b < 2 ? cy + (Math.random() - 0.5) * 120 : H;
+            const segs = buildBolt(sx, sy, ex, ey, 110);
+
+            ctx.save();
+            ctx.globalAlpha = fade * (0.65 + Math.random() * 0.35);
+            ctx.lineCap = 'round';
+            // 外層霓虹發光
+            ctx.strokeStyle = b % 2 === 0 ? primaryColor : secondaryColor;
+            ctx.lineWidth = intensity >= 2 ? 7 : 5;
+            ctx.shadowBlur = 26;
+            ctx.shadowColor = primaryColor;
+            ctx.beginPath();
+            for (const [x1, y1, x2, y2] of segs) {
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+            }
+            ctx.stroke();
+            // 內層極亮白色核心
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 8;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 爆射電火花
+        for (const s of sparks) {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.96;
+          s.vy = s.vy * 0.96 + 0.14;
+          s.life -= s.decay;
+          if (s.life > 0) {
+            ctx.save();
+            ctx.globalAlpha = s.life;
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = s.size;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = s.color;
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(s.x - s.vx * 1.8, s.y - s.vy * 1.8);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        if (elapsed < duration) {
+          pikaCanvasRaf = requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, W, H);
+          pikaCanvasRaf = null;
+        }
+      }
+
+      pikaCanvasRaf = requestAnimationFrame(frame);
+    }
 
     function playPikachuSound(kind) {
       if (!state.typingSound) return;
@@ -1913,9 +2083,9 @@
     }
 
     function getPikaTier(charge) {
-      if (charge >= 90) return { label: '⚡⚡⚡ 千萬伏特 MAX!', sub: '10,000,000 VOLT READY', shiny: true, color: 'from-amber-300 via-yellow-400 to-rose-400' };
-      if (charge >= 50) return { label: '⚡⚡ 十萬伏特蓄力中', sub: 'THUNDERBOLT CHARGING', shiny: false, color: 'from-yellow-400 to-amber-500' };
-      return { label: '⚡ 靜電蓄能中', sub: 'CHARGING...', shiny: false, color: 'from-yellow-300 to-yellow-500' };
+      if (charge >= 90) return { label: '⚡⚡⚡ 超極巨萬雷 MAX!', sub: 'G-MAX VOLT CRASH READY', img: PIKA_GMAX_IMG, color: 'from-amber-300 via-yellow-400 to-rose-500' };
+      if (charge >= 50) return { label: '⚡⚡ 閃光十萬伏特蓄力中', sub: 'SHINY THUNDERBOLT CHARGING', img: PIKA_SHINY_GIF, color: 'from-yellow-400 to-amber-500' };
+      return { label: '⚡ 靜電蓄能中', sub: 'CHARGING...', img: PIKA_NORMAL_GIF, color: 'from-yellow-300 to-yellow-500' };
     }
 
     function triggerPikachuAttack(charge) {
@@ -1924,36 +2094,34 @@
       const isMax = charge >= 90;
       const isMid = charge >= 45;
       const moveName = isMax
-        ? '⚡⚡⚡ 皮卡丘使出了「千萬伏特 / 10,000,000 VOLT THUNDERBOLT」!'
+        ? '⚡⚡⚡ 超極巨皮卡丘「超極巨萬雷轟頂 / G-MAX VOLT CRASH」!'
         : (isMid ? '⚡⚡ 皮卡丘使出了「十萬伏特 / THUNDERBOLT」!' : '⚡ 皮卡丘使出了「電擊 / THUNDER SHOCK」!');
-      const imgSrc = isMax ? PIKA_SHINY_GIF : PIKA_NORMAL_GIF;
+      const imgSrc = isMax ? PIKA_GMAX_IMG : (isMid ? PIKA_SHINY_GIF : PIKA_NORMAL_GIF);
 
       playPikachuSound('thunder');
       overlay.innerHTML = `
-        <div class="pika-bolt-flash absolute inset-0 ${isMax ? 'bg-yellow-300/25' : 'bg-amber-300/15'}"></div>
-        <svg class="pika-bolt-flash absolute inset-0 w-full h-full" viewBox="0 0 1200 700" preserveAspectRatio="none">
-          <polyline points="220,0 320,210 250,230 390,480 310,500 450,700" fill="none" stroke="#fde047" stroke-width="${isMax ? 14 : 9}" stroke-linecap="round" stroke-linejoin="round" />
-          <polyline points="980,0 870,190 940,210 790,460 860,480 730,700" fill="none" stroke="#facc15" stroke-width="${isMax ? 14 : 9}" stroke-linecap="round" stroke-linejoin="round" />
-          ${isMax ? '<polyline points="600,0 540,240 640,260 560,520 620,700" fill="none" stroke="#f472b6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />' : ''}
-        </svg>
-        <div class="pika-banner-anim relative flex items-center gap-4 px-6 py-4 rounded-3xl bg-slate-900/95 border-2 ${isMax ? 'border-yellow-300 shadow-[0_0_40px_rgba(250,204,21,0.75)]' : 'border-amber-400 shadow-2xl'} text-white max-w-[92vw]">
-          <img src="${imgSrc}" alt="Pikachu" class="w-16 h-16 object-contain drop-shadow-[0_0_12px_rgba(250,204,21,0.9)]" />
-          <div>
-            <div class="text-sm sm:text-base font-extrabold text-yellow-300">${moveName}</div>
-            <div class="text-xs text-slate-300 mt-0.5">⚡ 能量釋放 ${Math.round(charge)}% · Effect: Super Effective!</div>
+        <canvas id="pika-fx-canvas" class="absolute inset-0 w-full h-full"></canvas>
+        <div class="pika-bolt-flash absolute inset-0 ${isMax ? 'bg-yellow-300/30' : 'bg-amber-300/20'}"></div>
+        <div class="pika-banner-anim relative flex flex-col sm:flex-row items-center gap-5 px-8 py-6 rounded-3xl bg-slate-950/90 backdrop-blur-md border-2 ${isMax ? 'border-yellow-300 shadow-[0_0_70px_rgba(250,204,21,0.9)]' : 'border-amber-400 shadow-[0_0_45px_rgba(251,191,36,0.6)]'} text-white max-w-[92vw]">
+          <img src="${imgSrc}" alt="Pikachu" class="pika-hero-zoom w-40 h-40 sm:w-48 sm:h-48 object-contain drop-shadow-[0_0_26px_rgba(250,204,21,0.95)]" />
+          <div class="text-center sm:text-left space-y-1.5">
+            <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-yellow-400 text-slate-950">SUPER EFFECTIVE · ${Math.round(charge)}% VOLT</div>
+            <div class="text-lg sm:text-2xl font-extrabold text-yellow-300 leading-snug">${moveName}</div>
+            <div class="text-xs sm:text-sm text-slate-300">能量全開釋放！繼續連擊累積下一發大招！</div>
           </div>
         </div>
       `;
       overlay.classList.remove('hidden');
+      runPikachuLightningCanvas('thunder', isMax ? 2 : 1);
       if (typeof confetti === 'function') {
         try {
-          confetti({ particleCount: isMax ? 75 : 42, spread: 80, colors: ['#fde047', '#facc15', '#f97316', '#38bdf8'], origin: { y: 0.65 }, disableForReducedMotion: true });
+          confetti({ particleCount: isMax ? 95 : 50, spread: 95, colors: ['#fde047', '#facc15', '#f97316', '#38bdf8', '#f472b6'], origin: { y: 0.6 }, disableForReducedMotion: true });
         } catch (e) {}
       }
       setTimeout(() => {
         overlay.classList.add('hidden');
         overlay.innerHTML = '';
-      }, 1450);
+      }, 1750);
     }
 
     function triggerPikachuPunish() {
@@ -1968,20 +2136,23 @@
       const overlay = document.getElementById('pika-fx-overlay');
       if (!overlay) return;
       overlay.innerHTML = `
-        <div class="pika-bolt-flash absolute inset-0 bg-rose-600/25"></div>
-        <div class="pika-banner-anim relative flex items-center gap-4 px-6 py-4 rounded-3xl bg-rose-950/95 border-2 border-rose-400 shadow-[0_0_36px_rgba(244,63,94,0.75)] text-white max-w-[92vw]">
-          <img src="${PIKA_NORMAL_GIF}" alt="Pikachu Overload" class="w-16 h-16 object-contain grayscale contrast-150 opacity-85" />
-          <div>
-            <div class="text-sm sm:text-base font-extrabold text-rose-300">💥 電壓過載反噬！皮卡丘麻痺懲罰！</div>
-            <div class="text-xs text-rose-200/90 mt-0.5">OVERLOAD PENALTY: 蓄力能量歸零 · 請通過冷卻與 AI 類題復原！</div>
+        <canvas id="pika-fx-canvas" class="absolute inset-0 w-full h-full"></canvas>
+        <div class="pika-bolt-flash absolute inset-0 bg-rose-600/35"></div>
+        <div class="pika-banner-anim relative flex flex-col sm:flex-row items-center gap-5 px-8 py-6 rounded-3xl bg-rose-950/95 backdrop-blur-md border-2 border-rose-400 shadow-[0_0_65px_rgba(244,63,94,0.85)] text-white max-w-[92vw]">
+          <img src="${PIKA_NORMAL_GIF}" alt="Pikachu Overload" class="pika-hero-zoom w-40 h-40 object-contain grayscale contrast-150 opacity-85 drop-shadow-[0_0_20px_rgba(244,63,94,0.8)]" />
+          <div class="text-center sm:text-left space-y-1.5">
+            <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-500 text-white">OVERLOAD PENALTY</div>
+            <div class="text-lg sm:text-2xl font-extrabold text-rose-200 leading-snug">💥 電壓過載反噬！皮卡丘麻痺懲罰！</div>
+            <div class="text-xs sm:text-sm text-rose-200/90">蓄力能量全數歸零 · 請完成冷卻與 AI 類似考點測驗復原！</div>
           </div>
         </div>
       `;
       overlay.classList.remove('hidden');
+      runPikachuLightningCanvas('punish', 1);
       setTimeout(() => {
         overlay.classList.add('hidden');
         overlay.innerHTML = '';
-      }, 1450);
+      }, 1750);
     }
 
     function renderTypingTextSpans(rt) {
@@ -2063,25 +2234,25 @@
       if (rt.unlocked) {
         const tier = getPikaTier(pikaGlobalCharge);
         return `
-          <div class="unlock-glow mb-4 rounded-2xl bg-[#2c2e31] border border-[#e2b714]/60 px-5 py-3.5 flex items-center justify-between flex-wrap gap-3 shadow-md">
-            <div class="flex items-center gap-3">
-              <img src="${tier.shiny ? PIKA_SHINY_GIF : PIKA_NORMAL_GIF}" alt="Pikachu" class="w-12 h-12 object-contain drop-shadow-[0_0_10px_rgba(226,183,20,0.75)]" />
-              <div class="flex items-center gap-4 flex-wrap font-mono">
+          <div class="unlock-glow mb-4 rounded-2xl bg-[#2c2e31] border-2 border-[#e2b714]/70 px-5 py-4 flex items-center justify-between flex-wrap gap-3 shadow-lg">
+            <div class="flex items-center gap-4">
+              <img src="${tier.img}" alt="Pikachu" class="pika-float-idle w-20 h-20 object-contain drop-shadow-[0_0_16px_rgba(250,204,21,0.85)]" />
+              <div class="flex items-center gap-5 flex-wrap font-mono">
                 <div>
                   <div class="text-[10px] uppercase tracking-wider text-[#646669]">wpm</div>
-                  <div class="text-xl font-extrabold text-[#e2b714] leading-none">${rt.wpm}</div>
+                  <div class="text-2xl font-extrabold text-[#e2b714] leading-none">${rt.wpm}</div>
                 </div>
                 <div>
                   <div class="text-[10px] uppercase tracking-wider text-[#646669]">acc</div>
-                  <div class="text-xl font-extrabold text-[#d1d0c5] leading-none">${rt.accuracy}%</div>
+                  <div class="text-2xl font-extrabold text-[#d1d0c5] leading-none">${rt.accuracy}%</div>
                 </div>
                 <div>
                   <div class="text-[10px] uppercase tracking-wider text-[#646669]">volt</div>
-                  <div class="text-xl font-extrabold text-yellow-300 leading-none">${Math.round(pikaGlobalCharge)}%</div>
+                  <div class="text-2xl font-extrabold text-yellow-300 leading-none">${Math.round(pikaGlobalCharge)}%</div>
                 </div>
               </div>
             </div>
-            <span class="text-xs font-bold text-[#e2b714]">⚡ 蓄電完成！按 1–4 釋放皮卡丘招式</span>
+            <span class="text-xs sm:text-sm font-extrabold text-[#e2b714]">⚡ 蓄電完成！按 1–4 釋放超華麗招式</span>
           </div>
         `;
       }
@@ -2090,17 +2261,21 @@
       return `
         <div id="typing-arena-${q.id}" class="mt-stage relative mb-4 rounded-2xl border-2 p-5 space-y-3.5 shadow-lg cursor-text" onclick="if (window.innerWidth < 1024) document.getElementById('typing-mobile-input')?.focus()">
           <div id="typing-fx-${q.id}" class="pointer-events-none absolute right-4 top-2 z-10"></div>
-          <!-- Pikachu Charge Companion Bar -->
-          <div class="flex items-center gap-3 bg-[#2c2e31] rounded-xl px-3.5 py-2 border border-[#3c3e42]">
-            <img id="pika-sprite-${q.id}" src="${tier.shiny ? PIKA_SHINY_GIF : PIKA_NORMAL_GIF}" alt="Pikachu" class="w-11 h-11 object-contain shrink-0 drop-shadow-[0_0_8px_rgba(226,183,20,0.5)]" />
-            <div class="flex-1 min-w-0 space-y-1">
-              <div class="flex items-center justify-between text-[11px] font-mono">
-                <span id="pika-tier-label-${q.id}" class="font-bold text-[#e2b714]">${tier.label}</span>
-                <span id="pika-charge-pct-${q.id}" class="font-extrabold text-yellow-300">${Math.round(pikaGlobalCharge)}%</span>
+          <!-- Pikachu Charge Companion Bar (Large HD 3D Render) -->
+          <div class="flex items-center gap-4 bg-[#2c2e31] rounded-2xl px-4 py-2.5 border border-[#3c3e42] shadow-inner">
+            <div class="relative shrink-0">
+              <div class="absolute inset-0 rounded-full bg-yellow-400/20 blur-md"></div>
+              <img id="pika-sprite-${q.id}" src="${tier.img}" alt="Pikachu" class="pika-float-idle relative w-20 h-20 object-contain drop-shadow-[0_0_14px_rgba(250,204,21,0.75)]" />
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span id="pika-tier-label-${q.id}" class="font-extrabold text-[#e2b714]">${tier.label}</span>
+                <span id="pika-charge-pct-${q.id}" class="text-sm font-extrabold text-yellow-300">${Math.round(pikaGlobalCharge)}%</span>
               </div>
-              <div class="w-full bg-[#1e2022] h-2 rounded-full overflow-hidden">
-                <div id="pika-charge-bar-${q.id}" class="bg-gradient-to-r ${tier.color} h-2 transition-all duration-150" style="width: ${Math.min(100, Math.round(pikaGlobalCharge))}%"></div>
+              <div class="w-full bg-[#1e2022] h-2.5 rounded-full overflow-hidden border border-[#3c3e42]">
+                <div id="pika-charge-bar-${q.id}" class="bg-gradient-to-r ${tier.color} h-2.5 transition-all duration-150" style="width: ${Math.min(100, Math.round(pikaGlobalCharge))}%"></div>
               </div>
+              <div class="text-[10px] text-[#646669] font-mono">WPM 越高充電越快 · 90%+ 覺醒超極巨化皮卡丘</div>
             </div>
           </div>
 
@@ -2204,8 +2379,7 @@
       const pctEl = document.getElementById(`pika-charge-pct-${q.id}`);
       const pikaBarEl = document.getElementById(`pika-charge-bar-${q.id}`);
       if (spriteEl) {
-        const targetSrc = tier.shiny ? PIKA_SHINY_GIF : PIKA_NORMAL_GIF;
-        if (spriteEl.src !== targetSrc) spriteEl.src = targetSrc;
+        if (spriteEl.src !== tier.img) spriteEl.src = tier.img;
         if (!isError) {
           spriteEl.classList.remove('pika-hop');
           void spriteEl.offsetWidth;
