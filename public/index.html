@@ -66,16 +66,61 @@
       75% { transform: translateX(4px); }
     }
     .typing-shake {
-      animation: typingShake 0.18s ease-in-out;
+      animation: typingShake 0.16s ease-in-out;
     }
-    @keyframes typingCaretBlink {
-      0%, 49% { border-bottom-color: #7c3aed; background-color: #ede9fe; }
-      50%, 100% { border-bottom-color: #a78bfa; background-color: #f5f3ff; }
+    /* Monkeytype Serika-inspired Stage & Smooth Gliding Caret */
+    .mt-stage {
+      background-color: #323437 !important;
+      border-color: #3c3e42 !important;
+      color: #646669;
     }
-    .typing-caret {
-      border-bottom: 2px solid #7c3aed;
-      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
-      animation: typingCaretBlink 0.9s infinite;
+    .mt-words-box {
+      position: relative;
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.2rem;
+      line-height: 2.05rem;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+    .mt-word {
+      display: inline-block;
+      white-space: nowrap;
+      margin-right: 0.48em;
+    }
+    .mt-char {
+      display: inline-block;
+      transition: color 0.08s ease;
+    }
+    .mt-char-pending {
+      color: #646669;
+    }
+    .mt-char-correct {
+      color: #d1d0c5;
+    }
+    .mt-char-err {
+      color: #ca4754 !important;
+      text-decoration: underline;
+      text-decoration-color: #ca4754;
+      background: rgba(202, 71, 84, 0.18);
+      border-radius: 3px;
+    }
+    @keyframes mtCaretPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .mt-caret {
+      position: absolute;
+      width: 2.5px;
+      height: 1.45em;
+      border-radius: 2px;
+      background-color: #e2b714;
+      box-shadow: 0 0 8px rgba(226, 183, 20, 0.65);
+      pointer-events: none;
+      transition: left 65ms cubic-bezier(0.22, 1, 0.36, 1), top 65ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
+    }
+    .mt-caret.idle {
+      animation: mtCaretPulse 1.05s ease-in-out infinite;
     }
     @keyframes comboPop {
       0% { opacity: 0; transform: translateY(6px) scale(0.75); }
@@ -248,7 +293,7 @@
               <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
                 閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
               </h1>
-              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.4</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.5</span>
               <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
                 <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
                   TEST 2
@@ -1773,28 +1818,72 @@
       return Boolean(getTypingRuntime(q).unlocked);
     }
 
-    function renderTypingTextSpans(rt) {
+    function renderTypingTextSpans(rt, hasError = false) {
       const { chars, blankBreaks, cursor } = rt;
-      let html = '';
+      let html = `<span id="mt-caret-${rt.qid || ''}" class="mt-caret ${rt.startMs ? '' : 'idle'}"></span>`;
+      let wordHtml = '';
+      const flushWord = () => {
+        if (wordHtml) {
+          html += `<span class="mt-word">${wordHtml}</span>`;
+          wordHtml = '';
+        }
+      };
+
       for (let i = 0; i < chars.length; i++) {
         if (blankBreaks.has(i)) {
+          flushWord();
           const passedBlank = cursor >= i;
-          html += `<span class="inline-block mx-1 px-2 py-0.5 rounded-md text-xs font-bold border ${passedBlank ? 'bg-emerald-100 border-emerald-300 text-emerald-700' : 'bg-violet-100 border-violet-300 text-violet-700'}">____</span>`;
+          html += `<span class="inline-block mr-[0.48em] px-2 py-0 rounded text-xs font-bold border align-middle ${passedBlank ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-[#e2b714]/15 border-[#e2b714]/50 text-[#e2b714]'}">____</span>`;
         }
         const ch = chars[i];
-        const display = ch === ' ' ? '&nbsp;' : escapeHtml(ch);
-        if (i < cursor) {
-          html += `<span class="text-emerald-600 font-semibold">${display}</span>`;
-        } else if (i === cursor) {
-          html += `<span class="typing-caret text-violet-950 font-bold rounded-xs px-[1px]">${display}</span>`;
+        if (ch === ' ') {
+          const cls = i < cursor ? 'mt-char-correct' : (i === cursor && hasError ? 'mt-char-err' : 'mt-char-pending');
+          wordHtml += `<span class="mt-char ${cls}" data-char-idx="${i}">&nbsp;</span>`;
+          flushWord();
         } else {
-          html += `<span class="text-slate-400">${display}</span>`;
+          const cls = i < cursor ? 'mt-char-correct' : (i === cursor && hasError ? 'mt-char-err' : 'mt-char-pending');
+          wordHtml += `<span class="mt-char ${cls}" data-char-idx="${i}">${escapeHtml(ch)}</span>`;
         }
       }
+      flushWord();
+
       if (blankBreaks.has(chars.length)) {
-        html += `<span class="inline-block mx-1 px-2 py-0.5 rounded-md text-xs font-bold border bg-violet-100 border-violet-300 text-violet-700">____</span>`;
+        html += `<span class="inline-block mr-[0.48em] px-2 py-0 rounded text-xs font-bold border align-middle bg-[#e2b714]/15 border-[#e2b714]/50 text-[#e2b714]">____</span>`;
       }
       return html;
+    }
+
+    function positionMonkeyCaret(qid) {
+      const textEl = document.getElementById(`typing-text-${qid}`);
+      const caretEl = document.getElementById(`mt-caret-${qid}`);
+      const q = QUESTIONS.find(x => x.id === qid);
+      if (!textEl || !caretEl || !q) return;
+      const rt = getTypingRuntime(q);
+      const targetSpan = textEl.querySelector(`[data-char-idx="${rt.cursor}"]`);
+      if (targetSpan) {
+        const wordEl = targetSpan.offsetParent;
+        const left = (wordEl && wordEl !== textEl ? wordEl.offsetLeft : 0) + targetSpan.offsetLeft;
+        const top = (wordEl && wordEl !== textEl ? wordEl.offsetTop : 0) + targetSpan.offsetTop + 3;
+        caretEl.style.left = `${left}px`;
+        caretEl.style.top = `${top}px`;
+      } else {
+        const lastSpan = textEl.querySelector(`[data-char-idx="${Math.max(0, rt.chars.length - 1)}"]`);
+        if (lastSpan) {
+          const wordEl = lastSpan.offsetParent;
+          const left = (wordEl && wordEl !== textEl ? wordEl.offsetLeft : 0) + lastSpan.offsetLeft + lastSpan.offsetWidth;
+          const top = (wordEl && wordEl !== textEl ? wordEl.offsetTop : 0) + lastSpan.offsetTop + 3;
+          caretEl.style.left = `${left}px`;
+          caretEl.style.top = `${top}px`;
+        }
+      }
+    }
+
+    function positionAllMonkeyCarets() {
+      if (!state.typingMode) return;
+      document.querySelectorAll('[id^="typing-text-"]').forEach(el => {
+        const qid = Number(el.id.replace('typing-text-', ''));
+        if (qid) positionMonkeyCaret(qid);
+      });
     }
 
     function renderTypingArena(q, rec) {
@@ -1802,49 +1891,57 @@
         return '';
       }
       const rt = getTypingRuntime(q);
+      rt.qid = q.id;
       const pct = rt.chars.length > 0 ? Math.round((rt.cursor / rt.chars.length) * 100) : 100;
 
       if (rt.unlocked) {
         return `
-          <div class="unlock-glow mb-4 rounded-xl bg-emerald-50 border-2 border-emerald-300 px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
-            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-800">
-              <span>✨ ⌨️ 打字解鎖成功！</span>
-              <span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700 text-[11px]">⚡ ${rt.wpm} WPM</span>
-              <span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700 text-[11px]">🎯 ${rt.accuracy}%</span>
-              <span class="px-2 py-0.5 rounded-full bg-white border border-orange-200 text-orange-700 text-[11px]">🔥 ${rt.maxCombo} Combo</span>
+          <div class="unlock-glow mb-4 rounded-2xl bg-[#2c2e31] border border-[#e2b714]/50 px-5 py-3.5 flex items-center justify-between flex-wrap gap-3 shadow-md">
+            <div class="flex items-center gap-4 flex-wrap font-mono">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-[#646669]">wpm</div>
+                <div class="text-xl font-extrabold text-[#e2b714] leading-none">${rt.wpm}</div>
+              </div>
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-[#646669]">acc</div>
+                <div class="text-xl font-extrabold text-[#d1d0c5] leading-none">${rt.accuracy}%</div>
+              </div>
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-[#646669]">combo</div>
+                <div class="text-xl font-extrabold text-emerald-400 leading-none">x${rt.maxCombo}</div>
+              </div>
             </div>
-            <span class="text-[11px] font-semibold text-emerald-700">請按 1–4 或點擊下方作答</span>
+            <span class="text-xs font-semibold text-[#e2b714]">✅ Unlocked · 請按 1–4 選擇答案</span>
           </div>
         `;
       }
 
       return `
-        <div id="typing-arena-${q.id}" class="relative mb-4 rounded-2xl bg-gradient-to-br from-violet-50 via-white to-sky-50 border-2 border-violet-200 p-4 space-y-3 shadow-2xs cursor-text" onclick="document.getElementById('typing-mobile-input')?.focus()">
+        <div id="typing-arena-${q.id}" class="mt-stage relative mb-4 rounded-2xl border-2 p-5 space-y-3.5 shadow-lg cursor-text" onclick="if (window.innerWidth < 1024) document.getElementById('typing-mobile-input')?.focus()">
           <div id="typing-fx-${q.id}" class="pointer-events-none absolute right-4 top-2 z-10"></div>
-          <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
-            <div class="flex items-center gap-1.5 font-bold text-violet-900">
-              <span>⌨️ 打字解鎖挑戰</span>
-              <span class="text-[11px] font-normal text-slate-500">打完句子即可選答案</span>
+          <div class="flex items-center justify-between gap-2 flex-wrap text-xs font-mono">
+            <div class="flex items-center gap-3">
+              <span id="typing-wpm-${q.id}" class="text-base font-extrabold text-[#e2b714]">${rt.wpm} <span class="text-[11px] font-normal text-[#646669]">wpm</span></span>
+              <span id="typing-acc-${q.id}" class="text-sm font-bold text-[#d1d0c5]">${rt.accuracy}% <span class="text-[11px] font-normal text-[#646669]">acc</span></span>
+              <span id="typing-combo-${q.id}" class="px-2 py-0.5 rounded bg-[#2c2e31] text-[#e2b714] font-bold text-xs">🔥 x${rt.combo}</span>
             </div>
-            <div class="flex items-center gap-1.5 flex-wrap font-mono text-[11px]">
-              <span id="typing-wpm-${q.id}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-bold">⚡ ${rt.wpm} WPM</span>
-              <span id="typing-acc-${q.id}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-bold">🎯 ${rt.accuracy}%</span>
-              <span id="typing-combo-${q.id}" class="px-2 py-0.5 rounded-md bg-orange-50 border border-orange-200 text-orange-700 font-bold">🔥 x${rt.combo}</span>
-              ${state.bestWpm > 0 ? `<span class="px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 font-bold">🏆 ${state.bestWpm}</span>` : ''}
+            <div class="flex items-center gap-2 text-[11px] text-[#646669]">
+              ${state.bestWpm > 0 ? `<span class="text-[#e2b714]">PB ${state.bestWpm}</span>` : ''}
+              <span>monkeytype mode</span>
             </div>
           </div>
 
-          <div class="w-full bg-slate-200/80 h-1.5 rounded-full overflow-hidden">
-            <div id="typing-bar-${q.id}" class="bg-gradient-to-r from-violet-500 to-emerald-500 h-1.5 transition-all duration-150" style="width: ${pct}%"></div>
+          <div class="w-full bg-[#2c2e31] h-1 rounded-full overflow-hidden">
+            <div id="typing-bar-${q.id}" class="bg-[#e2b714] h-1 transition-all duration-150" style="width: ${pct}%"></div>
           </div>
 
-          <div id="typing-text-${q.id}" class="bg-white rounded-xl border border-violet-200/80 p-3.5 text-base sm:text-lg leading-relaxed font-mono tracking-wide select-none break-words">
-            ${renderTypingTextSpans(rt)}
+          <div id="typing-text-${q.id}" class="mt-words-box py-1 break-words">
+            ${renderTypingTextSpans(rt, false)}
           </div>
 
-          <div class="flex items-center justify-between text-[11px] text-slate-500">
-            <span>💡 直接在鍵盤輸入英文（遇到 ____ 空格會自動跳過）</span>
-            <input id="typing-mobile-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="w-24 px-2 py-0.5 text-[11px] border border-slate-200 rounded bg-white text-center lg:opacity-0 lg:w-1 lg:h-1 lg:p-0 lg:border-0" placeholder="手機點此打字" />
+          <div class="flex items-center justify-between text-[11px] text-[#646669]">
+            <span>直接打字即可開始（____ 空格自動跳過）</span>
+            <input id="typing-mobile-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="w-24 px-2 py-0.5 text-[11px] border border-[#3c3e42] rounded bg-[#2c2e31] text-[#d1d0c5] text-center lg:hidden" placeholder="手機點此打字" />
           </div>
         </div>
       `;
@@ -1852,6 +1949,7 @@
 
     function updateTypingArenaDOM(q, isError = false) {
       const rt = getTypingRuntime(q);
+      rt.qid = q.id;
       const textEl = document.getElementById(`typing-text-${q.id}`);
       const barEl = document.getElementById(`typing-bar-${q.id}`);
       const wpmEl = document.getElementById(`typing-wpm-${q.id}`);
@@ -1859,33 +1957,48 @@
       const comboEl = document.getElementById(`typing-combo-${q.id}`);
       const arenaEl = document.getElementById(`typing-arena-${q.id}`);
 
-      if (textEl) textEl.innerHTML = renderTypingTextSpans(rt);
+      if (textEl) {
+        // 僅更新每個字元 class，保留 #mt-caret DOM 以讓 CSS transition 平滑滑動！
+        textEl.querySelectorAll('.mt-char').forEach(span => {
+          const i = Number(span.dataset.charIdx);
+          if (i < rt.cursor) {
+            span.className = 'mt-char mt-char-correct';
+          } else if (i === rt.cursor && isError) {
+            span.className = 'mt-char mt-char-err';
+          } else {
+            span.className = 'mt-char mt-char-pending';
+          }
+        });
+        const caretEl = document.getElementById(`mt-caret-${q.id}`);
+        if (caretEl) caretEl.classList.remove('idle');
+        positionMonkeyCaret(q.id);
+      }
       if (barEl) {
         const pct = rt.chars.length > 0 ? Math.round((rt.cursor / rt.chars.length) * 100) : 100;
         barEl.style.width = `${pct}%`;
       }
-      if (wpmEl) wpmEl.textContent = `⚡ ${rt.wpm} WPM`;
-      if (accEl) accEl.textContent = `🎯 ${rt.accuracy}%`;
+      if (wpmEl) wpmEl.innerHTML = `${rt.wpm} <span class="text-[11px] font-normal text-[#646669]">wpm</span>`;
+      if (accEl) accEl.innerHTML = `${rt.accuracy}% <span class="text-[11px] font-normal text-[#646669]">acc</span>`;
       if (comboEl) {
         comboEl.textContent = `🔥 x${rt.combo}`;
         if (rt.combo >= 50) {
-          comboEl.className = 'px-2 py-0.5 rounded-md bg-gradient-to-r from-amber-400 via-rose-500 to-violet-600 text-white font-extrabold shadow-sm';
+          comboEl.className = 'px-2 py-0.5 rounded bg-gradient-to-r from-[#e2b714] to-rose-500 text-slate-950 font-extrabold text-xs shadow-sm';
         } else if (rt.combo >= 25) {
-          comboEl.className = 'px-2 py-0.5 rounded-md bg-violet-600 text-white font-bold ring-2 ring-violet-300';
+          comboEl.className = 'px-2 py-0.5 rounded bg-[#e2b714] text-slate-950 font-extrabold text-xs';
         } else if (rt.combo >= 10) {
-          comboEl.className = 'px-2 py-0.5 rounded-md bg-rose-500 text-white font-bold';
+          comboEl.className = 'px-2 py-0.5 rounded bg-[#e2b714]/25 text-[#e2b714] border border-[#e2b714]/50 font-bold text-xs';
         } else {
-          comboEl.className = 'px-2 py-0.5 rounded-md bg-orange-50 border border-orange-200 text-orange-700 font-bold';
+          comboEl.className = 'px-2 py-0.5 rounded bg-[#2c2e31] text-[#d1d0c5] font-bold text-xs';
         }
       }
       if (isError && arenaEl) {
         arenaEl.classList.remove('typing-shake');
-        arenaEl.classList.add('border-rose-500', 'bg-rose-50/40');
+        arenaEl.style.borderColor = '#ca4754';
         void arenaEl.offsetWidth;
         arenaEl.classList.add('typing-shake');
         setTimeout(() => {
-          arenaEl.classList.remove('border-rose-500', 'bg-rose-50/40');
-        }, 220);
+          arenaEl.style.borderColor = '';
+        }, 200);
       }
     }
 
@@ -2115,7 +2228,10 @@
           </div>
         </div>
       `;
+      requestAnimationFrame(positionAllMonkeyCarets);
     }
+
+    window.addEventListener('resize', () => requestAnimationFrame(positionAllMonkeyCarets));
 
     function activateRetryFor(qid) {
       const rec = getRecord(qid);
