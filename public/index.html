@@ -365,7 +365,7 @@
               <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
                 閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
               </h1>
-              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.10</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.11</span>
               <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
                 <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
                   TEST 2
@@ -1299,10 +1299,13 @@
         if (model === '__custom__') model = document.getElementById('ai-model-custom')?.value.trim() || 'gemini-4-hydrogen';
       } catch (e) {}
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 16000);
       try {
         const res = await authFetch('/api/ai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             mode: 'drill',
             testId: activeTestId,
@@ -1320,7 +1323,13 @@
             }
           })
         });
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(res.status === 504 ? '伺服器出題逾時 (504)，請點擊「重新出題」重試' : `伺服器回應異常 (${res.status})`);
+        }
         if (!res.ok) throw new Error(data.error || 'AI 類題生成失敗');
 
         const latestRec = getRecord(qid);
@@ -1333,8 +1342,13 @@
         saveState();
         render();
       } catch (err) {
-        aiDrillRuntime[qid] = { loading: false, error: err.message };
+        const msg = err?.name === 'AbortError'
+          ? '連線逾時 (超過 16 秒)，請點擊「重新出題」重試'
+          : (err?.message || 'AI 類題生成失敗');
+        aiDrillRuntime[qid] = { loading: false, error: msg };
         render();
+      } finally {
+        clearTimeout(timeoutId);
       }
     }
 
