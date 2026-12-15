@@ -331,7 +331,7 @@
               <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
                 閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
               </h1>
-              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.6</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.7</span>
               <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
                 <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
                   TEST 2
@@ -1205,6 +1205,15 @@
       return rec.phase === 'cooldown' || (rec.phase === 'awaiting_retry' && !rec.aiDrillPassed);
     }
 
+    function isNavigationBlocked(qid) {
+      if (isDrillBlockingQuestion(qid)) return true;
+      const rec = getRecord(qid);
+      if (state.typingMode && !rec.solved && !(rec.phase === 'awaiting_retry' && rec.aiDrillPassed)) {
+        return true;
+      }
+      return false;
+    }
+
     async function triggerAiDrill(qid, forceRefresh = false) {
       const q = QUESTIONS.find(x => x.id === qid);
       if (!q) return;
@@ -1837,6 +1846,7 @@
         typingRuntime[q.id] = {
           chars: plan.chars,
           blankBreaks: plan.blankBreaks,
+          errors: new Set(),
           cursor: 0,
           wrongCount: 0,
           keystrokes: 0,
@@ -1974,8 +1984,8 @@
       }, 1450);
     }
 
-    function renderTypingTextSpans(rt, hasError = false) {
-      const { chars, blankBreaks, cursor } = rt;
+    function renderTypingTextSpans(rt) {
+      const { chars, blankBreaks, cursor, errors } = rt;
       let html = `<span id="mt-caret-${rt.qid || ''}" class="mt-caret ${rt.startMs ? '' : 'idle'}"></span>`;
       let wordHtml = '';
       const flushWord = () => {
@@ -1992,12 +2002,12 @@
           html += `<span class="inline-block mr-[0.48em] px-2 py-0 rounded text-xs font-bold border align-middle ${passedBlank ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-[#e2b714]/15 border-[#e2b714]/50 text-[#e2b714]'}">____</span>`;
         }
         const ch = chars[i];
+        const isErr = i < cursor && errors && errors.has(i);
+        const cls = i < cursor ? (isErr ? 'mt-char-err' : 'mt-char-correct') : 'mt-char-pending';
         if (ch === ' ') {
-          const cls = i < cursor ? 'mt-char-correct' : (i === cursor && hasError ? 'mt-char-err' : 'mt-char-pending');
           wordHtml += `<span class="mt-char ${cls}" data-char-idx="${i}">&nbsp;</span>`;
           flushWord();
         } else {
-          const cls = i < cursor ? 'mt-char-correct' : (i === cursor && hasError ? 'mt-char-err' : 'mt-char-pending');
           wordHtml += `<span class="mt-char ${cls}" data-char-idx="${i}">${escapeHtml(ch)}</span>`;
         }
       }
@@ -2111,11 +2121,11 @@
           </div>
 
           <div id="typing-text-${q.id}" class="mt-words-box py-1 break-words">
-            ${renderTypingTextSpans(rt, false)}
+            ${renderTypingTextSpans(rt)}
           </div>
 
-          <div class="flex items-center justify-between text-[11px] text-[#646669]">
-            <span>直接打字即可開始（____ 空格自動跳過）</span>
+          <div id="typing-hint-${q.id}" class="flex items-center justify-between text-[11px] text-[#646669]">
+            <span>直接打字即可開始（打錯按 Backspace 刪除 · ____ 空格自動跳過）</span>
             <input id="typing-mobile-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="w-24 px-2 py-0.5 text-[11px] border border-[#3c3e42] rounded bg-[#2c2e31] text-[#d1d0c5] text-center lg:hidden" placeholder="手機點此打字" />
           </div>
         </div>
@@ -2137,9 +2147,7 @@
         textEl.querySelectorAll('.mt-char').forEach(span => {
           const i = Number(span.dataset.charIdx);
           if (i < rt.cursor) {
-            span.className = 'mt-char mt-char-correct';
-          } else if (i === rt.cursor && isError) {
-            span.className = 'mt-char mt-char-err';
+            span.className = rt.errors && rt.errors.has(i) ? 'mt-char mt-char-err' : 'mt-char mt-char-correct';
           } else {
             span.className = 'mt-char mt-char-pending';
           }
@@ -2147,6 +2155,20 @@
         const caretEl = document.getElementById(`mt-caret-${q.id}`);
         if (caretEl) caretEl.classList.remove('idle');
         positionMonkeyCaret(q.id);
+      }
+      const hintEl = document.getElementById(`typing-hint-${q.id}`);
+      if (hintEl) {
+        const errCount = rt.errors ? rt.errors.size : 0;
+        const msgSpan = hintEl.querySelector('span');
+        if (msgSpan) {
+          if (rt.cursor >= rt.chars.length && errCount > 0) {
+            msgSpan.innerHTML = `<span class="text-[#ca4754] font-bold">⚠️ 還有 ${errCount} 個紅字錯誤，請按 Backspace 刪除修正才能解鎖！</span>`;
+          } else if (errCount > 0) {
+            msgSpan.innerHTML = `<span class="text-amber-400">按 Backspace 可退回刪除紅字錯誤（目前 ${errCount} 處錯誤）</span>`;
+          } else {
+            msgSpan.textContent = '直接打字即可開始（打錯按 Backspace 刪除 · ____ 空格自動跳過）';
+          }
+        }
       }
       if (barEl) {
         const pct = rt.chars.length > 0 ? Math.round((rt.cursor / rt.chars.length) * 100) : 100;
@@ -2208,50 +2230,81 @@
       fx.appendChild(badge);
     }
 
+    function handleTypingBackspace(q, isCtrl = false) {
+      const rt = getTypingRuntime(q);
+      if (rt.unlocked || rt.cursor <= 0) return;
+
+      if (isCtrl) {
+        // Ctrl+Backspace：刪除到上一個單字起點
+        let target = rt.cursor - 1;
+        while (target > 0 && rt.chars[target] === ' ') target--;
+        while (target > 0 && rt.chars[target - 1] !== ' ') target--;
+        for (let i = target; i < rt.cursor; i++) {
+          rt.errors.delete(i);
+        }
+        rt.cursor = target;
+      } else {
+        rt.cursor--;
+        rt.errors.delete(rt.cursor);
+      }
+      playTypingSound('hit');
+      updateTypingArenaDOM(q, false);
+    }
+
     function handleTypingChar(q, ch) {
       const rt = getTypingRuntime(q);
       if (rt.unlocked || rt.cursor >= rt.chars.length) return;
       if (!rt.startMs) rt.startMs = Date.now();
 
-      const expected = rt.chars[rt.cursor];
+      const pos = rt.cursor;
+      const expected = rt.chars[pos];
       const typed = normalizeTypingText(ch);
       rt.keystrokes++;
 
       const isMatch = typed === expected || (/^[a-zA-Z]$/.test(expected) && typed.toLowerCase() === expected.toLowerCase());
+      rt.cursor++;
+
       if (isMatch) {
-        rt.cursor++;
+        rt.errors.delete(pos);
         rt.combo++;
         if (rt.combo > rt.maxCombo) rt.maxCombo = rt.combo;
         if (rt.combo > state.maxCombo) state.maxCombo = rt.combo;
-
-        const elapsedMin = Math.max((Date.now() - rt.startMs) / 60000, 1 / 60);
-        rt.wpm = Math.round((rt.cursor / 5) / elapsedMin);
-        rt.accuracy = Math.max(0, Math.round(((rt.keystrokes - rt.wrongCount) / rt.keystrokes) * 100));
-
         const speedBonus = rt.wpm >= 50 ? 2.8 : (rt.wpm >= 35 ? 2.0 : 1.3);
         pikaGlobalCharge = Math.min(100, pikaGlobalCharge + speedBonus);
+      } else {
+        rt.errors.add(pos);
+        rt.wrongCount++;
+        rt.combo = 0;
+        pikaGlobalCharge = Math.max(0, pikaGlobalCharge - 3);
+      }
 
-        if (rt.cursor >= rt.chars.length) {
-          rt.endMs = Date.now();
-          rt.unlocked = true;
-          if (rt.wpm > state.bestWpm) state.bestWpm = rt.wpm;
-          pikaGlobalCharge = Math.min(100, Math.max(pikaGlobalCharge, rt.wpm >= 45 ? 95 : 65));
-          playTypingSound('unlock');
-          if (typeof confetti === 'function') {
-            try {
-              confetti({ particleCount: 36, angle: 60, spread: 55, origin: { x: 0.15, y: 0.72 }, disableForReducedMotion: true });
-              confetti({ particleCount: 36, angle: 120, spread: 55, origin: { x: 0.85, y: 0.72 }, disableForReducedMotion: true });
-            } catch (e) {}
-          }
-          recordActivity('typing_unlock', q.id, {
-            wpm: rt.wpm,
-            accuracy: rt.accuracy,
-            maxCombo: rt.maxCombo
-          });
-          saveState();
-          render();
-          return;
+      const elapsedMin = Math.max((Date.now() - rt.startMs) / 60000, 1 / 60);
+      rt.wpm = Math.round((rt.cursor / 5) / elapsedMin);
+      rt.accuracy = Math.max(0, Math.round(((rt.keystrokes - rt.wrongCount) / rt.keystrokes) * 100));
+
+      if (rt.cursor >= rt.chars.length && rt.errors.size === 0) {
+        rt.endMs = Date.now();
+        rt.unlocked = true;
+        if (rt.wpm > state.bestWpm) state.bestWpm = rt.wpm;
+        pikaGlobalCharge = Math.min(100, Math.max(pikaGlobalCharge, rt.wpm >= 45 ? 95 : 65));
+        playTypingSound('unlock');
+        if (typeof confetti === 'function') {
+          try {
+            confetti({ particleCount: 36, angle: 60, spread: 55, origin: { x: 0.15, y: 0.72 }, disableForReducedMotion: true });
+            confetti({ particleCount: 36, angle: 120, spread: 55, origin: { x: 0.85, y: 0.72 }, disableForReducedMotion: true });
+          } catch (e) {}
         }
+        recordActivity('typing_unlock', q.id, {
+          wpm: rt.wpm,
+          accuracy: rt.accuracy,
+          maxCombo: rt.maxCombo
+        });
+        saveState();
+        render();
+        return;
+      }
+
+      if (isMatch) {
         if (rt.combo > 0 && rt.combo % 5 === 0) {
           playTypingSound('milestone');
           spawnComboFx(q.id, rt.combo);
@@ -2260,10 +2313,6 @@
         }
         updateTypingArenaDOM(q, false);
       } else {
-        rt.wrongCount++;
-        rt.combo = 0;
-        pikaGlobalCharge = Math.max(0, pikaGlobalCharge - 3);
-        rt.accuracy = Math.max(0, Math.round(((rt.keystrokes - rt.wrongCount) / rt.keystrokes) * 100));
         playTypingSound('error');
         updateTypingArenaDOM(q, true);
       }
@@ -2409,7 +2458,7 @@
            </div>`
         : `<div class="max-w-3xl mx-auto">${renderQuestionCard(q)}</div>`;
 
-      const currentBlocked = isDrillBlockingQuestion(q.id);
+      const currentBlocked = isNavigationBlocked(q.id);
 
       container.innerHTML = `
         <div>
@@ -2420,7 +2469,7 @@
               ← 上一題 Prev ${prevQ ? `(${prevQ.id})` : ''}
             </button>
             <span class="text-xs font-medium text-slate-500 text-center">
-              ${currentBlocked ? '🔒 請先答對 AI 類似考點練習題才能繼續 · 鍵盤 Keys: 1–4' : `${currentIndex + 1} / ${list.length} · 鍵盤 Keys: 1–4 / ← →`}
+              ${currentBlocked ? (isDrillBlockingQuestion(q.id) ? '🔒 請先答對 AI 類似考點練習題才能繼續 · 鍵盤 Keys: 1–4' : '🔒 打字模式中：請先打完並回答當前題目再繼續 · 鍵盤 Keys: 1–4') : `${currentIndex + 1} / ${list.length} · 鍵盤 Keys: 1–4 / ← →`}
             </span>
             <button type="button" id="btn-next" ${!nextQ || currentBlocked ? 'disabled' : ''}
               class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
@@ -2915,8 +2964,8 @@
 
       const jumpBtn = e.target.closest('[data-jump]');
       if (jumpBtn) {
-        if (state.mode === 'focus' && isDrillBlockingQuestion(state.currentId)) {
-          showCheerToast('🔒', '請先答對目前這題的 AI 類題挑戰才能跳題！', 'Please pass the AI drill first!');
+        if (state.mode === 'focus' && isNavigationBlocked(state.currentId)) {
+          showCheerToast('🔒', '請先完成當前題目作答才能跳題！', 'Please complete the current question first!');
           return;
         }
         const qid = Number(jumpBtn.dataset.jump);
@@ -2939,8 +2988,8 @@
 
       const filterBtn = e.target.closest('.filter-btn');
       if (filterBtn) {
-        if (state.mode === 'focus' && isDrillBlockingQuestion(state.currentId)) {
-          showCheerToast('🔒', '請先答對目前這題的 AI 類題挑戰才能切換分類！', 'Please pass the AI drill first!');
+        if (state.mode === 'focus' && isNavigationBlocked(state.currentId)) {
+          showCheerToast('🔒', '請先完成當前題目作答才能切換分類！', 'Please complete the current question first!');
           return;
         }
         clearCooldownTimer();
@@ -3056,7 +3105,7 @@
 
     document.getElementById('app-container').addEventListener('click', e => {
       if (e.target.id === 'btn-prev' || e.target.closest('#btn-prev')) {
-        if (isDrillBlockingQuestion(state.currentId)) return;
+        if (isNavigationBlocked(state.currentId)) return;
         clearCooldownTimer();
         const list = getFilteredQuestions();
         const idx = list.findIndex(q => q.id === state.currentId);
@@ -3069,7 +3118,7 @@
         }
       }
       if (e.target.id === 'btn-next' || e.target.closest('#btn-next')) {
-        if (isDrillBlockingQuestion(state.currentId)) return;
+        if (isNavigationBlocked(state.currentId)) return;
         clearCooldownTimer();
         const curRec = getRecord(state.currentId);
         if (curRec.phase === 'cooldown') {
@@ -3096,8 +3145,13 @@
       const q = list[idx];
       const rec = getRecord(q.id);
 
-      // 打字遊戲模式進行中：攔截一般字元按鍵用來打字解鎖選項
+      // 打字遊戲模式進行中：攔截 Backspace 刪改與一般字元輸入
       if (state.typingMode && !rec.solved && rec.phase !== 'cooldown' && rec.phase !== 'awaiting_retry' && !isTypingUnlocked(q.id)) {
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleTypingBackspace(q, e.ctrlKey || e.metaKey);
+          return;
+        }
         if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
           if (activeId !== 'typing-mobile-input') {
             if (e.key === ' ') e.preventDefault();
@@ -3117,8 +3171,8 @@
         const origKey = rec.optionOrder[slotIdx];
         handleSelectOption(q.id, origKey);
       } else if (e.key === 'ArrowRight' && idx < list.length - 1) {
-        if (isDrillBlockingQuestion(q.id)) {
-          showCheerToast('🔒', '請先答對 AI 類似考點練習題才能繼續！', 'Pass the AI drill first!');
+        if (isNavigationBlocked(q.id)) {
+          showCheerToast('🔒', '請先完成當前題目作答才能繼續！', 'Please complete the current question first!');
           return;
         }
         clearCooldownTimer();
@@ -3126,8 +3180,8 @@
         recordActivity('navigate_question', state.currentId, { direction: 'next_key' });
         saveState();
       } else if (e.key === 'ArrowLeft' && idx > 0) {
-        if (isDrillBlockingQuestion(q.id)) {
-          showCheerToast('🔒', '請先答對 AI 類似考點練習題才能繼續！', 'Pass the AI drill first!');
+        if (isNavigationBlocked(q.id)) {
+          showCheerToast('🔒', '請先完成當前題目作答才能繼續！', 'Please complete the current question first!');
           return;
         }
         clearCooldownTimer();
