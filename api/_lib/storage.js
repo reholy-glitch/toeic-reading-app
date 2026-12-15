@@ -207,7 +207,8 @@ export async function saveProgress(profileId, testId, payload) {
         typingSound: payload.uiState.typingSound !== false,
         bestWpm: Math.max(0, Number(payload.uiState.bestWpm) || 0),
         maxCombo: Math.max(0, Number(payload.uiState.maxCombo) || 0),
-        pikaInPokeball: Boolean(payload.uiState.pikaInPokeball)
+        pikaInPokeball: Boolean(payload.uiState.pikaInPokeball),
+        uiZoom: Math.min(160, Math.max(75, Number(payload.uiState.uiZoom) || 100))
       }
     : {};
 

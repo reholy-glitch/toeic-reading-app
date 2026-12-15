@@ -365,7 +365,7 @@
               <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
                 閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
               </h1>
-              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.9</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.10</span>
               <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
                 <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
                   TEST 2
@@ -462,6 +462,30 @@
         <button id="btn-toggle-typing-sound" type="button" class="hidden px-2 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="切換打字音效">
           🔊
         </button>
+        <div id="zoom-control-wrap" class="relative flex items-center rounded-lg border border-slate-200 bg-white overflow-visible">
+          <button id="btn-zoom-out" type="button" class="px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-l-lg transition" title="縮小畫面字體 (Zoom Out)">A-</button>
+          <button id="btn-zoom-pct" type="button" class="px-2 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 border-x border-slate-200 min-w-[3.1rem] text-center transition" title="點擊自由調整縮放比例">100%</button>
+          <button id="btn-zoom-in" type="button" class="px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-r-lg transition" title="放大畫面字體 (Zoom In)">A+</button>
+          <div id="zoom-popover" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white border border-slate-200 shadow-xl p-3.5 z-50">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-700">🔍 畫面縮放比例</span>
+              <span id="zoom-popover-value" class="text-xs font-extrabold text-blue-600">100%</span>
+            </div>
+            <input id="zoom-slider" type="range" min="75" max="160" step="5" value="100" class="w-full accent-blue-600 cursor-pointer" />
+            <div class="flex items-center justify-between text-[10px] text-slate-400 mt-0.5 mb-2.5">
+              <span>75%</span>
+              <span>100%</span>
+              <span>160%</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1">
+              <button type="button" data-zoom="90" class="zoom-preset-btn px-1.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 transition">90%</button>
+              <button type="button" data-zoom="100" class="zoom-preset-btn px-1.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 transition">100%</button>
+              <button type="button" data-zoom="115" class="zoom-preset-btn px-1.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 transition">115%</button>
+              <button type="button" data-zoom="130" class="zoom-preset-btn px-1.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 transition">130%</button>
+              <button type="button" data-zoom="150" class="zoom-preset-btn px-1.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 transition">150%</button>
+            </div>
+          </div>
+        </div>
         <button id="btn-toggle-nav" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
           題號總覽 / Navigator
         </button>
@@ -875,7 +899,8 @@
       typingSound: true,
       bestWpm: 0,
       maxCombo: 0,
-      pikaInPokeball: false
+      pikaInPokeball: false,
+      uiZoom: 100
     };
 
     const FIRST_TRY_CHEERS = [
@@ -1035,6 +1060,7 @@
             if (typeof bestParsed.uiState.bestWpm === 'number') state.bestWpm = bestParsed.uiState.bestWpm;
             if (typeof bestParsed.uiState.maxCombo === 'number') state.maxCombo = bestParsed.uiState.maxCombo;
             if (typeof bestParsed.uiState.pikaInPokeball === 'boolean') state.pikaInPokeball = bestParsed.uiState.pikaInPokeball;
+            if (typeof bestParsed.uiState.uiZoom === 'number') applyUiZoom(bestParsed.uiState.uiZoom, false);
           }
           if (migratedFromLegacy) {
             localStorage.setItem(primaryKey, JSON.stringify(bestParsed));
@@ -1076,7 +1102,8 @@
           typingSound: state.typingSound,
           bestWpm: state.bestWpm,
           maxCombo: state.maxCombo,
-          pikaInPokeball: state.pikaInPokeball
+          pikaInPokeball: state.pikaInPokeball,
+          uiZoom: state.uiZoom
         }
       };
       try {
@@ -1135,6 +1162,7 @@
               if (typeof cloudData.uiState.bestWpm === 'number') state.bestWpm = cloudData.uiState.bestWpm;
               if (typeof cloudData.uiState.maxCombo === 'number') state.maxCombo = cloudData.uiState.maxCombo;
               if (typeof cloudData.uiState.pikaInPokeball === 'boolean') state.pikaInPokeball = cloudData.uiState.pikaInPokeball;
+              if (typeof cloudData.uiState.uiZoom === 'number') applyUiZoom(cloudData.uiState.uiZoom, false);
             }
             document.getElementById('btn-toggle-mode').textContent =
               state.mode === 'focus' ? '清單模式 / List View' : '逐題模式 / Focus View';
@@ -3384,6 +3412,70 @@
         if (q) {
           for (const ch of val) handleTypingChar(q, ch);
         }
+      }
+    });
+
+    const UI_ZOOM_KEY = 'toeic_ui_zoom';
+
+    function applyUiZoom(pct, persist = true) {
+      const clamped = Math.min(160, Math.max(75, Math.round(Number(pct) || 100)));
+      state.uiZoom = clamped;
+      document.documentElement.style.fontSize = `${clamped}%`;
+      const pctBtn = document.getElementById('btn-zoom-pct');
+      const popVal = document.getElementById('zoom-popover-value');
+      const slider = document.getElementById('zoom-slider');
+      if (pctBtn) pctBtn.textContent = `${clamped}%`;
+      if (popVal) popVal.textContent = `${clamped}%`;
+      if (slider) slider.value = String(clamped);
+      try {
+        localStorage.setItem(UI_ZOOM_KEY, String(clamped));
+      } catch (e) {}
+      if (persist && typeof saveState === 'function') {
+        saveState();
+      }
+    }
+
+    (function initSavedZoom() {
+      try {
+        const saved = Number(localStorage.getItem(UI_ZOOM_KEY));
+        if (saved >= 75 && saved <= 160) {
+          applyUiZoom(saved, false);
+        }
+      } catch (e) {}
+    })();
+
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      applyUiZoom((state.uiZoom || 100) - 5, true);
+    });
+
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      applyUiZoom((state.uiZoom || 100) + 5, true);
+    });
+
+    document.getElementById('btn-zoom-pct').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('zoom-popover').classList.toggle('hidden');
+    });
+
+    document.getElementById('zoom-slider').addEventListener('input', (e) => {
+      applyUiZoom(e.target.value, false);
+    });
+
+    document.getElementById('zoom-slider').addEventListener('change', (e) => {
+      applyUiZoom(e.target.value, true);
+    });
+
+    document.querySelectorAll('.zoom-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyUiZoom(btn.getAttribute('data-zoom'), true);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('zoom-control-wrap');
+      const pop = document.getElementById('zoom-popover');
+      if (wrap && pop && !pop.classList.contains('hidden') && !wrap.contains(e.target)) {
+        pop.classList.add('hidden');
       }
     });
 
