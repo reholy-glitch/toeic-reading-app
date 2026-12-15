@@ -864,6 +864,13 @@
       return copy;
     }
 
+    function getLegacyStorageKeys(testId) {
+      if (profileId !== 'KEN') return [];
+      const keys = [`toeic_ken_v3_${testId}`, `toeic_practice_v3_${testId}`];
+      if (testId === 'test2') keys.push('toeic_practice_v3');
+      return keys;
+    }
+
     function loadTestState(testId) {
       state.records = {};
       state.retryQueue = [];
@@ -873,24 +880,42 @@
       state.mode = 'focus';
       state.currentId = 101;
       try {
-        const key = getTestStorageKey(testId);
-        const saved = localStorage.getItem(key);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && typeof parsed === 'object') {
-            if (parsed.records) state.records = parsed.records;
-            if (Array.isArray(parsed.retryQueue)) state.retryQueue = parsed.retryQueue;
-            if (typeof parsed.streak === 'number') state.streak = parsed.streak;
-            if (typeof parsed.bestStreak === 'number') state.bestStreak = parsed.bestStreak;
-            if (parsed.uiState && typeof parsed.uiState === 'object') {
-              if (parsed.uiState.filter) state.filter = parsed.uiState.filter;
-              if (parsed.uiState.mode) state.mode = parsed.uiState.mode;
-              if (Number(parsed.uiState.currentId)) state.currentId = Number(parsed.uiState.currentId);
-              if (typeof parsed.uiState.typingMode === 'boolean') state.typingMode = parsed.uiState.typingMode;
-              if (typeof parsed.uiState.typingSound === 'boolean') state.typingSound = parsed.uiState.typingSound;
-              if (typeof parsed.uiState.bestWpm === 'number') state.bestWpm = parsed.uiState.bestWpm;
-              if (typeof parsed.uiState.maxCombo === 'number') state.maxCombo = parsed.uiState.maxCombo;
-            }
+        const primaryKey = getTestStorageKey(testId);
+        const candidates = [primaryKey, ...getLegacyStorageKeys(testId)];
+        let bestParsed = null;
+        let bestCount = -1;
+        let migratedFromLegacy = false;
+
+        for (const k of candidates) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') continue;
+          const cnt = parsed.records ? Object.keys(parsed.records).length : 0;
+          if (cnt > bestCount || (k === primaryKey && bestParsed === null)) {
+            bestParsed = parsed;
+            bestCount = cnt;
+            migratedFromLegacy = k !== primaryKey && cnt > 0;
+          }
+        }
+
+        if (bestParsed) {
+          if (bestParsed.records) state.records = bestParsed.records;
+          if (Array.isArray(bestParsed.retryQueue)) state.retryQueue = bestParsed.retryQueue;
+          if (typeof bestParsed.streak === 'number') state.streak = bestParsed.streak;
+          if (typeof bestParsed.bestStreak === 'number') state.bestStreak = bestParsed.bestStreak;
+          if (bestParsed.uiState && typeof bestParsed.uiState === 'object') {
+            if (bestParsed.uiState.filter) state.filter = bestParsed.uiState.filter;
+            if (bestParsed.uiState.mode) state.mode = bestParsed.uiState.mode;
+            if (Number(bestParsed.uiState.currentId)) state.currentId = Number(bestParsed.uiState.currentId);
+            if (typeof bestParsed.uiState.typingMode === 'boolean') state.typingMode = bestParsed.uiState.typingMode;
+            if (typeof bestParsed.uiState.typingSound === 'boolean') state.typingSound = bestParsed.uiState.typingSound;
+            if (typeof bestParsed.uiState.bestWpm === 'number') state.bestWpm = bestParsed.uiState.bestWpm;
+            if (typeof bestParsed.uiState.maxCombo === 'number') state.maxCombo = bestParsed.uiState.maxCombo;
+          }
+          if (migratedFromLegacy) {
+            localStorage.setItem(primaryKey, JSON.stringify(bestParsed));
+            scheduleCloudSync(testId, bestParsed);
           }
         }
       } catch (e) {}
