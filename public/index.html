@@ -166,6 +166,24 @@
     .pika-float-idle {
       animation: pikaFloatIdle 2.2s ease-in-out infinite;
     }
+    @keyframes pokeballWobble {
+      0%, 70%, 100% { transform: rotate(0deg); }
+      75% { transform: rotate(-16deg); }
+      82% { transform: rotate(16deg); }
+      89% { transform: rotate(-10deg); }
+      95% { transform: rotate(8deg); }
+    }
+    .pokeball-wobble {
+      animation: pokeballWobble 2.6s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    @keyframes healLamp {
+      0%, 100% { opacity: 0.45; box-shadow: 0 0 6px rgba(244, 63, 94, 0.5); }
+      50% { opacity: 1; box-shadow: 0 0 18px rgba(251, 113, 133, 0.95); }
+    }
+    .heal-lamp-pulse {
+      animation: healLamp 1.1s ease-in-out infinite;
+    }
     @keyframes boltFlash {
       0% { opacity: 0; filter: brightness(1.8); }
       15% { opacity: 1; }
@@ -347,7 +365,7 @@
               <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
                 閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
               </h1>
-              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.8</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.9</span>
               <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
                 <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
                   TEST 2
@@ -856,7 +874,8 @@
       typingMode: false,
       typingSound: true,
       bestWpm: 0,
-      maxCombo: 0
+      maxCombo: 0,
+      pikaInPokeball: false
     };
 
     const FIRST_TRY_CHEERS = [
@@ -981,6 +1000,7 @@
       state.filter = 'all';
       state.mode = 'focus';
       state.currentId = 101;
+      state.pikaInPokeball = false;
       try {
         const primaryKey = getTestStorageKey(testId);
         const candidates = [primaryKey, ...getLegacyStorageKeys(testId)];
@@ -1014,6 +1034,7 @@
             if (typeof bestParsed.uiState.typingSound === 'boolean') state.typingSound = bestParsed.uiState.typingSound;
             if (typeof bestParsed.uiState.bestWpm === 'number') state.bestWpm = bestParsed.uiState.bestWpm;
             if (typeof bestParsed.uiState.maxCombo === 'number') state.maxCombo = bestParsed.uiState.maxCombo;
+            if (typeof bestParsed.uiState.pikaInPokeball === 'boolean') state.pikaInPokeball = bestParsed.uiState.pikaInPokeball;
           }
           if (migratedFromLegacy) {
             localStorage.setItem(primaryKey, JSON.stringify(bestParsed));
@@ -1054,7 +1075,8 @@
           typingMode: state.typingMode,
           typingSound: state.typingSound,
           bestWpm: state.bestWpm,
-          maxCombo: state.maxCombo
+          maxCombo: state.maxCombo,
+          pikaInPokeball: state.pikaInPokeball
         }
       };
       try {
@@ -1112,6 +1134,7 @@
               if (typeof cloudData.uiState.typingSound === 'boolean') state.typingSound = cloudData.uiState.typingSound;
               if (typeof cloudData.uiState.bestWpm === 'number') state.bestWpm = cloudData.uiState.bestWpm;
               if (typeof cloudData.uiState.maxCombo === 'number') state.maxCombo = cloudData.uiState.maxCombo;
+              if (typeof cloudData.uiState.pikaInPokeball === 'boolean') state.pikaInPokeball = cloudData.uiState.pikaInPokeball;
             }
             document.getElementById('btn-toggle-mode').textContent =
               state.mode === 'focus' ? '清單模式 / List View' : '逐題模式 / Focus View';
@@ -1293,6 +1316,8 @@
       if (!drill || rec.aiDrillPassed) return;
 
       if (optKey === drill.answer) {
+        const wasInBall = state.pikaInPokeball;
+        state.pikaInPokeball = false;
         state.records[qid] = {
           ...rec,
           aiDrillPassed: true
@@ -1303,6 +1328,9 @@
         });
         saveState();
         render();
+        if (wasInBall) {
+          triggerPokeballHealRelease();
+        }
         showCheerToast('🎯', '太棒了！AI 類似考點挑戰通過，已解鎖繼續作答！', 'Similar-point drill passed — unlocked!', true);
       } else {
         const wrongAttempts = Array.isArray(drill.wrongAttempts) ? [...drill.wrongAttempts] : [];
@@ -1888,6 +1916,7 @@
     const PIKA_NORMAL_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/25.png';
     const PIKA_SHINY_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/shiny/25.png';
     const PIKA_GMAX_IMG = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10199.png';
+    const POKEBALL_IMG = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
     let pikaGlobalCharge = 0; // 0 ~ 100
     let pikaCanvasRaf = null;
 
@@ -2126,6 +2155,8 @@
 
     function triggerPikachuPunish() {
       pikaGlobalCharge = 0;
+      state.pikaInPokeball = true;
+      saveState();
       playPikachuSound('punish');
       const appEl = document.getElementById('app-container');
       if (appEl) {
@@ -2139,11 +2170,14 @@
         <canvas id="pika-fx-canvas" class="absolute inset-0 w-full h-full"></canvas>
         <div class="pika-bolt-flash absolute inset-0 bg-rose-600/35"></div>
         <div class="pika-banner-anim relative flex flex-col sm:flex-row items-center gap-5 px-8 py-6 rounded-3xl bg-rose-950/95 backdrop-blur-md border-2 border-rose-400 shadow-[0_0_65px_rgba(244,63,94,0.85)] text-white max-w-[92vw]">
-          <img src="${PIKA_NORMAL_GIF}" alt="Pikachu Overload" class="pika-hero-zoom w-40 h-40 object-contain grayscale contrast-150 opacity-85 drop-shadow-[0_0_20px_rgba(244,63,94,0.8)]" />
+          <div class="relative shrink-0 flex items-center justify-center w-36 h-36">
+            <img src="${PIKA_NORMAL_GIF}" alt="Pikachu" class="w-28 h-28 object-contain grayscale opacity-40 scale-75" />
+            <img src="${POKEBALL_IMG}" alt="Pokeball" class="pokeball-wobble absolute bottom-2 right-2 w-16 h-16 object-contain drop-shadow-[0_0_16px_rgba(244,63,94,0.9)]" />
+          </div>
           <div class="text-center sm:text-left space-y-1.5">
-            <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-500 text-white">OVERLOAD PENALTY</div>
-            <div class="text-lg sm:text-2xl font-extrabold text-rose-200 leading-snug">💥 電壓過載反噬！皮卡丘麻痺懲罰！</div>
-            <div class="text-xs sm:text-sm text-rose-200/90">蓄力能量全數歸零 · 請完成冷卻與 AI 類似考點測驗復原！</div>
+            <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-500 text-white">CAPTURED · POKÉMON CENTER</div>
+            <div class="text-lg sm:text-2xl font-extrabold text-rose-200 leading-snug">🔴 答錯懲罰！皮卡丘已被收進精靈球！</div>
+            <div class="text-xs sm:text-sm text-rose-200/90">已送往寶可夢中心恢復檯治療 · 答對一題即可康復出球！</div>
           </div>
         </div>
       `;
@@ -2152,7 +2186,103 @@
       setTimeout(() => {
         overlay.classList.add('hidden');
         overlay.innerHTML = '';
+        render();
       }, 1750);
+    }
+
+    function playHealJingle() {
+      if (!state.typingSound) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const notes = [
+          { f: 493.88, t: 0.00, d: 0.14 }, // B4
+          { f: 493.88, t: 0.18, d: 0.14 }, // B4
+          { f: 493.88, t: 0.36, d: 0.14 }, // B4
+          { f: 415.30, t: 0.54, d: 0.14 }, // G#4
+          { f: 659.25, t: 0.72, d: 0.36 }  // E5
+        ];
+        const now = ctx.currentTime;
+        notes.forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.001, now + n.t);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + n.t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    function triggerPokeballHealRelease() {
+      playHealJingle();
+      const overlay = document.getElementById('pika-fx-overlay');
+      if (!overlay) return;
+      overlay.innerHTML = `
+        <canvas id="pika-fx-canvas" class="absolute inset-0 w-full h-full"></canvas>
+        <div class="pika-bolt-flash absolute inset-0 bg-emerald-400/25"></div>
+        <div class="pika-banner-anim relative flex flex-col sm:flex-row items-center gap-5 px-8 py-6 rounded-3xl bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-950 backdrop-blur-md border-2 border-emerald-400 shadow-[0_0_70px_rgba(16,185,129,0.85)] text-white max-w-[92vw]">
+          <div class="relative shrink-0">
+            <img src="${PIKA_NORMAL_GIF}" alt="Pikachu Healed" class="pika-hero-zoom w-40 h-40 object-contain drop-shadow-[0_0_26px_rgba(52,211,153,0.95)]" />
+            <img src="${POKEBALL_IMG}" alt="Pokeball" class="absolute -bottom-1 -right-1 w-10 h-10 object-contain opacity-85" />
+          </div>
+          <div class="text-center sm:text-left space-y-1.5">
+            <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500 text-slate-950">POKÉMON CENTER · RECOVERED</div>
+            <div class="text-xl sm:text-2xl font-black text-emerald-300 leading-snug">✨ 叮叮叮咚！皮卡丘完全康復出球！</div>
+            <div class="text-xs sm:text-sm text-emerald-100/90">答對問題治癒成功 · 皮卡丘已回到身邊陪你繼續充電！</div>
+          </div>
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+      runPikachuLightningCanvas('mid', 65);
+      try {
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 55, spread: 80, origin: { y: 0.55 }, colors: ['#34d399', '#facc15', '#ffffff'] });
+        }
+      } catch (e) {}
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.innerHTML = '';
+      }, 2100);
+    }
+
+    function renderPokemonCenterDesk() {
+      if (!state.pikaInPokeball) return '';
+      return `
+        <div class="mb-5 rounded-2xl border-2 border-rose-300 bg-gradient-to-r from-rose-50 via-white to-pink-50 p-4 shadow-sm">
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <!-- Pokémon Center Healing Machine / Desk -->
+            <div class="relative shrink-0 w-36 h-24 rounded-2xl bg-gradient-to-b from-slate-100 to-slate-200 border-2 border-rose-300 shadow-inner flex flex-col items-center justify-center px-3 py-2">
+              <div class="flex items-center gap-1.5 mb-1.5">
+                <span class="heal-lamp-pulse w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+                <span class="text-[10px] font-black tracking-widest text-rose-600 uppercase">POKÉ CENTER</span>
+                <span class="heal-lamp-pulse w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+              </div>
+              <div class="flex items-center justify-center gap-2 bg-slate-800/90 rounded-xl px-3 py-1.5 border border-slate-600 shadow-inner">
+                <img src="${POKEBALL_IMG}" alt="Pikachu in Pokeball" class="pokeball-wobble w-9 h-9 object-contain drop-shadow-[0_0_8px_rgba(244,63,94,0.85)]" />
+                <span class="w-6 h-6 rounded-full border border-slate-600 bg-slate-700/60"></span>
+                <span class="w-6 h-6 rounded-full border border-slate-600 bg-slate-700/60"></span>
+              </div>
+            </div>
+            <div class="flex-1 min-w-0 text-center sm:text-left space-y-1">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">
+                🏥 寶可夢中心恢復檯 · 治療中
+              </div>
+              <p class="text-sm font-bold text-slate-800">
+                皮卡丘因答錯已收進精靈球並在恢復檯上休養中
+              </p>
+              <p class="text-xs text-slate-600">
+                完成下方的 <span class="font-bold text-rose-700">AI 類似考點挑戰</span> 或 <span class="font-bold text-emerald-700">答對下一題</span>，即可治癒皮卡丘讓牠跳出精靈球！
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderTypingTextSpans(rt) {
@@ -2261,7 +2391,18 @@
       return `
         <div id="typing-arena-${q.id}" class="mt-stage relative mb-4 rounded-2xl border-2 p-5 space-y-3.5 shadow-lg cursor-text" onclick="if (window.innerWidth < 1024) document.getElementById('typing-mobile-input')?.focus()">
           <div id="typing-fx-${q.id}" class="pointer-events-none absolute right-4 top-2 z-10"></div>
-          <!-- Pikachu Charge Companion Bar (Large HD 3D Render) -->
+          <!-- Pikachu Charge Companion Bar (Large HD 3D Render or Healing Status) -->
+          ${state.pikaInPokeball ? `
+          <div class="flex items-center gap-4 bg-[#2c2e31] rounded-2xl px-4 py-2.5 border border-rose-500/50 shadow-inner">
+            <div class="relative shrink-0">
+              <img src="${POKEBALL_IMG}" alt="Pokeball Healing" class="pokeball-wobble w-14 h-14 object-contain drop-shadow-[0_0_10px_rgba(244,63,94,0.75)]" />
+            </div>
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="text-xs font-mono font-extrabold text-rose-400">🏥 皮卡丘在寶可夢中心恢復檯休養中</div>
+              <div class="text-[11px] text-[#9ca3af] font-mono">打字充電暫停 · 答對題目治癒皮卡丘後即可恢復蓄力！</div>
+            </div>
+          </div>
+          ` : `
           <div class="flex items-center gap-4 bg-[#2c2e31] rounded-2xl px-4 py-2.5 border border-[#3c3e42] shadow-inner">
             <div class="relative shrink-0">
               <div class="absolute inset-0 rounded-full bg-yellow-400/20 blur-md"></div>
@@ -2278,6 +2419,7 @@
               <div class="text-[10px] text-[#646669] font-mono">WPM 越高充電越快 · 90%+ 覺醒超極巨化皮卡丘</div>
             </div>
           </div>
+          `}
 
           <div class="flex items-center justify-between gap-2 flex-wrap text-xs font-mono">
             <div class="flex items-center gap-3">
@@ -2443,8 +2585,10 @@
         rt.combo++;
         if (rt.combo > rt.maxCombo) rt.maxCombo = rt.combo;
         if (rt.combo > state.maxCombo) state.maxCombo = rt.combo;
-        const speedBonus = rt.wpm >= 50 ? 2.8 : (rt.wpm >= 35 ? 2.0 : 1.3);
-        pikaGlobalCharge = Math.min(100, pikaGlobalCharge + speedBonus);
+        if (!state.pikaInPokeball) {
+          const speedBonus = rt.wpm >= 50 ? 2.8 : (rt.wpm >= 35 ? 2.0 : 1.3);
+          pikaGlobalCharge = Math.min(100, pikaGlobalCharge + speedBonus);
+        }
       } else {
         rt.errors.add(pos);
         rt.wrongCount++;
@@ -2571,6 +2715,7 @@
             </div>
           </div>
           <p class="text-base sm:text-lg text-slate-900 font-medium leading-relaxed mb-5 ${state.typingMode && !rec.solved && !isLockedForCooldownOrDefer && !isTypingUnlocked(q.id) ? 'hidden' : ''}">${formatStem(q)}</p>
+          ${renderPokemonCenterDesk()}
           ${renderTypingArena(q, rec)}
           ${renderDiagnosticGate(q, rec)}
           <div class="grid grid-cols-1 ${q.part === 7 ? '' : 'sm:grid-cols-2'} gap-2.5">${optionsHtml}</div>
@@ -2745,9 +2890,15 @@
           isComeback: wasComeback,
           streak: state.streak
         });
+        const wasInBall = state.pikaInPokeball;
+        state.pikaInPokeball = false;
         saveState();
         render();
-        triggerPikachuAttack(state.typingMode ? Math.max(pikaGlobalCharge, 45) : 50);
+        if (wasInBall) {
+          triggerPokeballHealRelease();
+        } else {
+          triggerPikachuAttack(state.typingMode ? Math.max(pikaGlobalCharge, 45) : 50);
+        }
         pikaGlobalCharge = 0;
 
         const doneNow = QUESTIONS.filter(item => getRecord(item.id).solved).length;
