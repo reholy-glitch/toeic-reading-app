@@ -724,7 +724,8 @@
     .challenger.left-side .rival{scale:1 1}
     @media(max-width:549px),(max-height:349px){.challenger .rival{width:70px;height:70px}}
     .word-fight .foe{display:flex;align-items:center;gap:8px;background:none;box-shadow:none;padding:0;position:relative}
-    .word-fight .foe span{overflow-wrap:anywhere;max-width:145px}
+    .word-fight .foe span{overflow-wrap:anywhere;max-width:145px;font:700 1rem/1.45 system-ui,sans-serif}
+    .word-fight .foe small{font:500 .81rem/1.4 system-ui,sans-serif;letter-spacing:0}
     @media(max-width:640px){.word-fight .rival{width:70px;height:70px}.word-fight .foe span{max-width:98px}}
     .word-fight progress{width:100%;height:9px;accent-color:#5be7bc}
     .word-fight summary{color:#c2beff;cursor:pointer}
@@ -1188,6 +1189,10 @@
 
     function resumePractice() {
       const id=state.currentId;
+      for (const [key,old] of Object.entries(state.records)) {
+        if (old?.phase==='awaiting_retry' && !old.aiDrillPassed && old.aiDrill?.wrongAttempts?.length)
+          retireDrill(Number(key),getRecord(Number(key)));
+      }
       const rec=state.records[id];
       if (rec?.phase==='cooldown') {
         const remaining=Math.ceil(((rec.cooldownUntil||0)-Date.now())/1000);
@@ -1406,6 +1411,9 @@
         diagPassed: Boolean(r.diagPassed),
         diagWrongIdx: typeof r.diagWrongIdx === 'number' ? r.diagWrongIdx : null,
         aiDrill: r.aiDrill && typeof r.aiDrill === 'object' ? r.aiDrill : null,
+        drillHistory: Array.isArray(r.drillHistory) ? r.drillHistory : [],
+        drillMisses: Number(r.drillMisses)||0,
+        drillReview: r.drillReview || null,
         aiDrillPassed: Boolean(r.aiDrillPassed)
       };
     }
@@ -1442,11 +1450,23 @@
       } catch {}
     }
 
-    async function triggerAiDrill(qid, forceRefresh = false) {
+    function drillKey(stem) {
+      return String(stem||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    }
+
+    function retireDrill(qid,rec) {
+      const history=[...(rec.drillHistory||[]),rec.aiDrill.stem].slice(-12);
+      state.records[qid]={...rec,aiDrill:null,aiDrillPassed:false,phase:'awaiting_retry',
+        drillReview:{stem:rec.aiDrill.stem,correct:rec.aiDrill.options?.[rec.aiDrill.answer],note:rec.aiDrill.explanationZh},
+        drillHistory:history,drillMisses:(rec.drillMisses||0)+1};
+      saveState();
+    }
+
+    async function triggerAiDrill(qid) {
       const q = QUESTIONS.find(x => x.id === qid);
       if (!q) return;
       const rec = getRecord(qid);
-      if (!forceRefresh && (rec.aiDrill || rec.aiDrillPassed)) return;
+      if (rec.phase!=='awaiting_retry' || rec.aiDrillPassed || rec.aiDrill) return;
       if (aiDrillRuntime[qid]?.loading) return;
 
       const model=activeModel;
@@ -1461,7 +1481,7 @@
       const clearJob=()=>{try{localStorage.removeItem(jobKey)}catch{}};
       const context={
         testId:test,id:q.id,part:q.part,stem:q.stem,options:q.options,answer:q.answer,
-        pointZh:q.point?.zh||'',pointEn:q.point?.en||''
+        pointZh:q.point?.zh||'',pointEn:q.point?.en||'',previousStems:rec.drillHistory||[]
       };
       const thinkingLevel=document.getElementById('ai-thinking-level').value;
       let job=null;
@@ -1470,7 +1490,7 @@
         if (saved && Date.now()-saved.started<540000) job=saved;
       } catch {}
       const deadline=Date.now()+90000;
-      let attempts=0;
+      let attempts=0, duplicates=0;
       try {
         let data;
         while(current()){
@@ -1499,6 +1519,12 @@
               try{localStorage.setItem(jobKey,JSON.stringify(job))}catch{}
             }else if(data.drill){
               clearJob();
+              const key=drillKey(data.drill.stem);
+              if (!key || [q.stem,...context.previousStems].some(s=>drillKey(s)===key)) {
+                if (++duplicates>2) throw new Error('AI 重複出題，已擋下舊題。請重新出題。');
+                job=null;
+                continue;
+              }
               break;
             }else throw new Error(data.error||'AI 類題資料不完整');
           }catch(err){
@@ -1512,9 +1538,14 @@
         }
         if(!current())return;
         const latestRec = getRecord(qid);
+        if (latestRec.phase!=='awaiting_retry' || latestRec.aiDrillPassed) return;
+        const letters=['A','B','C','D'];
+        const order=shuffleOrder(letters.slice());
+        const options=Object.fromEntries(letters.map((key,i)=>[key,data.drill.options[order[i]]]));
+        const answer=letters[order.indexOf(data.drill.answer)];
         state.records[qid] = {
           ...latestRec,
-          aiDrill: { ...data.drill, model:data.model||model, wrongAttempts: [] },
+          aiDrill: { ...data.drill, options, answer, model:data.model||model, wrongAttempts: [] },
           aiDrillPassed: false
         };
         aiDrillRuntime[qid] = { loading: false, error: null };
@@ -1533,7 +1564,8 @@
     function handleSelectAiDrillOption(qid, optKey) {
       const rec = getRecord(qid);
       const drill = rec.aiDrill;
-      if (!drill || rec.aiDrillPassed) return;
+      if (rec.phase!=='awaiting_retry' || !drill || rec.aiDrillPassed || aiDrillRuntime[qid]?.loading ||
+          !['A','B','C','D'].includes(optKey)) return;
 
       if (optKey === drill.answer) {
         const wasInBall = state.pikaInPokeball;
@@ -1553,14 +1585,10 @@
         }
         showCheerToast('🎯', '太棒了！AI 類似考點挑戰通過，已解鎖繼續作答！', 'Similar-point drill passed — unlocked!', true);
       } else {
-        const wrongAttempts = Array.isArray(drill.wrongAttempts) ? [...drill.wrongAttempts] : [];
-        if (!wrongAttempts.includes(optKey)) wrongAttempts.push(optKey);
-        state.records[qid] = {
-          ...rec,
-          aiDrill: { ...drill, wrongAttempts }
-        };
-        saveState();
-        render();
+        // Retire synchronously: a second click or key cannot answer the previous question.
+        retireDrill(qid,rec);
+        recordActivity('ai_drill_wrong',qid,{selected:optKey,attempt:rec.drillMisses+1});
+        triggerAiDrill(qid);
       }
     }
 
@@ -1826,13 +1854,20 @@
     function renderAiDrillBlock(q, rec) {
       const rt = aiDrillRuntime[q.id] || {};
       const drill = rec.aiDrill;
+      const round = (rec.drillMisses||0)+1;
+      const review=rec.drillReview && !rec.aiDrillPassed ? `
+        <details class="text-left text-sm text-slate-700 rounded-lg bg-white p-3">
+          <summary class="cursor-pointer font-semibold">上一題答錯了 · 查看解析</summary>
+          <p class="mt-2">${escapeHtml(rec.drillReview.stem)}</p>
+          <p class="mt-1"><b>${escapeHtml(rec.drillReview.correct||'')}</b> · ${escapeHtml(rec.drillReview.note||'')}</p>
+        </details>` : '';
 
       if (rt.loading) {
         return `
           <div class="mt-3 rounded-xl bg-violet-50 border border-violet-200 p-4 text-center space-y-1.5">
-            <div class="text-sm font-bold text-violet-800 animate-pulse">🤖 ${escapeHtml(rt.model)} 正在生成類題…</div>
+            <div class="text-sm font-bold text-violet-800 animate-pulse">${round>1?'上一題答錯了，換一道同考點的新題。':''}🤖 ${escapeHtml(rt.model)} 正在生成第 ${round} 題…</div>
+            ${review}
             <div id="drill-wait-${q.id}" class="text-xs text-violet-600">正在建立背景任務…</div>
-            <button type="button" data-skip-ai-drill="${q.id}" class="text-xs text-violet-800 underline">暫時略過</button>
           </div>
         `;
       }
@@ -1842,10 +1877,10 @@
           <div class="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-4 space-y-2.5">
             <div class="text-xs font-bold text-rose-800">⚠️ 無法生成 AI 類題 · ${escapeHtml(rt.model)}</div>
             <p class="text-xs text-rose-700">${escapeHtml(rt.error)}</p>
+            ${review}
             <div class="flex flex-wrap gap-2">
               <button type="button" data-retry-ai-drill="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition">🔄 重新出題 / Retry</button>
               <button type="button" data-open-ai-settings="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">⚙️ 設定模型與 API Key</button>
-              <button type="button" data-skip-ai-drill="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-100 text-amber-900 hover:bg-amber-200 transition">暫時略過 / Skip</button>
             </div>
           </div>
         `;
@@ -1860,10 +1895,10 @@
         `;
       }
 
-      const wrongAttempts = Array.isArray(drill.wrongAttempts) ? drill.wrongAttempts : [];
+
       const optsHtml = ['A', 'B', 'C', 'D'].map((k, idx) => {
         const isCorrect = rec.aiDrillPassed && k === drill.answer;
-        const isWrong = wrongAttempts.includes(k);
+
         let cls = 'border-slate-200 bg-white hover:border-violet-400 hover:bg-violet-50/50 text-slate-800';
         let badge = 'bg-slate-100 text-slate-700';
         let icon = '';
@@ -1871,15 +1906,11 @@
           cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500';
           badge = 'bg-emerald-600 text-white';
           icon = '<span class="ml-auto text-emerald-700 font-bold">✓</span>';
-        } else if (isWrong) {
-          cls = 'border-rose-300 bg-rose-50 text-rose-800 line-through';
-          badge = 'bg-rose-500 text-white';
-          icon = '<span class="ml-auto text-rose-600 font-bold">✗</span>';
         } else if (rec.aiDrillPassed) {
           cls = 'border-slate-200 bg-slate-50 text-slate-400';
         }
         return `
-          <button type="button" data-drill-qid="${q.id}" data-drill-opt="${k}" ${rec.aiDrillPassed || isWrong ? 'disabled' : ''}
+          <button type="button" data-drill-qid="${q.id}" data-drill-opt="${k}" ${rec.aiDrillPassed ? 'disabled' : ''}
             class="ai-drill-opt w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left text-xs sm:text-sm transition ${cls}">
             <span class="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold shrink-0 ${badge}">${idx + 1}</span>
             <span class="font-medium">${escapeHtml(drill.options[k] || '')}</span>
@@ -1892,21 +1923,19 @@
         <div class="mt-3 rounded-xl bg-violet-50/90 border-2 border-violet-300 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-xs sm:text-sm font-extrabold text-violet-900">
-              🛡️ 類似考點通關測驗 ${drill.model ? escapeHtml(drill.model) : ""} ${rec.aiDrillPassed ? '— ✅ 已通過 Passed!' : '（答對才可繼續）'}
+              🛡️ 同考點挑戰 · 第 ${round} 題 ${drill.model ? escapeHtml(drill.model) : ""} ${rec.aiDrillPassed ? '— ✅ 已通過 Passed!' : '（每題限答一次，答錯換題）'}
             </span>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-violet-200/80 text-violet-900 font-semibold">
               ${escapeHtml(drill.pointZh || q.point.zh)} · ${escapeHtml(drill.pointEn || q.point.en)}
             </span>
           </div>
+          ${review}
           <p class="text-sm sm:text-base font-medium text-slate-900 bg-white rounded-lg border border-violet-200 p-3 leading-relaxed">
             ${escapeHtml(drill.stem).replace(/______+/g, '<span class="inline-block min-w-[64px] border-b-2 border-violet-500 text-center text-violet-700 font-bold px-1">____</span>')}
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${optsHtml}
           </div>
-          ${!rec.aiDrillPassed && wrongAttempts.length > 0 ? `
-            <div class="text-xs text-rose-700 font-semibold">❌ 這題還沒選對，請再仔細想一下考點！（可按 1–4 鍵作答）</div>
-          ` : ''}
           ${rec.aiDrillPassed ? `
             <div class="rounded-lg bg-emerald-50 border border-emerald-200 p-3 space-y-1 text-xs">
               <div class="font-bold text-emerald-800">✨ 通關解析 / Drill Explanation</div>
@@ -2409,7 +2438,7 @@
             <div id="typing-bar-${q.id}" class="bg-[#e2b714] h-1 transition-all duration-150" style="width: ${pct}%"></div>
           </div>
 
-          ${state.pikaInPokeball || state.mode !== 'focus' ? '' : '<div class="buddy-track" aria-hidden="true"><div class="challenger">'+Rivals.avatar(q.id)+'<small>HP '+Battle.hp(rt)+'</small></div></div>'}
+          ${state.pikaInPokeball || state.mode !== 'focus' ? '' : '<div class="buddy-track" aria-hidden="true"><div class="challenger">'+Rivals.avatar(q.id)+'<small>'+Rivals.opponent(q.id).zh+' · HP '+Battle.hp(rt)+'</small></div></div>'}
           <div id="typing-text-${q.id}" class="mt-words-box py-1 break-words">
             ${renderTypingTextSpans(rt)}
           </div>
@@ -2697,6 +2726,12 @@
 
     function render() {
       queueMicrotask(Rivals.register);
+      queueMicrotask(()=>{
+        const id=state.currentId;
+        const rec=getRecord(id);
+        if (rec.phase==='awaiting_retry' && !rec.aiDrillPassed && !rec.aiDrill && !aiDrillRuntime[id]?.error)
+          triggerAiDrill(id);
+      });
       updateStats();
       if (!document.getElementById('ai-tutor-drawer')?.classList.contains('hidden')) {
         aiFocusQid = state.currentId;
@@ -2779,6 +2814,7 @@
     window.addEventListener('resize', () => requestAnimationFrame(positionAllMonkeyCarets));
 
     function activateRetryFor(qid) {
+      if (isDrillBlockingQuestion(qid)) return;
       const rec = getRecord(qid);
       state.records[qid] = {
         ...rec,
@@ -2845,6 +2881,11 @@
       if (rec.phase === 'retry_active' && (q.part === 5 || q.part === 6) && !rec.diagPassed) return;
 
 
+      if (state.mode==='list' && isDrillBlockingQuestion(state.currentId)) {
+        showCheerToast('🔒', '請先答對第 '+state.currentId+' 題的類題。', 'Complete the active drill first.');
+        document.querySelector('#fight-'+state.currentId)?.scrollIntoView({block:'center'});
+        return;
+      }
       if (state.mode==='list') state.currentId=qid;
       if (origOpt === q.answer) {
         const wasComeback = rec.wrongAttempts.length > 0;
@@ -2914,6 +2955,8 @@
           solved: false,
           phase: 'cooldown',
           cooldownUntil:Date.now()+COOLDOWN_SECONDS*1000,
+          drillMisses:0,
+          drillReview:null,
           aiDrill: null,
           aiDrillPassed: false
         };
@@ -3248,14 +3291,14 @@
       }
 
       const drillOptBtn = e.target.closest('.ai-drill-opt');
-      if (drillOptBtn && !drillOptBtn.disabled) {
+      if (drillOptBtn && drillOptBtn.isConnected && !drillOptBtn.disabled) {
         handleSelectAiDrillOption(Number(drillOptBtn.dataset.drillQid), drillOptBtn.dataset.drillOpt);
         return;
       }
 
       const retryDrillBtn = e.target.closest('[data-retry-ai-drill]');
       if (retryDrillBtn) {
-        triggerAiDrill(Number(retryDrillBtn.dataset.retryAiDrill), true);
+        triggerAiDrill(Number(retryDrillBtn.dataset.retryAiDrill));
         return;
       }
 
@@ -3266,20 +3309,9 @@
         return;
       }
 
-      const skipDrillBtn = e.target.closest('[data-skip-ai-drill]');
-      if (skipDrillBtn) {
-        const qid = Number(skipDrillBtn.dataset.skipAiDrill);
-        discardDrill(qid);
-        const rec = getRecord(qid);
-        state.records[qid] = { ...rec, aiDrillPassed: true };
-        saveState();
-        render();
-        return;
-      }
-
       const jumpBtn = e.target.closest('[data-jump]');
       if (jumpBtn) {
-        if (state.mode === 'focus' && isNavigationBlocked(state.currentId)) {
+        if (isDrillBlockingQuestion(state.currentId) || (state.mode === 'focus' && isNavigationBlocked(state.currentId))) {
           showCheerToast('🔒', '請先完成當前題目作答才能跳題！', 'Please complete the current question first!');
           return;
         }
@@ -3303,7 +3335,7 @@
 
       const filterBtn = e.target.closest('.filter-btn');
       if (filterBtn) {
-        if (state.mode === 'focus' && isNavigationBlocked(state.currentId)) {
+        if (isDrillBlockingQuestion(state.currentId) || (state.mode === 'focus' && isNavigationBlocked(state.currentId))) {
           showCheerToast('🔒', '請先完成當前題目作答才能切換分類！', 'Please complete the current question first!');
           return;
         }
@@ -3331,7 +3363,7 @@
     });
 
     document.getElementById('btn-retry-queue').addEventListener('click', () => {
-      if (state.retryQueue.length === 0) return;
+      if (state.retryQueue.length === 0 || isDrillBlockingQuestion(state.currentId)) return;
       clearCooldownTimer();
       const nextRetry = state.retryQueue[0];
       state.filter = 'all';
@@ -3448,7 +3480,6 @@
     });
 
     document.getElementById('btn-toggle-mode').addEventListener('click', () => {
-      clearCooldownTimer();
       state.mode = state.mode === 'focus' ? 'list' : 'focus';
       document.getElementById('btn-toggle-mode').textContent =
         state.mode === 'focus' ? '清單模式 / List View' : '逐題模式 / Focus View';
@@ -3545,7 +3576,8 @@
 
       if (['1', '2', '3', '4'].includes(e.key)) {
         const slotIdx = ['1', '2', '3', '4'].indexOf(e.key);
-        if (rec.phase === 'awaiting_retry' && !rec.aiDrillPassed && rec.aiDrill) {
+        if (rec.phase === 'awaiting_retry' && !rec.aiDrillPassed) {
+          if (e.repeat || !rec.aiDrill) return;
           const drillOpt = ['A', 'B', 'C', 'D'][slotIdx];
           handleSelectAiDrillOption(q.id, drillOpt);
           return;
@@ -4143,7 +4175,7 @@
       document.getElementById('ai-settings-panel').classList.add('hidden');
       showCheerToast('⚙️', `已切換為 ${m}！`, 'Saved Gemini settings');
       if (aiDrillRuntime[aiFocusQid]?.error && getRecord(aiFocusQid).phase==='awaiting_retry') {
-        triggerAiDrill(aiFocusQid,true);
+        triggerAiDrill(aiFocusQid);
       }
     });
     document.getElementById('btn-ai-clear').addEventListener('click', () => {

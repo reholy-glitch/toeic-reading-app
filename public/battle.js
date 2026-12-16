@@ -126,11 +126,11 @@ const Battle = (() => {
     return rt?.chars.length ? Math.max(1,100-Math.floor(99*(rt.cursor-rt.errors.size)/rt.chars.length)) : 100;
   }
   function card(q,rec) {
-    const [w] = word(q);
+    const {zh,en}=Rivals.opponent(q.id);
     const health = rec.solved ? 0 : hp(typingRuntime[q.id]);
     const badges = titles.map((t,i) => (stats.flags & (1<<i) ? '★ ' : '☆ ') + t).join('　');
     return `<div class="word-fight" id="fight-${q.id}">
-      <div class="foe">${Rivals.avatar(q.id,rec.solved)}<span>${rec.solved?'✓ ':''}${w.toUpperCase()}</span></div>
+      <div class="foe">${Rivals.avatar(q.id,rec.solved)}<span>${rec.solved?'✓ ':''}${zh}<small class="block text-slate-200">${en}</small></span></div>
       <div style="flex:1;min-width:78px"><progress max="100" value="${health}"></progress>
       <div>HP <b>${health}</b> · ⚡<span class="energy">${pikaGlobalCharge}</span>%</div></div>
       <details><summary>Lv.${level()} · ${stats.xp} EXP</summary>

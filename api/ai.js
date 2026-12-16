@@ -74,6 +74,11 @@ function buildDrillPrompt(q) {
     `原題題幹：${q.stem || ''}`,
     `原題選項：${opts}`,
     `原題正解：${q.answer || ''}`,
+    '解析請直接引用單字，勿以 A、B、C、D 或選項位置指代答案。每個選項內容必須不同。',
+    ...(Array.isArray(q.previousStems) && q.previousStems.length ? [
+      '學生尚未通過。請換一個情境、句型與選項，不可沿用以下題幹或只替換人名：',
+      ...q.previousStems.slice(-6).map(stem=>JSON.stringify(String(stem).slice(0,600)))
+    ]:[]),
     '',
     '請嚴格輸出 JSON（不要加 markdown ```json 標記），格式如下：',
     '{',
