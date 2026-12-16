@@ -103,13 +103,13 @@ export async function getTestList() {
         'toeic_tests?select=id,label,question_count&order=id.asc'
       );
       if (Array.isArray(rows) && rows.length > 0) {
+        const tests = rows.map(r=>({
+          id:r.id,label:r.label,questionCount:r.question_count ?? 100
+        }));
+        const bundled = listLocalTests().filter(t=>!tests.some(item=>item.id===t.id));
         return {
-          source: 'supabase',
-          tests: rows.map((r) => ({
-            id: r.id,
-            label: r.label,
-            questionCount: r.question_count ?? 100
-          }))
+          source:bundled.length ? 'supabase+local-json' : 'supabase',
+          tests:[...tests,...bundled].sort((a,b)=>a.id.localeCompare(b.id))
         };
       }
     } catch (err) {

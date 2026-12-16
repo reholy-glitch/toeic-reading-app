@@ -368,6 +368,9 @@
               </h1>
               <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.12</span>
               <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
+                <button type="button" data-test="test1" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                  TEST 1
+                </button>
                 <button type="button" data-test="test2" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
                   TEST 2
                 </button>
@@ -609,6 +612,7 @@
       <div class="px-5 py-2.5 border-b border-slate-200 bg-white flex items-center justify-between gap-2 flex-wrap">
         <select id="logs-filter-test" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
           <option value="">全部測驗與系統事件</option>
+          <option value="test1">僅看 TEST 1</option>
           <option value="test2">僅看 TEST 2</option>
           <option value="test3">僅看 TEST 3</option>
         </select>
@@ -756,6 +760,7 @@
   <script>
     let pikaGlobalCharge = 0;
     const TEST_BANKS = {
+      test1: { id:'test1', label:'TEST 1', passages:{}, questions:[], diagnostics:{}, storageKey:'toeic_practice_v3_test1', loaded:false },
       test2: { id: 'test2', label: 'TEST 2', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3', loaded: false },
       test3: { id: 'test3', label: 'TEST 3', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3_test3', loaded: false }
     };
@@ -4038,7 +4043,8 @@
         wrongAttempts: rec.wrongAttempts,
         explanationZh: rec.solved ? q.correctReason?.zh : '',
         passageTitle: passage?.title || '',
-        passageBody: passage?.body || passage?.meta || ''
+        passageBody: (passage?.docs || [passage]).filter(Boolean)
+          .map(doc=>[doc.heading,doc.meta,...(doc.body||[])].filter(Boolean).join('\n')).join('\n\n')
       };
     }
 

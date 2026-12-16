@@ -25,9 +25,44 @@ const Reading = (() => {
     const tag=ordered?'ol':'ul';
     return '<'+tag+'>'+items.map(s=>'<li>'+esc(s.trim())+'</li>').join('')+'</'+tag+'>';
   }
+  function sourceTable(lines) {
+    const caption=lines[0].startsWith('|')?'':lines.shift();
+    const cells=line=>line.slice(1,-1).split('|').map(s=>s.trim());
+    if (lines.length<3 || !lines.every(line=>line.startsWith('|') && line.endsWith('|'))) return '';
+    let headings=cells(lines[0]), rows=lines.slice(2).map(cells);
+    if (!rows.length || !cells(lines[1]).every(s=>/^:?-{3,}:?$/.test(s)) ||
+        !rows.every(row=>row.length===headings.length)) return '';
+    let style='';
+    if(headings.join('/')==='Time/Route/Airline/Flight'){
+      const times=rows.map(r=>r[0].match(/^Depart (\d+:\d+) Arrive (\d+:\d+)$/));
+      if(times.every(Boolean)){
+        headings=['Flight','Airline','Route','Depart','Arrive'];
+        rows=rows.map(([,route,airline,flight],i)=>[flight,airline,route,times[i][1],times[i][2]]);
+        style='rd-flights';
+      }
+    }else if(headings[0]==='Time') style='rd-agenda';
+    else if(headings[0]==='Item') style='rd-bill';
+    else if(headings[0]==='Doctor'){
+      const parts=rows.map(r=>r[0].split(' - '));
+      if(parts.every(p=>p.length===2)){
+        headings=['Doctor','Specialty','Office'];
+        rows=rows.map((r,i)=>[...parts[i],r[1]]);
+      }
+    }
+    return table(caption,headings,rows,style==='rd-bill').replace('class="rd-table','class="rd-table '+style);
+  }
   function block(raw) {
     const [first,...rest]=raw.split('\n');
     const title='<h4>'+esc(first)+'</h4>';
+    if (first.startsWith('|') || rest[0]?.startsWith('|')) {
+      return sourceTable([first,...rest]) || para(raw);
+    }
+    if (first.startsWith('Customer Service:') && rest.length) return fields(raw);
+    if (/^(WEDNESDAY|THURSDAY|FRIDAY), /.test(first))
+      return '<h4 class="rd-day">'+esc(first)+'</h4>'+block(rest.join('\n'));
+    if (/^\d+ [ap]\.m\./.test(first) && rest.length)
+      return '<section class="rd-event">'+title+para(rest.join('\n'))+'</section>';
+
     if (first.startsWith('Validity:') && rest.length) {
       const rows=rest.filter(s=>!s.startsWith('*')).map(s=>s.split(': '));
       if (rows.every(r=>r.length===2)) return table(first,['Suite','Rate'],rows,true)+rest.filter(s=>s.startsWith('*')).map(para).join('');

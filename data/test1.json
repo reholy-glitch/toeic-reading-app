@@ -1,0 +1,5342 @@
+{
+  "id": "test1",
+  "label": "TEST 1",
+  "questions": [
+    {
+      "id": 101,
+      "part": 5,
+      "stem": "The ------- for the conference room is posted on the bulletin board at the Help Desk.",
+      "options": {
+        "A": "schedule",
+        "B": "scheduled",
+        "C": "schedulers",
+        "D": "schedules"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "主謂一致",
+        "en": "Agreement"
+      },
+      "hint": {
+        "zh": "從「主謂一致」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on agreement."
+      },
+      "correctReason": {
+        "zh": "is posted 的主詞是單數，公告欄張貼的是會議室時程表。",
+        "en": "The singular verb is agrees with one posted timetable."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "過去分詞，缺名詞",
+          "en": "past participle without a noun"
+        },
+        "C": {
+          "zh": "排程人員，複數",
+          "en": "plural people"
+        },
+        "D": {
+          "zh": "複數與 is 不合",
+          "en": "plural with is"
+        }
+      }
+    },
+    {
+      "id": 102,
+      "part": 5,
+      "stem": "The airport has installed a heating system to ensure that during snowy weather the landing strip is ------- visible.",
+      "options": {
+        "A": "clear",
+        "B": "clearest",
+        "C": "clearness",
+        "D": "clearly"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "副詞修飾",
+        "en": "Adverb"
+      },
+      "hint": {
+        "zh": "從「副詞修飾」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on adverb."
+      },
+      "correctReason": {
+        "zh": "visible 是形容詞，前面需要副詞說明清晰程度。",
+        "en": "An adverb modifies the adjective visible."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "形容詞",
+          "en": "adjective"
+        },
+        "B": {
+          "zh": "最高級形容詞",
+          "en": "superlative adjective"
+        },
+        "C": {
+          "zh": "抽象名詞",
+          "en": "abstract noun"
+        }
+      }
+    },
+    {
+      "id": 103,
+      "part": 5,
+      "stem": "The electronic components have just ------- from our new subsidiary in Singapore.",
+      "options": {
+        "A": "arrived",
+        "B": "delayed",
+        "C": "examined",
+        "D": "sent"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "現在完成式",
+        "en": "Present perfect"
+      },
+      "hint": {
+        "zh": "從「現在完成式」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on present perfect."
+      },
+      "correctReason": {
+        "zh": "零件自行抵達，have just 後接不及物動詞的過去分詞。",
+        "en": "The parts reached their destination. No passive auxiliary or object follows."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "延誤須用被動",
+          "en": "needs a passive form"
+        },
+        "C": {
+          "zh": "檢查須有受詞或被動",
+          "en": "needs an object or passive"
+        },
+        "D": {
+          "zh": "寄送零件須用被動",
+          "en": "parts are sent"
+        }
+      }
+    },
+    {
+      "id": 104,
+      "part": 5,
+      "stem": "A monthly award is given to representatives who provide outstanding ------- to our customers.",
+      "options": {
+        "A": "server",
+        "B": "serve",
+        "C": "service",
+        "D": "servicing"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "名詞搭配",
+        "en": "Collocation"
+      },
+      "hint": {
+        "zh": "從「名詞搭配」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on collocation."
+      },
+      "correctReason": {
+        "zh": "provide service to customers 指為顧客提供服務。",
+        "en": "The standard phrase is provide service to customers."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "指服務人員或伺服器",
+          "en": "person or computer"
+        },
+        "B": {
+          "zh": "動詞",
+          "en": "verb"
+        },
+        "D": {
+          "zh": "通常指設備維修",
+          "en": "equipment maintenance"
+        }
+      }
+    },
+    {
+      "id": 105,
+      "part": 5,
+      "stem": "Neither videotaping of presentations ------- flash photography is permitted during the conference.",
+      "options": {
+        "A": "and",
+        "B": "but",
+        "C": "nor",
+        "D": "or"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "對等連接詞",
+        "en": "Paired conjunctions"
+      },
+      "hint": {
+        "zh": "從「對等連接詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on paired conjunctions."
+      },
+      "correctReason": {
+        "zh": "neither 和 nor 連接兩件都不允許的事。",
+        "en": "Neither pairs with nor to rule out both activities."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "一般並列",
+          "en": "simple addition"
+        },
+        "B": {
+          "zh": "轉折",
+          "en": "contrast"
+        },
+        "D": {
+          "zh": "通常搭配 either",
+          "en": "pairs with either"
+        }
+      }
+    },
+    {
+      "id": 106,
+      "part": 5,
+      "stem": "To expand our business into Asia, ------- will need to hire more bilingual employees.",
+      "options": {
+        "A": "our",
+        "B": "ourselves",
+        "C": "us",
+        "D": "we"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "代名詞格",
+        "en": "Subject pronoun"
+      },
+      "hint": {
+        "zh": "從「代名詞格」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on subject pronoun."
+      },
+      "correctReason": {
+        "zh": "will need 前缺主詞，指本公司的我們。",
+        "en": "The clause needs a subject before will need."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "後面需接名詞",
+          "en": "needs a noun"
+        },
+        "B": {
+          "zh": "反身代名詞",
+          "en": "reflexive"
+        },
+        "C": {
+          "zh": "受格",
+          "en": "object form"
+        }
+      }
+    },
+    {
+      "id": 107,
+      "part": 5,
+      "stem": "Unfortunately, the sample batteries that you have sent do not meet the quality ------- of Alliance Computers.",
+      "options": {
+        "A": "require",
+        "B": "requires",
+        "C": "requiring",
+        "D": "requirements"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "名詞搭配",
+        "en": "Collocation"
+      },
+      "hint": {
+        "zh": "從「名詞搭配」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on collocation."
+      },
+      "correctReason": {
+        "zh": "meet requirements 指符合要求，quality 限定要求的種類。",
+        "en": "Meet takes a noun referring to standards that must be satisfied."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "原形動詞",
+          "en": "base verb"
+        },
+        "B": {
+          "zh": "第三人稱動詞",
+          "en": "finite verb"
+        },
+        "C": {
+          "zh": "分詞缺少中心名詞",
+          "en": "participle without a head noun"
+        }
+      }
+    },
+    {
+      "id": 108,
+      "part": 5,
+      "stem": "Erikson Finance has managed to give its investors an average annual return of 8 percent on their money ------- it was founded fifteen years ago.",
+      "options": {
+        "A": "though",
+        "B": "if",
+        "C": "since",
+        "D": "than"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "時間起點",
+        "en": "Time clauses"
+      },
+      "hint": {
+        "zh": "從「時間起點」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on time clauses."
+      },
+      "correctReason": {
+        "zh": "現在完成式搭配過去成立的時間起點。",
+        "en": "The founding marks the start of a period extending to the present."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "讓步關係",
+          "en": "concession"
+        },
+        "B": {
+          "zh": "條件關係",
+          "en": "condition"
+        },
+        "D": {
+          "zh": "用於比較",
+          "en": "comparison"
+        }
+      }
+    },
+    {
+      "id": 109,
+      "part": 5,
+      "stem": "Alliance's TR-200 laptop received the ------- ratings in affordability in Consumer's Monthly's survey.",
+      "options": {
+        "A": "higher",
+        "B": "highest",
+        "C": "more highly",
+        "D": "most highly"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "最高級",
+        "en": "Superlative"
+      },
+      "hint": {
+        "zh": "從「最高級」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on superlative."
+      },
+      "correctReason": {
+        "zh": "評比整份調查中的分數，用形容詞最高級修飾 ratings。",
+        "en": "The survey compares all entries and calls for a superlative adjective before ratings."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "比較級只表相對較高",
+          "en": "comparative"
+        },
+        "C": {
+          "zh": "副詞比較級",
+          "en": "comparative adverb"
+        },
+        "D": {
+          "zh": "副詞最高級",
+          "en": "superlative adverb"
+        }
+      }
+    },
+    {
+      "id": 110,
+      "part": 5,
+      "stem": "The latest sales figures need to be e-mailed to the accounting office ------- Friday if they are to be included in the annual report.",
+      "options": {
+        "A": "before",
+        "B": "besides",
+        "C": "next to",
+        "D": "upon"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "期限",
+        "en": "Deadline"
+      },
+      "hint": {
+        "zh": "從「期限」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on deadline."
+      },
+      "correctReason": {
+        "zh": "報表收錄前須寄出資料，Friday 是截止時間。",
+        "en": "The figures must be sent earlier than Friday for inclusion."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "表示除此之外",
+          "en": "addition"
+        },
+        "C": {
+          "zh": "指空間鄰近",
+          "en": "spatial proximity"
+        },
+        "D": {
+          "zh": "通常後接事件或動名詞",
+          "en": "normally introduces an event"
+        }
+      }
+    },
+    {
+      "id": 111,
+      "part": 5,
+      "stem": "Most of the staff was surprised by Jack's promotion, ------- considering that he had been with the company for only two months.",
+      "options": {
+        "A": "especially",
+        "B": "greatly",
+        "C": "positively",
+        "D": "unusually"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "強調副詞",
+        "en": "Emphasis"
+      },
+      "hint": {
+        "zh": "從「強調副詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on emphasis."
+      },
+      "correctReason": {
+        "zh": "especially considering 用來指出特別令人意外的原因。",
+        "en": "The short tenure makes the promotion particularly surprising."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "不搭配 considering",
+          "en": "does not single out a factor"
+        },
+        "C": {
+          "zh": "強調肯定語氣",
+          "en": "emphatic certainty"
+        },
+        "D": {
+          "zh": "表示異常地",
+          "en": "unusual degree"
+        }
+      }
+    },
+    {
+      "id": 112,
+      "part": 5,
+      "stem": "Residents of Twin Pines are asked to display ------- parking permits in the cars' front windows.",
+      "options": {
+        "A": "their",
+        "B": "theirs",
+        "C": "themselves",
+        "D": "they"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "所有格",
+        "en": "Possessives"
+      },
+      "hint": {
+        "zh": "從「所有格」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on possessives."
+      },
+      "correctReason": {
+        "zh": "parking permits 前要用形容詞性所有格表示住戶的證件。",
+        "en": "A possessive determiner belongs before parking permits."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "獨立所有格",
+          "en": "standalone possessive"
+        },
+        "C": {
+          "zh": "反身代名詞",
+          "en": "reflexive pronoun"
+        },
+        "D": {
+          "zh": "主格",
+          "en": "subject pronoun"
+        }
+      }
+    },
+    {
+      "id": 113,
+      "part": 5,
+      "stem": "------- the number of factory accidents has decreased since last year, further improvement is still needed.",
+      "options": {
+        "A": "Although",
+        "B": "Despite",
+        "C": "In order that",
+        "D": "Rather than"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "讓步子句",
+        "en": "Concession"
+      },
+      "hint": {
+        "zh": "從「讓步子句」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on concession."
+      },
+      "correctReason": {
+        "zh": "事故減少但仍須改善。後面有完整子句，要用讓步連接詞。",
+        "en": "A full clause introduces a contrast with the need for improvement."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "後面不能直接接完整子句",
+          "en": "requires a noun phrase"
+        },
+        "C": {
+          "zh": "表示目的",
+          "en": "purpose"
+        },
+        "D": {
+          "zh": "表示取捨",
+          "en": "alternative"
+        }
+      }
+    },
+    {
+      "id": 114,
+      "part": 5,
+      "stem": "The air conditioning has not been working, so a trained ------- has been called to come in and repair it.",
+      "options": {
+        "A": "certificate",
+        "B": "factory",
+        "C": "generator",
+        "D": "technician"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "職業名詞",
+        "en": "Occupation"
+      },
+      "hint": {
+        "zh": "從「職業名詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on occupation."
+      },
+      "correctReason": {
+        "zh": "被請來修理空調的專業人員是技師。",
+        "en": "The repair requires a trained person who services equipment."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "證書並非人",
+          "en": "document"
+        },
+        "B": {
+          "zh": "工廠是地點",
+          "en": "place"
+        },
+        "C": {
+          "zh": "發電機是設備",
+          "en": "machine"
+        }
+      }
+    },
+    {
+      "id": 115,
+      "part": 5,
+      "stem": "The division head sent a memo out to all of the team members, reminding them that their time sheets must be ------- checked before being turned in.",
+      "options": {
+        "A": "rigor",
+        "B": "rigorous",
+        "C": "rigorously",
+        "D": "rigors"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "副詞位置",
+        "en": "Adverb position"
+      },
+      "hint": {
+        "zh": "從「副詞位置」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on adverb position."
+      },
+      "correctReason": {
+        "zh": "空格在 be 和 checked 之間，說明檢查得多嚴格。",
+        "en": "The adverb describes how thoroughly the sheets are checked."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "名詞",
+          "en": "noun"
+        },
+        "B": {
+          "zh": "形容詞",
+          "en": "adjective"
+        },
+        "D": {
+          "zh": "複數名詞",
+          "en": "plural noun"
+        }
+      }
+    },
+    {
+      "id": 116,
+      "part": 5,
+      "stem": "Although the two automobiles have greatly different prices, they are ------- in performance.",
+      "options": {
+        "A": "comparable",
+        "B": "compare",
+        "C": "compared",
+        "D": "comparing"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "主詞補語",
+        "en": "Adjective complement"
+      },
+      "hint": {
+        "zh": "從「主詞補語」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on adjective complement."
+      },
+      "correctReason": {
+        "zh": "價格懸殊但性能相近，用形容詞描述可比性。",
+        "en": "The contrast tells us the two cars have similar performance."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "缺少適當補語結構",
+          "en": "base verb after are"
+        },
+        "C": {
+          "zh": "指被比較而非性能相近",
+          "en": "act of comparison"
+        },
+        "D": {
+          "zh": "汽車不執行比較",
+          "en": "cars do not compare things"
+        }
+      }
+    },
+    {
+      "id": 117,
+      "part": 5,
+      "stem": "Mad Mary's Magical Marvel was released by Pizter Films, a ------- of Star Media, last summer.",
+      "options": {
+        "A": "category",
+        "B": "division",
+        "C": "selection",
+        "D": "separation"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "公司組織",
+        "en": "Corporate structure"
+      },
+      "hint": {
+        "zh": "從「公司組織」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on corporate structure."
+      },
+      "correctReason": {
+        "zh": "逗號間的同位語說明電影公司是母公司的一個部門。",
+        "en": "The appositive identifies the film company as a unit of its parent."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "表示類別",
+          "en": "classification"
+        },
+        "C": {
+          "zh": "表示挑選",
+          "en": "choice"
+        },
+        "D": {
+          "zh": "表示分離",
+          "en": "separation"
+        }
+      }
+    },
+    {
+      "id": 118,
+      "part": 5,
+      "stem": "According to the plumber, the floor underneath the washing machine must be ------- level.",
+      "options": {
+        "A": "perfect",
+        "B": "perfecting",
+        "C": "perfection",
+        "D": "perfectly"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "程度副詞",
+        "en": "Degree adverb"
+      },
+      "hint": {
+        "zh": "從「程度副詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on degree adverb."
+      },
+      "correctReason": {
+        "zh": "level 在這裡表示平坦，需要副詞修飾。",
+        "en": "Level is an adjective meaning flat. An adverb specifies the degree."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "形容詞不能修飾 level",
+          "en": "adjective"
+        },
+        "B": {
+          "zh": "表示改善的動作",
+          "en": "action of improving"
+        },
+        "C": {
+          "zh": "名詞",
+          "en": "noun"
+        }
+      }
+    },
+    {
+      "id": 119,
+      "part": 5,
+      "stem": "Pacific Airways requires travelers on international flights to check in at least two hours prior ------- departure.",
+      "options": {
+        "A": "about",
+        "B": "after",
+        "C": "of",
+        "D": "to"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "固定介系詞",
+        "en": "Preposition"
+      },
+      "hint": {
+        "zh": "從「固定介系詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on preposition."
+      },
+      "correctReason": {
+        "zh": "prior to 加名詞表示在某事之前。",
+        "en": "The fixed phrase prior to means before."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "表示關於",
+          "en": "topic"
+        },
+        "B": {
+          "zh": "時間方向相反",
+          "en": "opposite time order"
+        },
+        "C": {
+          "zh": "不構成 prior 的固定搭配",
+          "en": "wrong preposition after prior"
+        }
+      }
+    },
+    {
+      "id": 120,
+      "part": 5,
+      "stem": "Rather than having separate ------- celebration, MetroVox will host a joint event at the end of the month to honor those who are leaving.",
+      "options": {
+        "A": "retire",
+        "B": "retired",
+        "C": "retirement",
+        "D": "retires"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "名詞修飾",
+        "en": "Noun modifier"
+      },
+      "hint": {
+        "zh": "從「名詞修飾」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on noun modifier."
+      },
+      "correctReason": {
+        "zh": "離職人員的慶祝活動是 retirement celebration，前面用名詞表用途。",
+        "en": "A noun identifies the occasion for the celebration."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "原形動詞",
+          "en": "base verb"
+        },
+        "B": {
+          "zh": "已退休的，通常形容人",
+          "en": "describes a person"
+        },
+        "D": {
+          "zh": "第三人稱動詞",
+          "en": "finite verb"
+        }
+      }
+    },
+    {
+      "id": 121,
+      "part": 5,
+      "stem": "The Uptown Apartments will be a thirty-story complex that will house a fitness club and other -------.",
+      "options": {
+        "A": "categories",
+        "B": "collections",
+        "C": "facilities",
+        "D": "qualities"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "類別判斷",
+        "en": "Category"
+      },
+      "hint": {
+        "zh": "從「類別判斷」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on category."
+      },
+      "correctReason": {
+        "zh": "健身房是公寓設施的一種，other 後面要接同類事物。",
+        "en": "A fitness club is one of the amenities in an apartment complex."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "分類而非設備",
+          "en": "classifications"
+        },
+        "B": {
+          "zh": "收藏品",
+          "en": "collections"
+        },
+        "D": {
+          "zh": "特質而非場所",
+          "en": "attributes"
+        }
+      }
+    },
+    {
+      "id": 122,
+      "part": 5,
+      "stem": "The limited edition of CQ 400 will ------- in select stores beginning early next year.",
+      "options": {
+        "A": "be sold",
+        "B": "have been selling",
+        "C": "have been sold",
+        "D": "selling"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "未來被動",
+        "en": "Future passive"
+      },
+      "hint": {
+        "zh": "從「未來被動」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on future passive."
+      },
+      "correctReason": {
+        "zh": "限量版是被販售的商品，will 後接 be 和過去分詞。",
+        "en": "The product receives the action and sales begin in the future."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "商品不主動銷售",
+          "en": "product is not the seller"
+        },
+        "C": {
+          "zh": "強調未來某時前已售完",
+          "en": "completion rather than launch"
+        },
+        "D": {
+          "zh": "will 後缺 be",
+          "en": "missing be"
+        }
+      }
+    },
+    {
+      "id": 123,
+      "part": 5,
+      "stem": "The Midland Textile Corporation has parttime and seasonal employment ------- for packing and delivery personnel at our Outland warehouse.",
+      "options": {
+        "A": "opener",
+        "B": "openings",
+        "C": "openness",
+        "D": "opens"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "求職用語",
+        "en": "Job vocabulary"
+      },
+      "hint": {
+        "zh": "從「求職用語」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on job vocabulary."
+      },
+      "correctReason": {
+        "zh": "employment openings 是職缺，符合倉庫招募人員的情境。",
+        "en": "The warehouse is advertising vacant positions."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "指開啟工具或開場",
+          "en": "tool or introduction"
+        },
+        "C": {
+          "zh": "抽象的開放性",
+          "en": "abstract quality"
+        },
+        "D": {
+          "zh": "動詞",
+          "en": "verb"
+        }
+      }
+    },
+    {
+      "id": 124,
+      "part": 5,
+      "stem": "Ms. Kartman will ------- be responsible for handling the negotiations with the Enwright representatives.",
+      "options": {
+        "A": "most likely",
+        "B": "the one",
+        "C": "to",
+        "D": "want"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "可能性",
+        "en": "Probability"
+      },
+      "hint": {
+        "zh": "從「可能性」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on probability."
+      },
+      "correctReason": {
+        "zh": "will 與 be 之間可放表示極有可能的副詞片語。",
+        "en": "The expression between will and be indicates probability."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "will 後不能直接接名詞片語",
+          "en": "noun after will"
+        },
+        "C": {
+          "zh": "will 後用原形",
+          "en": "bare infinitive required"
+        },
+        "D": {
+          "zh": "缺少 to",
+          "en": "missing to"
+        }
+      }
+    },
+    {
+      "id": 125,
+      "part": 5,
+      "stem": "------- the rise in oil costs, SpeedCo Movers will begin charging extra for clients relocating more than fifty miles.",
+      "options": {
+        "A": "Due to",
+        "B": "In fact",
+        "C": "Despite",
+        "D": "While"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "因果關係",
+        "en": "Cause"
+      },
+      "hint": {
+        "zh": "從「因果關係」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on cause."
+      },
+      "correctReason": {
+        "zh": "油價上漲是加收費用的原因，後面接名詞片語。",
+        "en": "The noun phrase gives the reason for the surcharge."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "補充事實而非引出原因",
+          "en": "adds a fact"
+        },
+        "C": {
+          "zh": "表示讓步",
+          "en": "concession"
+        },
+        "D": {
+          "zh": "需要子句",
+          "en": "requires a clause"
+        }
+      }
+    },
+    {
+      "id": 126,
+      "part": 5,
+      "stem": "On the first day of the class, the lab instructor demonstrated safety procedures and warned everyone to be ------- when working with dangerous chemicals.",
+      "options": {
+        "A": "caution",
+        "B": "cautious",
+        "C": "cautiously",
+        "D": "cautiousness"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "形容詞補語",
+        "en": "Adjective complement"
+      },
+      "hint": {
+        "zh": "從「形容詞補語」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on adjective complement."
+      },
+      "correctReason": {
+        "zh": "be 後用形容詞描述操作危險化學品時應有的態度。",
+        "en": "The adjective after be describes how careful a person must be."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "名詞或動詞",
+          "en": "noun or verb"
+        },
+        "C": {
+          "zh": "副詞",
+          "en": "adverb"
+        },
+        "D": {
+          "zh": "抽象名詞",
+          "en": "abstract noun"
+        }
+      }
+    },
+    {
+      "id": 127,
+      "part": 5,
+      "stem": "All of the supplies for the new office will be purchased based upon a number of -------, including cost and durability.",
+      "options": {
+        "A": "factors",
+        "B": "portions",
+        "C": "sense",
+        "D": "sides"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "列舉線索",
+        "en": "Examples"
+      },
+      "hint": {
+        "zh": "從「列舉線索」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on examples."
+      },
+      "correctReason": {
+        "zh": "成本與耐用性都是採購決策的考量因素。",
+        "en": "Cost and durability are considerations in a purchasing decision."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "指份量或部分",
+          "en": "portions of a whole"
+        },
+        "C": {
+          "zh": "單數且語意不合",
+          "en": "singular noun"
+        },
+        "D": {
+          "zh": "指面向或邊",
+          "en": "sides rather than criteria"
+        }
+      }
+    },
+    {
+      "id": 128,
+      "part": 5,
+      "stem": "In an effort to attract a younger demographic, the dealer at Proteus Motors Shop suggested ------- later during the summer.",
+      "options": {
+        "A": "closed",
+        "B": "closing",
+        "C": "to close",
+        "D": "would close"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "動名詞",
+        "en": "Gerund"
+      },
+      "hint": {
+        "zh": "從「動名詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on gerund."
+      },
+      "correctReason": {
+        "zh": "suggest 表示建議做某事，後接動名詞。",
+        "en": "Suggest takes a gerund when proposing an action."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "過去式或分詞",
+          "en": "past form"
+        },
+        "C": {
+          "zh": "suggest 不直接接不定詞",
+          "en": "infinitive after suggest"
+        },
+        "D": {
+          "zh": "缺少子句主詞",
+          "en": "missing subject"
+        }
+      }
+    },
+    {
+      "id": 129,
+      "part": 5,
+      "stem": "When dealing with ------- products, the labor rates are slightly higher than those charged for recently manufactured products.",
+      "options": {
+        "A": "conditional",
+        "B": "discontinued",
+        "C": "partial",
+        "D": "temporary"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "對比詞義",
+        "en": "Contrast"
+      },
+      "hint": {
+        "zh": "從「對比詞義」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on contrast."
+      },
+      "correctReason": {
+        "zh": "與近期製造的產品相對，這裡指已停產的產品。",
+        "en": "Recently made goods contrast with models no longer produced."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "附條件的",
+          "en": "dependent on a condition"
+        },
+        "C": {
+          "zh": "不完整的",
+          "en": "incomplete"
+        },
+        "D": {
+          "zh": "暫時的",
+          "en": "short-term"
+        }
+      }
+    },
+    {
+      "id": 130,
+      "part": 5,
+      "stem": "Investors were pleased that the company's website became not ------- a popular destination among young people but also a profitable business.",
+      "options": {
+        "A": "alone",
+        "B": "less",
+        "C": "only",
+        "D": "such"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "平行結構",
+        "en": "Parallel structure"
+      },
+      "hint": {
+        "zh": "從「平行結構」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on parallel structure."
+      },
+      "correctReason": {
+        "zh": "not only 和 but also 連接兩項優點。",
+        "en": "The paired expression joins two benefits."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "未與 but also 成對",
+          "en": "not the paired expression"
+        },
+        "B": {
+          "zh": "表示程度更低",
+          "en": "lower degree"
+        },
+        "D": {
+          "zh": "缺少正確的成對結構",
+          "en": "not the paired expression"
+        }
+      }
+    },
+    {
+      "id": 131,
+      "part": 5,
+      "stem": "Having a new car designed and ready for production in less than a year is a ------- impossible assignment.",
+      "options": {
+        "A": "neared",
+        "B": "nearing",
+        "C": "nearly",
+        "D": "nears"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "程度副詞",
+        "en": "Degree adverb"
+      },
+      "hint": {
+        "zh": "從「程度副詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on degree adverb."
+      },
+      "correctReason": {
+        "zh": "修飾 impossible，表示幾乎不可能。",
+        "en": "The blank modifies impossible and means almost."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "過去式",
+          "en": "past verb"
+        },
+        "B": {
+          "zh": "分詞",
+          "en": "participle"
+        },
+        "D": {
+          "zh": "第三人稱動詞",
+          "en": "finite verb"
+        }
+      }
+    },
+    {
+      "id": 132,
+      "part": 5,
+      "stem": "Baxter Corporation gives preference to applicants ------- to the area in its hiring policies.",
+      "options": {
+        "A": "according",
+        "B": "approximate",
+        "C": "native",
+        "D": "physical"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "形容詞搭配",
+        "en": "Adjective phrase"
+      },
+      "hint": {
+        "zh": "從「形容詞搭配」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on adjective phrase."
+      },
+      "correctReason": {
+        "zh": "native to the area 指本地出身，整個片語修飾 applicants。",
+        "en": "The phrase describes applicants originally from that area."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "according to 引用資訊來源",
+          "en": "cites a source"
+        },
+        "B": {
+          "zh": "大約的",
+          "en": "estimated"
+        },
+        "D": {
+          "zh": "身體或物理的",
+          "en": "physical attribute"
+        }
+      }
+    },
+    {
+      "id": 133,
+      "part": 5,
+      "stem": "Extreme Toys is proud to announce that sales of the SkateExtreme ------- on March 1, a month earlier than anticipated.",
+      "options": {
+        "A": "have been starting",
+        "B": "are being started",
+        "C": "are started",
+        "D": "will be starting"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "未來事件",
+        "en": "Future event"
+      },
+      "hint": {
+        "zh": "從「未來事件」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on future event."
+      },
+      "correctReason": {
+        "zh": "公司預告銷售將在三月一日展開，主詞是 sales。",
+        "en": "The announcement describes sales beginning on a future date."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "現在完成進行式與未來計畫不合",
+          "en": "action already underway"
+        },
+        "B": {
+          "zh": "被動進行式不符合銷售自行開始",
+          "en": "suggests an external agent"
+        },
+        "C": {
+          "zh": "一般被動式不合預告語境",
+          "en": "passive rather than scheduled onset"
+        }
+      }
+    },
+    {
+      "id": 134,
+      "part": 5,
+      "stem": "------- of the first round of tests demonstrates that the factory's machinery was not as safe as we had predicted.",
+      "options": {
+        "A": "Analysis",
+        "B": "Analyst",
+        "C": "Analytical",
+        "D": "Analyze"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "名詞作主詞",
+        "en": "Noun subject"
+      },
+      "hint": {
+        "zh": "從「名詞作主詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on noun subject."
+      },
+      "correctReason": {
+        "zh": "主詞是對測試結果的分析，單數名詞搭配 demonstrates。",
+        "en": "The subject is the examination of test results, followed by a singular verb."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "指分析人員",
+          "en": "person"
+        },
+        "C": {
+          "zh": "形容詞",
+          "en": "adjective"
+        },
+        "D": {
+          "zh": "動詞",
+          "en": "verb"
+        }
+      }
+    },
+    {
+      "id": 135,
+      "part": 5,
+      "stem": "All applications received by our personnel department will be kept for two years from the date of -------.",
+      "options": {
+        "A": "admission",
+        "B": "membership",
+        "C": "ownership",
+        "D": "receipt"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "商務用語",
+        "en": "Business expression"
+      },
+      "hint": {
+        "zh": "從「商務用語」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on business expression."
+      },
+      "correctReason": {
+        "zh": "date of receipt 指收到申請文件的日期。",
+        "en": "The retention period begins on the date the application is received."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "入場或錄取",
+          "en": "admission to a place"
+        },
+        "B": {
+          "zh": "會員身分",
+          "en": "member status"
+        },
+        "C": {
+          "zh": "所有權",
+          "en": "possession"
+        }
+      }
+    },
+    {
+      "id": 136,
+      "part": 5,
+      "stem": "------- the trainees have finished their orientation, they will be split up into smaller groups for more specialized training.",
+      "options": {
+        "A": "Although",
+        "B": "Nevertheless",
+        "C": "Once",
+        "D": "Still"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "時間子句",
+        "en": "Time sequence"
+      },
+      "hint": {
+        "zh": "從「時間子句」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on time sequence."
+      },
+      "correctReason": {
+        "zh": "一旦完成訓練，就會分組。時間子句說明後續行動的條件。",
+        "en": "Finishing orientation triggers the next step."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "沒有讓步關係",
+          "en": "no concession"
+        },
+        "B": {
+          "zh": "連接副詞無法直接引導此子句",
+          "en": "sentence adverb"
+        },
+        "D": {
+          "zh": "不表示先後順序",
+          "en": "no sequence"
+        }
+      }
+    },
+    {
+      "id": 137,
+      "part": 5,
+      "stem": "It was Tycho Brahe's pioneering work on celestial parallax shifts that ------- him the scientific award.",
+      "options": {
+        "A": "achieved",
+        "B": "honored",
+        "C": "took",
+        "D": "won"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "雙受詞",
+        "en": "Double object"
+      },
+      "hint": {
+        "zh": "從「雙受詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on double object."
+      },
+      "correctReason": {
+        "zh": "win someone an award 表示某項成果使某人獲獎。",
+        "en": "The work earned him an award. The verb takes a recipient and a prize."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "不能接此雙受詞結構",
+          "en": "no such double object"
+        },
+        "B": {
+          "zh": "需用 honored him with",
+          "en": "requires with"
+        },
+        "C": {
+          "zh": "無法表達使某人獲獎",
+          "en": "does not mean earned"
+        }
+      }
+    },
+    {
+      "id": 138,
+      "part": 5,
+      "stem": "The company has chosen to close a number of underperforming affiliates and direct its resources to those areas that are much more -------.",
+      "options": {
+        "A": "promised",
+        "B": "promises",
+        "C": "promising",
+        "D": "to promise"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "分詞形容詞",
+        "en": "Participial adjective"
+      },
+      "hint": {
+        "zh": "從「分詞形容詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on participial adjective."
+      },
+      "correctReason": {
+        "zh": "資源轉向更有前景的領域，more 後需要形容詞。",
+        "en": "The company favors areas with better prospects."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "表示已承諾的",
+          "en": "already pledged"
+        },
+        "B": {
+          "zh": "名詞或動詞",
+          "en": "noun or verb"
+        },
+        "D": {
+          "zh": "不定詞無法受 more 修飾",
+          "en": "infinitive after more"
+        }
+      }
+    },
+    {
+      "id": 139,
+      "part": 5,
+      "stem": "As the number of clients visiting the health club rises, ------- the need for trainers to assist them.",
+      "options": {
+        "A": "as long as",
+        "B": "as to",
+        "C": "so does",
+        "D": "whereas"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "附和倒裝",
+        "en": "Inversion"
+      },
+      "hint": {
+        "zh": "從「附和倒裝」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on inversion."
+      },
+      "correctReason": {
+        "zh": "需求也跟著上升。so 加助動詞再接單數主詞 the need。",
+        "en": "So plus does inverts the subject and repeats the idea of rising."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "表示條件",
+          "en": "condition"
+        },
+        "B": {
+          "zh": "表示關於",
+          "en": "topic marker"
+        },
+        "D": {
+          "zh": "需要完整對比子句",
+          "en": "requires a contrasting clause"
+        }
+      }
+    },
+    {
+      "id": 140,
+      "part": 5,
+      "stem": "Calls for additional information ------- the release of the PlayBox 360 should be transferred to Michael Song in the marketing department.",
+      "options": {
+        "A": "concerning",
+        "B": "connecting",
+        "C": "referring",
+        "D": "relating"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "介系詞辨義",
+        "en": "Preposition"
+      },
+      "hint": {
+        "zh": "從「介系詞辨義」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on preposition."
+      },
+      "correctReason": {
+        "zh": "concerning 可直接接名詞，表示關於產品發售。",
+        "en": "The preposition meaning about takes the release as its object."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "通常搭配 with 或 to",
+          "en": "requires with or to"
+        },
+        "C": {
+          "zh": "缺少 to",
+          "en": "missing to"
+        },
+        "D": {
+          "zh": "缺少 to",
+          "en": "missing to"
+        }
+      }
+    },
+    {
+      "id": 141,
+      "part": 6,
+      "stem": "As a result, I was very ------- about my upcoming move.",
+      "options": {
+        "A": "angry",
+        "B": "embarrassed",
+        "C": "happy",
+        "D": "nervous"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "情緒推論",
+        "en": "Emotion"
+      },
+      "hint": {
+        "zh": "從「情緒推論」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on emotion."
+      },
+      "correctReason": {
+        "zh": "前一次搬家經驗不好，因此對下一次感到緊張。",
+        "en": "A bad earlier experience explains the worry about moving again."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "文中未表達憤怒",
+          "en": "no anger expressed"
+        },
+        "B": {
+          "zh": "沒有丟臉的線索",
+          "en": "no embarrassment"
+        },
+        "C": {
+          "zh": "與上次不愉快經驗不符",
+          "en": "conflicts with past experience"
+        }
+      },
+      "passageId": "t1_p1"
+    },
+    {
+      "id": 142,
+      "part": 6,
+      "stem": "I must say, however, that I was very impressed by the care with which Castaway Movers treated all of my personal -------.",
+      "options": {
+        "A": "hours",
+        "B": "matters",
+        "C": "opinions",
+        "D": "possessions"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "同義線索",
+        "en": "Synonym"
+      },
+      "hint": {
+        "zh": "從「同義線索」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on synonym."
+      },
+      "correctReason": {
+        "zh": "下一句的 belongings 指搬運的私人物品。",
+        "en": "Belongings in the next sentence means personal property."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "時間不是搬運物品",
+          "en": "time"
+        },
+        "B": {
+          "zh": "指事務或私事",
+          "en": "personal affairs"
+        },
+        "C": {
+          "zh": "意見不能搬運",
+          "en": "views"
+        }
+      },
+      "passageId": "t1_p1"
+    },
+    {
+      "id": 143,
+      "part": 6,
+      "stem": "The service I have received from your company has been wonderful and I will be sure to give the name of your company to anyone ------- is planning a move.",
+      "options": {
+        "A": "what",
+        "B": "when",
+        "C": "which",
+        "D": "who"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "關係代名詞",
+        "en": "Relative pronoun"
+      },
+      "hint": {
+        "zh": "從「關係代名詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on relative pronoun."
+      },
+      "correctReason": {
+        "zh": "先行詞 anyone 指人，關係代名詞在子句裡作主詞。",
+        "en": "The antecedent is a person and the missing pronoun is the subject of is planning."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "不能接在 anyone 後指人",
+          "en": "no person antecedent"
+        },
+        "B": {
+          "zh": "指時間",
+          "en": "time"
+        },
+        "C": {
+          "zh": "通常指事物",
+          "en": "things"
+        }
+      },
+      "passageId": "t1_p1"
+    },
+    {
+      "id": 144,
+      "part": 6,
+      "stem": "On that day, a charter bus ------- the parking lot in front of Byrant Hall at 6 A.M.",
+      "options": {
+        "A": "had left",
+        "B": "have left",
+        "C": "left",
+        "D": "will leave"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "未來時態",
+        "en": "Future tense"
+      },
+      "hint": {
+        "zh": "從「未來時態」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on future tense."
+      },
+      "correctReason": {
+        "zh": "通知正在預告一月十五日的行程，巴士將在早上六點出發。",
+        "en": "The message announces a future departure on the trip date."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "過去完成式",
+          "en": "past perfect"
+        },
+        "B": {
+          "zh": "主詞單複數與時間皆不符",
+          "en": "agreement and tense"
+        },
+        "C": {
+          "zh": "過去式",
+          "en": "past tense"
+        }
+      },
+      "passageId": "t1_p2"
+    },
+    {
+      "id": 145,
+      "part": 6,
+      "stem": "If you haven't skied before, don't worry since lessons are available from an expert instructor and all ------- can rent skis for $20.",
+      "options": {
+        "A": "participants",
+        "B": "participate",
+        "C": "participates",
+        "D": "participatory"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "人稱名詞",
+        "en": "People nouns"
+      },
+      "hint": {
+        "zh": "從「人稱名詞」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on people nouns."
+      },
+      "correctReason": {
+        "zh": "all 後面需要能租雪具的複數人稱名詞。",
+        "en": "The people taking part in the trip can rent skis."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "原形動詞",
+          "en": "base verb"
+        },
+        "C": {
+          "zh": "第三人稱動詞",
+          "en": "finite verb"
+        },
+        "D": {
+          "zh": "形容詞",
+          "en": "adjective"
+        }
+      },
+      "passageId": "t1_p2"
+    },
+    {
+      "id": 146,
+      "part": 6,
+      "stem": "If you are planning on going, you must e-mail ------- before January 2.",
+      "options": {
+        "A": "her",
+        "B": "it",
+        "C": "me",
+        "D": "them"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "代名詞指涉",
+        "en": "Reference"
+      },
+      "hint": {
+        "zh": "從「代名詞指涉」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on reference."
+      },
+      "correctReason": {
+        "zh": "社長 Sarah 寫信要求會員寄信給她本人，從寫信者角度用第一人稱受格。",
+        "en": "Sarah asks members to contact her. As the writer she uses a first-person object pronoun."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "指第三人稱女性",
+          "en": "third person"
+        },
+        "B": {
+          "zh": "指事物",
+          "en": "thing"
+        },
+        "D": {
+          "zh": "複數受格",
+          "en": "plural object"
+        }
+      },
+      "passageId": "t1_p2"
+    },
+    {
+      "id": 147,
+      "part": 6,
+      "stem": "I am writing ------- to dispute the following billing error in the amount of $600 on my account.",
+      "options": {
+        "A": "soon",
+        "B": "again",
+        "C": "previously",
+        "D": "recently"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "前後文",
+        "en": "Context"
+      },
+      "hint": {
+        "zh": "從「前後文」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on context."
+      },
+      "correctReason": {
+        "zh": "寫信者已通報遺失信用卡，這次是再次聯絡。",
+        "en": "The writer already reported the loss and is contacting the issuer a second time."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "正在寫信而非即將寫信",
+          "en": "not a future action"
+        },
+        "C": {
+          "zh": "與現在進行式不合",
+          "en": "past reference"
+        },
+        "D": {
+          "zh": "未表達再次聯絡",
+          "en": "recent time only"
+        }
+      },
+      "passageId": "t1_p3"
+    },
+    {
+      "id": 148,
+      "part": 6,
+      "stem": "The amount is inaccurate because the use of my credit card to purchase clothes on April 20 was -------.",
+      "options": {
+        "A": "ineffective",
+        "B": "imbalanced",
+        "C": "artificial",
+        "D": "unauthorized"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "交易授權",
+        "en": "Authorization"
+      },
+      "hint": {
+        "zh": "從「交易授權」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on authorization."
+      },
+      "correctReason": {
+        "zh": "信用卡遺失後的消費並未獲持卡人授權。",
+        "en": "The cardholder never approved the purchase made after the loss."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "指沒有效果",
+          "en": "not effective"
+        },
+        "B": {
+          "zh": "指不平衡",
+          "en": "unbalanced"
+        },
+        "C": {
+          "zh": "指人造的",
+          "en": "man-made"
+        }
+      },
+      "passageId": "t1_p3"
+    },
+    {
+      "id": 149,
+      "part": 6,
+      "stem": "Enclosed is a copy of the letter I received from your office ------- that no new account activity would be permitted after April 19.",
+      "options": {
+        "A": "supporting",
+        "B": "predicting",
+        "C": "requesting",
+        "D": "allowing"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "分詞修飾",
+        "en": "Participle"
+      },
+      "hint": {
+        "zh": "從「分詞修飾」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on participle."
+      },
+      "correctReason": {
+        "zh": "附件是支持持卡人說法的證據，信函內容證實帳戶應停止交易。",
+        "en": "The enclosed letter provides evidence for the claim that further activity was barred."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "信件不是預測未來",
+          "en": "not a forecast"
+        },
+        "C": {
+          "zh": "是回覆保證而非提出要求",
+          "en": "not a request"
+        },
+        "D": {
+          "zh": "並非允許新交易",
+          "en": "not permission"
+        }
+      },
+      "passageId": "t1_p3"
+    },
+    {
+      "id": 150,
+      "part": 6,
+      "stem": "One of the ------- they have over off-line bookstores is the sheer comprehensiveness of their stock.",
+      "options": {
+        "A": "advantages",
+        "B": "designs",
+        "C": "incomes",
+        "D": "interests"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "比較搭配",
+        "en": "Comparative phrase"
+      },
+      "hint": {
+        "zh": "從「比較搭配」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on comparative phrase."
+      },
+      "correctReason": {
+        "zh": "have an advantage over 表示相較之下的優勢，one of 後接複數。",
+        "en": "Extensive stock is a benefit online sellers have over traditional stores."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "設計不代表優勢",
+          "en": "design concepts"
+        },
+        "C": {
+          "zh": "庫存量不是收入",
+          "en": "stock is not income"
+        },
+        "D": {
+          "zh": "並非共同興趣",
+          "en": "interests"
+        }
+      },
+      "passageId": "t1_p4"
+    },
+    {
+      "id": 151,
+      "part": 6,
+      "stem": "However, customers are going to be more likely to shop at places where they can be fairly certain that ------- they are looking for will be available.",
+      "options": {
+        "A": "anywhere",
+        "B": "even",
+        "C": "however",
+        "D": "whatever"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "名詞子句",
+        "en": "Noun clause"
+      },
+      "hint": {
+        "zh": "從「名詞子句」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on noun clause."
+      },
+      "correctReason": {
+        "zh": "空格同時作 looking for 的受詞，整個子句是 will be available 的主詞。",
+        "en": "The clause means anything they seek and serves as the subject of will be available."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "指地點不是商品",
+          "en": "place"
+        },
+        "B": {
+          "zh": "不能引導名詞子句",
+          "en": "focus adverb"
+        },
+        "C": {
+          "zh": "表示方式或轉折",
+          "en": "manner or contrast"
+        }
+      },
+      "passageId": "t1_p4"
+    },
+    {
+      "id": 152,
+      "part": 6,
+      "stem": "For instance, on the basis of ------- purchases, the website can track the shopper's preferences and make recommendations.",
+      "options": {
+        "A": "additional",
+        "B": "necessary",
+        "C": "previous",
+        "D": "valuable"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "時間線索",
+        "en": "Purchase history"
+      },
+      "hint": {
+        "zh": "從「時間線索」判斷，先找出空格前後的關鍵詞。",
+        "en": "Check the words around the blank. Focus on purchase history."
+      },
+      "correctReason": {
+        "zh": "網站透過過去的購買紀錄推測顧客偏好。",
+        "en": "Past purchases reveal a customer's preferences."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "額外不代表過去",
+          "en": "extra"
+        },
+        "B": {
+          "zh": "必要不表示時間",
+          "en": "necessary"
+        },
+        "D": {
+          "zh": "有價值不代表過去",
+          "en": "valuable"
+        }
+      },
+      "passageId": "t1_p4"
+    },
+    {
+      "id": 153,
+      "part": 7,
+      "stem": "What type of facility does the brochure describe?",
+      "options": {
+        "A": "A fitness club",
+        "B": "A conference center",
+        "C": "A hotel",
+        "D": "A travel agency"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「guest rooms」附近的線索。",
+        "en": "Look for “guest rooms” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "150 間客房、套房和住客早餐都指向飯店。",
+        "en": "The 150 guest rooms, suites and breakfast for guests identify a hotel."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "健身房只是設施之一",
+          "en": "one amenity"
+        },
+        "B": {
+          "zh": "會議僅是部分用途",
+          "en": "one use"
+        },
+        "D": {
+          "zh": "未提供旅行代辦服務",
+          "en": "no travel bookings"
+        }
+      },
+      "passageId": "t1_p5"
+    },
+    {
+      "id": 154,
+      "part": 7,
+      "stem": "What can be requested from the front desk?",
+      "options": {
+        "A": "Transportation to the airport",
+        "B": "Meeting room reservations",
+        "C": "Car rentals",
+        "D": "Tickets for an indoor swimming pool"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「front desk」附近的線索。",
+        "en": "Look for “front desk” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "櫃檯提供附近健身中心的免費通行證，該中心設有室內泳池。",
+        "en": "A free pass from the front desk gives access to the nearby fitness center with an indoor pool."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "只說機場很近",
+          "en": "airport proximity only"
+        },
+        "B": {
+          "zh": "未提櫃檯代訂",
+          "en": "no booking service mentioned"
+        },
+        "C": {
+          "zh": "沒有租車資訊",
+          "en": "no rentals mentioned"
+        }
+      },
+      "passageId": "t1_p5"
+    },
+    {
+      "id": 155,
+      "part": 7,
+      "stem": "Where will the successful candidate work?",
+      "options": {
+        "A": "In a bar",
+        "B": "In a food company",
+        "C": "In a restaurant",
+        "D": "In an office"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「based in」附近的線索。",
+        "en": "Look for “based in” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "廣告明說行銷實習生在舊金山辦公室工作。",
+        "en": "The intern will be based in the San Francisco office."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "酒吧是企業業務之一",
+          "en": "business type"
+        },
+        "B": {
+          "zh": "題目問工作地點而非行業",
+          "en": "industry rather than workplace"
+        },
+        "C": {
+          "zh": "分店與實習地點不同",
+          "en": "branch rather than office"
+        }
+      },
+      "passageId": "t1_p6"
+    },
+    {
+      "id": 156,
+      "part": 7,
+      "stem": "What is mentioned as a requirement for the job?",
+      "options": {
+        "A": "Prior experience in a related field",
+        "B": "Fluency in two languages",
+        "C": "A graduate degree",
+        "D": "Good computer skills"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「REQUIREMENTS」附近的線索。",
+        "en": "Look for “REQUIREMENTS” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "職缺要求英法雙語能力。",
+        "en": "Bilingual in English and French means fluent in two languages."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "未要求相關經驗",
+          "en": "no experience requirement"
+        },
+        "C": {
+          "zh": "未列出研究所學歷",
+          "en": "no degree specified"
+        },
+        "D": {
+          "zh": "工作內容涉及電腦但未列為資格",
+          "en": "task rather than stated requirement"
+        }
+      },
+      "passageId": "t1_p6"
+    },
+    {
+      "id": 157,
+      "part": 7,
+      "stem": "Why was the e-mail written?",
+      "options": {
+        "A": "To provide a detailed schedule of an event",
+        "B": "To request opinions for an event",
+        "C": "To explain hotel reservations for an event",
+        "D": "To give guidelines for participants"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「final schedule」附近的線索。",
+        "en": "Look for “final schedule” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "首段請工作坊負責人檢查最終時間表是否有誤。",
+        "en": "The sender shares the final workshop schedule and asks recipients to check it."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "要求更正錯誤只是附帶事項",
+          "en": "checking errors is secondary"
+        },
+        "C": {
+          "zh": "沒有住宿安排",
+          "en": "no lodging arrangements"
+        },
+        "D": {
+          "zh": "收件人是主持人不是一般參與者",
+          "en": "leaders rather than attendees"
+        }
+      },
+      "passageId": "t1_p7"
+    },
+    {
+      "id": 158,
+      "part": 7,
+      "stem": "Where will the meeting for the recipients of this e-mail be held?",
+      "options": {
+        "A": "In the Galaxy Auditorium",
+        "B": "In room 201",
+        "C": "In room 202",
+        "D": "In room 203"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「Workshop leaders」附近的線索。",
+        "en": "Look for “Workshop leaders” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "收件人是工作坊負責人，九點的籌備會議在 202 室。",
+        "en": "The recipients are workshop leaders. Their organizational meeting is in Room 202."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "開幕演講地點",
+          "en": "keynote venue"
+        },
+        "B": {
+          "zh": "客服工作坊",
+          "en": "customer service workshop"
+        },
+        "D": {
+          "zh": "服裝工作坊",
+          "en": "dress workshop"
+        }
+      },
+      "passageId": "t1_p7"
+    },
+    {
+      "id": 159,
+      "part": 7,
+      "stem": "Who is scheduled to deliver a closing speech to all participants?",
+      "options": {
+        "A": "Michelle Watkins",
+        "B": "Jake Higgins",
+        "C": "Sharon Westwood",
+        "D": "The CEO of FuturePlan"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「2:00 P.M.」附近的線索。",
+        "en": "Look for “2:00 P.M.” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "議程最後一項是 Sharon Westwood 在大宴會廳的演講。",
+        "en": "The final event is Sharon Westwood’s speech in the Grand Ballroom."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "寄件人",
+          "en": "sender"
+        },
+        "B": {
+          "zh": "開幕演講者",
+          "en": "opening speaker"
+        },
+        "D": {
+          "zh": "公司名稱不符",
+          "en": "wrong company"
+        }
+      },
+      "passageId": "t1_p7"
+    },
+    {
+      "id": 160,
+      "part": 7,
+      "stem": "What is planned on Thursday?",
+      "options": {
+        "A": "An art exhibition",
+        "B": "A dance festival",
+        "C": "Guided tours",
+        "D": "A beach party"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「THURSDAY」附近的線索。",
+        "en": "Look for “THURSDAY” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "週四的船遊有歷史解說，屬於導覽活動。",
+        "en": "The Thursday boat tours include historical narration."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "週五的展覽",
+          "en": "Friday exhibition"
+        },
+        "B": {
+          "zh": "週五的舞會",
+          "en": "Friday dance"
+        },
+        "D": {
+          "zh": "未列為週四活動",
+          "en": "not on Thursday"
+        }
+      },
+      "passageId": "t1_p8"
+    },
+    {
+      "id": 161,
+      "part": 7,
+      "stem": "What is mentioned about the PANCAKE BREAKFAST?",
+      "options": {
+        "A": "Tickets should be reserved in advance.",
+        "B": "It gives the revenue to charitable work.",
+        "C": "It is sponsored by Manistee Central School.",
+        "D": "Children under 5 must be accompanied by an adult."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「Proceeds」附近的線索。",
+        "en": "Look for “Proceeds” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "早餐活動收益將用來協助兒童慈善機構與非營利組織。",
+        "en": "Breakfast proceeds benefit children's charities and nonprofit groups."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "也可現場買票",
+          "en": "door sales available"
+        },
+        "C": {
+          "zh": "學校只是場地",
+          "en": "venue only"
+        },
+        "D": {
+          "zh": "只說五歲以下免費",
+          "en": "free admission only"
+        }
+      },
+      "passageId": "t1_p8"
+    },
+    {
+      "id": 162,
+      "part": 7,
+      "stem": "Where will the free event take place?",
+      "options": {
+        "A": "Manistee Central School",
+        "B": "Manistee Riverwalk",
+        "C": "Moving Spirits Gallery",
+        "D": "Douglas Park"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「No Charge」附近的線索。",
+        "en": "Look for “No Charge” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "週五免費的雕塑與珠寶展在 Moving Spirits Gallery。",
+        "en": "The no-charge sculpture and jewelry exhibition is at Moving Spirits Gallery."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "早餐場地",
+          "en": "breakfast venue"
+        },
+        "B": {
+          "zh": "遊船地點",
+          "en": "boat tours"
+        },
+        "D": {
+          "zh": "舞會地點",
+          "en": "dance venue"
+        }
+      },
+      "passageId": "t1_p8"
+    },
+    {
+      "id": 163,
+      "part": 7,
+      "stem": "By when does Ms. Norwood have to make a payment to avoid a late-payment fee?",
+      "options": {
+        "A": "October 23",
+        "B": "November 10",
+        "C": "November 22",
+        "D": "December 10"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「Date due」附近的線索。",
+        "en": "Look for “Date due” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "帳單列出的到期日為十二月十日，之後未付餘額加收 5%。",
+        "en": "The bill lists December 10 as the due date. A late charge applies after that date."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "帳期開始",
+          "en": "start of billing period"
+        },
+        "B": {
+          "zh": "上次付款日",
+          "en": "previous payment"
+        },
+        "C": {
+          "zh": "帳期結束",
+          "en": "end of billing period"
+        }
+      },
+      "passageId": "t1_p9"
+    },
+    {
+      "id": 164,
+      "part": 7,
+      "stem": "What will happen in December?",
+      "options": {
+        "A": "Phone bills will be delivered by e-mail to all the customers.",
+        "B": "The telephone company will give an additional discount for a certain service.",
+        "C": "A comprehensive Internet access service will be available.",
+        "D": "The name of the telephone company will be changed."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「December 1」附近的線索。",
+        "en": "Look for “December 1” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "十二月起國際電話方案會調降費率。",
+        "en": "The December announcement promises lower international calling rates."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "未提電子帳單",
+          "en": "no electronic billing"
+        },
+        "C": {
+          "zh": "方案是電話費率",
+          "en": "telephone rates"
+        },
+        "D": {
+          "zh": "未提更名",
+          "en": "no rebranding"
+        }
+      },
+      "passageId": "t1_p9"
+    },
+    {
+      "id": 165,
+      "part": 7,
+      "stem": "What is the notice mainly about?",
+      "options": {
+        "A": "Energy saving",
+        "B": "Environmental conservation",
+        "C": "Separate garbage collection",
+        "D": "Waste reduction"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「Waste prevention」附近的線索。",
+        "en": "Look for “Waste prevention” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "用紙、設備和捐贈三部分都在說明如何減少浪費。",
+        "en": "The paper, equipment and donation sections all describe ways to reduce waste."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "主旨不限能源",
+          "en": "not specifically energy"
+        },
+        "B": {
+          "zh": "範圍太廣",
+          "en": "too broad"
+        },
+        "C": {
+          "zh": "未介紹垃圾分類",
+          "en": "no sorting instructions"
+        }
+      },
+      "passageId": "t1_p10"
+    },
+    {
+      "id": 166,
+      "part": 7,
+      "stem": "What is NOT a suggested way to decrease the amount of paper thrown away?",
+      "options": {
+        "A": "Put up saving guidelines on bulletin boards.",
+        "B": "Make copies on both sides of papers.",
+        "C": "Pass circulars.",
+        "D": "Use electronic mail."
+      },
+      "answer": "A",
+      "point": {
+        "zh": "排除題",
+        "en": "Negative detail"
+      },
+      "hint": {
+        "zh": "回到原文找「Writing/Printing Paper」附近的線索。",
+        "en": "Look for “Writing/Printing Paper” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "公告欄是用來張貼備忘錄，文中沒說要張貼節約指南。",
+        "en": "The notice recommends posting memos on a bulletin board. It never mentions posting conservation guidelines."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "明列雙面影印",
+          "en": "explicitly recommended"
+        },
+        "C": {
+          "zh": "明列傳閱",
+          "en": "circulation is recommended"
+        },
+        "D": {
+          "zh": "明列電子郵件",
+          "en": "email is recommended"
+        }
+      },
+      "passageId": "t1_p10"
+    },
+    {
+      "id": 167,
+      "part": 7,
+      "stem": "What is recommended as a way to increase the durability of equipment?",
+      "options": {
+        "A": "Purchasing proper sized equipment",
+        "B": "Recycling reusable equipment parts",
+        "C": "Having equipment inspected regularly",
+        "D": "Choosing power saving parts for equipment"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「prolong the life」附近的線索。",
+        "en": "Look for “prolong the life” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "定期保養可延長設備壽命，對應定期檢查。",
+        "en": "Regular maintenance extends equipment life. Routine inspections fit this recommendation."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "未提尺寸",
+          "en": "no size advice"
+        },
+        "B": {
+          "zh": "回收零件不等於延長原設備壽命",
+          "en": "reuse after retirement"
+        },
+        "D": {
+          "zh": "未提省電零件",
+          "en": "not mentioned"
+        }
+      },
+      "passageId": "t1_p10"
+    },
+    {
+      "id": 168,
+      "part": 7,
+      "stem": "According to the notice, where can publications be donated?",
+      "options": {
+        "A": "To libraries",
+        "B": "To hospitals",
+        "C": "To schools",
+        "D": "To branches"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「Donate and Exchange」附近的線索。",
+        "en": "Look for “Donate and Exchange” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "舊雜誌與期刊可以捐給醫院或診所。",
+        "en": "Hospitals and clinics are listed as recipients of old magazines and journals."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "接受其他物資",
+          "en": "other supplies"
+        },
+        "C": {
+          "zh": "接受其他物資",
+          "en": "other supplies"
+        },
+        "D": {
+          "zh": "未提分部",
+          "en": "not mentioned"
+        }
+      },
+      "passageId": "t1_p10"
+    },
+    {
+      "id": 169,
+      "part": 7,
+      "stem": "What product does The Landon Company sell?",
+      "options": {
+        "A": "Magazines",
+        "B": "Accessories",
+        "C": "Clothing",
+        "D": "Furniture"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「latest fashions」附近的線索。",
+        "en": "Look for “latest fashions” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "型錄介紹女性與幼童的最新時裝。",
+        "en": "The catalogs feature fashions for women and young children."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "型錄是銷售媒介",
+          "en": "catalogs are sales tools"
+        },
+        "B": {
+          "zh": "未明說配件",
+          "en": "accessories not specified"
+        },
+        "D": {
+          "zh": "未提家具",
+          "en": "no furniture"
+        }
+      },
+      "passageId": "t1_p11"
+    },
+    {
+      "id": 170,
+      "part": 7,
+      "stem": "What is implied about Ms. Rubin?",
+      "options": {
+        "A": "She has requested the delivery of the most popular catalogs.",
+        "B": "She has made purchases from the company before.",
+        "C": "She was unhappy with the company's previous sale.",
+        "D": "She considered the price of the company's goods expensive."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「past ten months」附近的線索。",
+        "en": "Look for “past ten months” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "公司想挽回十個月沒有訂購的顧客，暗示她以前買過商品。",
+        "en": "The gap in orders and the effort to retain her business suggest a past purchase."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "公司主動寄送",
+          "en": "company initiated it"
+        },
+        "C": {
+          "zh": "未提不滿",
+          "en": "no dissatisfaction stated"
+        },
+        "D": {
+          "zh": "未提價格意見",
+          "en": "no price complaint"
+        }
+      },
+      "passageId": "t1_p11"
+    },
+    {
+      "id": 171,
+      "part": 7,
+      "stem": "How long is the offer available?",
+      "options": {
+        "A": "For 8 days",
+        "B": "For 10 days",
+        "C": "For 15 days",
+        "D": "For 20 days"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「expire」附近的線索。",
+        "en": "Look for “expire” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "優惠在信件日期之後二十天失效。",
+        "en": "The offer expires twenty days after the date of the letter."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "八點是服務時間",
+          "en": "opening hour"
+        },
+        "B": {
+          "zh": "十個月是未下單期間",
+          "en": "inactive months"
+        },
+        "C": {
+          "zh": "十五是折扣百分比",
+          "en": "discount percentage"
+        }
+      },
+      "passageId": "t1_p11"
+    },
+    {
+      "id": 172,
+      "part": 7,
+      "stem": "What is NOT suggested in the passage?",
+      "options": {
+        "A": "Sale prices are available to those with a code number.",
+        "B": "A new catalog is issued every month.",
+        "C": "The letter was mailed to all former customers.",
+        "D": "The company's products can be ordered by mail."
+      },
+      "answer": "C",
+      "point": {
+        "zh": "排除題",
+        "en": "Negative detail"
+      },
+      "hint": {
+        "zh": "回到原文找「monthly catalogs」附近的線索。",
+        "en": "Look for “monthly catalogs” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "信中提到優惠碼、每月型錄和郵購，但沒說信寄給所有舊顧客。",
+        "en": "The letter covers the code, monthly catalogs and mail orders but never states that every former customer received it."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "信中提供代碼",
+          "en": "code explicitly provided"
+        },
+        "B": {
+          "zh": "明說每月型錄",
+          "en": "monthly catalogs stated"
+        },
+        "D": {
+          "zh": "提及郵購表格",
+          "en": "mail order form stated"
+        }
+      },
+      "passageId": "t1_p11"
+    },
+    {
+      "id": 173,
+      "part": 7,
+      "stem": "Why has the sale of the Carlyle Group been regarded as controversial?",
+      "options": {
+        "A": "The deal could cause a political problem between two countries.",
+        "B": "Environmentally important properties are being sold to a foreign company.",
+        "C": "A British company has too much real estate in Florida.",
+        "D": "The deal is mainly financed by British investors."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「controversy」附近的線索。",
+        "en": "Look for “controversy” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "英國公司收購的資產包含佛州生態敏感的濕地。",
+        "en": "The British buyer acquires properties in environmentally sensitive Florida wetlands."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "沒有政治爭端",
+          "en": "no political dispute"
+        },
+        "C": {
+          "zh": "問題不在持有數量",
+          "en": "not about ownership volume"
+        },
+        "D": {
+          "zh": "未說明資金來源",
+          "en": "funding not discussed"
+        }
+      },
+      "passageId": "t1_p12"
+    },
+    {
+      "id": 174,
+      "part": 7,
+      "stem": "What plan did Excelsior Partners announce for the resorts?",
+      "options": {
+        "A": "To develop conference facilities",
+        "B": "To provide guided tours",
+        "C": "To install aquariums",
+        "D": "To remodel their interiors"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「furnishings」附近的線索。",
+        "en": "Look for “furnishings” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "計畫更換家具和地磚，屬於室內翻修。",
+        "en": "Replacing furnishings and floor tiles changes the interiors."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "未規劃會議設施",
+          "en": "no conference plan"
+        },
+        "B": {
+          "zh": "提到教育旅客但無導覽承諾",
+          "en": "no specific tours"
+        },
+        "C": {
+          "zh": "海洋生態不是水族館",
+          "en": "marine wildlife"
+        }
+      },
+      "passageId": "t1_p12"
+    },
+    {
+      "id": 175,
+      "part": 7,
+      "stem": "What has Excelsior Partners NOT recently purchased?",
+      "options": {
+        "A": "Retail stores",
+        "B": "Gambling facilities",
+        "C": "Residential complexes",
+        "D": "Lodgings"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "排除題",
+        "en": "Negative detail"
+      },
+      "hint": {
+        "zh": "回到原文找「recently purchased」附近的線索。",
+        "en": "Look for “recently purchased” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "末段列出飯店、商場和賭場，沒有住宅社區。",
+        "en": "The final paragraph lists hotels, malls and casinos. Residential complexes are absent."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "商場對應零售業",
+          "en": "malls"
+        },
+        "B": {
+          "zh": "賭場對應博弈",
+          "en": "casinos"
+        },
+        "D": {
+          "zh": "旅館對應住宿",
+          "en": "hotels"
+        }
+      },
+      "passageId": "t1_p12"
+    },
+    {
+      "id": 176,
+      "part": 7,
+      "stem": "Why do people object to the Science Center's plan?",
+      "options": {
+        "A": "It will weaken the attractiveness of the city as a travel destination.",
+        "B": "It will reduce the revenue of the Glasgow Science Center.",
+        "C": "It will make some travel companies close their businesses.",
+        "D": "It will cause travel agencies to reduce the number of their workers."
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「criticized」附近的線索。",
+        "en": "Look for “criticized” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "反對者擔心休館會損害城市作為全年旅遊目的地的形象。",
+        "en": "Critics fear the closure will harm the city's appeal as a year-round destination."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "題目問城市形象而非中心收入",
+          "en": "no revenue forecast"
+        },
+        "C": {
+          "zh": "未預測旅行社倒閉",
+          "en": "no closures predicted"
+        },
+        "D": {
+          "zh": "未提裁員",
+          "en": "no staffing prediction"
+        }
+      },
+      "passageId": "t1_p13"
+    },
+    {
+      "id": 177,
+      "part": 7,
+      "stem": "What is suggested about Glasgow?",
+      "options": {
+        "A": "The number of residents is increasing.",
+        "B": "It is raising funds to keep the science center open.",
+        "C": "It is famous for its science parks.",
+        "D": "The tourism industry supports its economy."
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「rooms in the city」附近的線索。",
+        "en": "Look for “rooms in the city” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "旅客增加帶動旅館住房率，商會也關心遊客數量，可推知觀光對地方經濟重要。",
+        "en": "High hotel occupancy and the Chamber of Commerce's concern show the economic importance of tourism."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "增加的是遊客",
+          "en": "visitor figures"
+        },
+        "B": {
+          "zh": "未提募款",
+          "en": "no fundraising"
+        },
+        "C": {
+          "zh": "未說以科學園區聞名",
+          "en": "no science parks"
+        }
+      },
+      "passageId": "t1_p13"
+    },
+    {
+      "id": 178,
+      "part": 7,
+      "stem": "The word \"natural\" in paragraph 2, line 4, is closest in meaning to",
+      "options": {
+        "A": "common",
+        "B": "real",
+        "C": "wild",
+        "D": "potential"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "上下文詞義",
+        "en": "Meaning in context"
+      },
+      "hint": {
+        "zh": "回到原文找「natural」附近的線索。",
+        "en": "Look for “natural” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "發言人舉另一個冬季縮短時間的景點為例，表示這很常見。",
+        "en": "The speaker cites another attraction with reduced winter hours to show the practice is common."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "指真實的",
+          "en": "genuine"
+        },
+        "C": {
+          "zh": "指野生的",
+          "en": "untamed"
+        },
+        "D": {
+          "zh": "指潛在的",
+          "en": "possible"
+        }
+      },
+      "passageId": "t1_p13"
+    },
+    {
+      "id": 179,
+      "part": 7,
+      "stem": "According to the article, why did the Glasgow Science Center decide to reduce its operating hours?",
+      "options": {
+        "A": "It has to cut costs.",
+        "B": "Fewer visitors are expected.",
+        "C": "It must prepare an upcoming science fair.",
+        "D": "It is short of employees."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「quieter time」附近的線索。",
+        "en": "Look for “quieter time” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "發言人說這段時間較冷清，適合安排必要維護。",
+        "en": "The quieter season means fewer visitors and provides time for maintenance."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "未指明節省成本",
+          "en": "no budget motive"
+        },
+        "C": {
+          "zh": "未提科學展",
+          "en": "no fair"
+        },
+        "D": {
+          "zh": "未提人手不足",
+          "en": "no staffing issue"
+        }
+      },
+      "passageId": "t1_p13"
+    },
+    {
+      "id": 180,
+      "part": 7,
+      "stem": "What will be announced next week?",
+      "options": {
+        "A": "The name of a contractor",
+        "B": "The reopening date of the Glasgow Tower",
+        "C": "The location of a new facility",
+        "D": "The schedule of operation hours"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "hint": {
+        "zh": "回到原文找「next week」附近的線索。",
+        "en": "Look for “next week” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "尚未決定的是塔何時重新開放，預計下週公布。",
+        "en": "The pending announcement concerns the tower's reopening date."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "未提承包商",
+          "en": "no contractor"
+        },
+        "C": {
+          "zh": "未提新館址",
+          "en": "no new site"
+        },
+        "D": {
+          "zh": "營業時間已公布",
+          "en": "already announced"
+        }
+      },
+      "passageId": "t1_p13"
+    },
+    {
+      "id": 181,
+      "part": 7,
+      "stem": "According to the list, who works on the fourth floor?",
+      "options": {
+        "A": "Frank Taylor",
+        "B": "Zoe Campbell",
+        "C": "Jon Hamlin",
+        "D": "Joyce Benson"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「fourth floor」附近的線索。",
+        "en": "Look for “fourth floor” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "四樓房號以 4 開頭，Joyce Benson 的辦公室是 408。",
+        "en": "The directory assigns Joyce Benson to 408. Rooms beginning with 4 are on the fourth floor."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "308 在三樓",
+          "en": "third floor"
+        },
+        "B": {
+          "zh": "306 在三樓",
+          "en": "third floor"
+        },
+        "C": {
+          "zh": "收件人不在名錄",
+          "en": "not listed"
+        }
+      },
+      "passageId": "t1_p14"
+    },
+    {
+      "id": 182,
+      "part": 7,
+      "stem": "What does Jack Lee mention in his e-mail?",
+      "options": {
+        "A": "His room will be available to rent during his vacation.",
+        "B": "He has moved to a new office.",
+        "C": "Medical equipment needs to be removed from the room.",
+        "D": "Posted signs would help patients find medical offices."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「taken over」附近的線索。",
+        "en": "Look for “taken over” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "Lee 醫師接手 Kim 醫師的辦公室，從 407 搬到 301。",
+        "en": "Dr. Lee moved from 407 into Dr. Kim’s office, 301."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "休假的是 Kim",
+          "en": "another doctor is on leave"
+        },
+        "C": {
+          "zh": "未提移走設備",
+          "en": "no equipment removal"
+        },
+        "D": {
+          "zh": "要求更新既有名錄",
+          "en": "update to existing directory"
+        }
+      },
+      "passageId": "t1_p14"
+    },
+    {
+      "id": 183,
+      "part": 7,
+      "stem": "In the e-mail, the word \"leave\" in paragraph 1, line 2, is closest in meaning to",
+      "options": {
+        "A": "departure",
+        "B": "absence",
+        "C": "removal",
+        "D": "permission"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "上下文詞義",
+        "en": "Meaning in context"
+      },
+      "hint": {
+        "zh": "回到原文找「maternity leave」附近的線索。",
+        "en": "Look for “maternity leave” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "產假指一段暫時離開工作崗位的時間。",
+        "en": "Maternity leave is a period of absence from work."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "不是啟程",
+          "en": "not setting off"
+        },
+        "C": {
+          "zh": "不是移除",
+          "en": "not taking away"
+        },
+        "D": {
+          "zh": "不是許可",
+          "en": "not authorization"
+        }
+      },
+      "passageId": "t1_p14"
+    },
+    {
+      "id": 184,
+      "part": 7,
+      "stem": "Why is Jack Lee having so many visits from patients?",
+      "options": {
+        "A": "He provides free consultations.",
+        "B": "His clinic has gained popularity.",
+        "C": "Patients need to be assigned a doctor in his office.",
+        "D": "The office directory has not been updated."
+      },
+      "answer": "D",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「directory」附近的線索。",
+        "en": "Look for “directory” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "大廳名錄尚未更新，因此 Kim 醫師的病人一直來到 Lee 醫師的新辦公室。",
+        "en": "The outdated lobby listing still sends Dr. Kim’s patients to that office."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "未提免費看診",
+          "en": "no free care"
+        },
+        "B": {
+          "zh": "並非人氣上升",
+          "en": "not rising popularity"
+        },
+        "C": {
+          "zh": "病人本來是來找 Kim",
+          "en": "already seeking Dr. Kim"
+        }
+      },
+      "passageId": "t1_p14"
+    },
+    {
+      "id": 185,
+      "part": 7,
+      "stem": "What is Jack Lee's current office number?",
+      "options": {
+        "A": "301",
+        "B": "308",
+        "C": "406",
+        "D": "407"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「old office number」附近的線索。",
+        "en": "Look for “old office number” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "題目問現在的房號，信中第一句明說是 301，名錄上的 407 是舊號碼。",
+        "en": "The opening identifies 301 as the current office. The directory still shows the old number, 407."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "Taylor 的房號",
+          "en": "Taylor"
+        },
+        "C": {
+          "zh": "Ai 的房號",
+          "en": "Ai"
+        },
+        "D": {
+          "zh": "舊辦公室",
+          "en": "former office"
+        }
+      },
+      "passageId": "t1_p14"
+    },
+    {
+      "id": 186,
+      "part": 7,
+      "stem": "What does Harry object to Jason doing?",
+      "options": {
+        "A": "Going sightseeing",
+        "B": "Going to Hanoi by air",
+        "C": "Rescheduling the trip",
+        "D": "Taking a train to Hanoi"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「Hanoi」附近的線索。",
+        "en": "Look for “Hanoi” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "飛河內後還得搭長途火車，所以 Harry 不贊成這條路線。",
+        "en": "Harry objects to flying into Hanoi because it adds a long train ride."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "Harry 自己想觀光",
+          "en": "he wants sightseeing"
+        },
+        "C": {
+          "zh": "未要求改期",
+          "en": "no date change"
+        },
+        "D": {
+          "zh": "火車是從河內出發",
+          "en": "train from Hanoi"
+        }
+      },
+      "passageId": "t1_p15"
+    },
+    {
+      "id": 187,
+      "part": 7,
+      "stem": "Which flight would Harry most likely prefer?",
+      "options": {
+        "A": "VJ124",
+        "B": "VJ653",
+        "C": "AA103",
+        "D": "AA023"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「morning flight」附近的線索。",
+        "en": "Look for “morning flight” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "要在上午直飛胡志明市，符合條件的是六點出發的 AA103。",
+        "en": "AA103 leaves at 6:00 and flies directly to Ho Chi Min. The other morning departure goes to Hanoi."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "目的地是河內",
+          "en": "Hanoi"
+        },
+        "B": {
+          "zh": "中午以後出發",
+          "en": "afternoon departure"
+        },
+        "D": {
+          "zh": "下午出發",
+          "en": "afternoon departure"
+        }
+      },
+      "passageId": "t1_p15"
+    },
+    {
+      "id": 188,
+      "part": 7,
+      "stem": "Where will the conference be held?",
+      "options": {
+        "A": "At the Liberty Hotel",
+        "B": "At the Crystal Hotel",
+        "C": "At the First Hotel",
+        "D": "At the Empress Hotel"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「same hotel」附近的線索。",
+        "en": "Look for “same hotel” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "Harry 原本想住在開會地點，但 First Hotel 客滿，據此可知會場就在該飯店。",
+        "en": "Harry wanted to stay at the conference hotel and says the First Hotel is fully booked."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "候選住處",
+          "en": "alternative lodging"
+        },
+        "B": {
+          "zh": "候選住處",
+          "en": "alternative lodging"
+        },
+        "D": {
+          "zh": "較遠的備選飯店",
+          "en": "more distant alternative"
+        }
+      },
+      "passageId": "t1_p15"
+    },
+    {
+      "id": 189,
+      "part": 7,
+      "stem": "What does Harry ask Jason to do?",
+      "options": {
+        "A": "Make reservations at a hotel.",
+        "B": "Send the conference schedule.",
+        "C": "Make an arrangement for pickup.",
+        "D": "Recommend convenient accommodations."
+      },
+      "answer": "A",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「phone numbers」附近的線索。",
+        "en": "Look for “phone numbers” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "Harry 提供旅館電話的查找方式與住宿期間，請 Jason 處理訂房。",
+        "en": "The hotel contacts and length of stay clarify that Jason is being asked to book rooms."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "信中已有會議日期",
+          "en": "dates already known"
+        },
+        "C": {
+          "zh": "未要求接機",
+          "en": "no pickup"
+        },
+        "D": {
+          "zh": "Harry 已列出備選旅館",
+          "en": "alternatives already listed"
+        }
+      },
+      "passageId": "t1_p15"
+    },
+    {
+      "id": 190,
+      "part": 7,
+      "stem": "When will the conference end?",
+      "options": {
+        "A": "June 7",
+        "B": "June 8",
+        "C": "June 11",
+        "D": "June 12"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「conference dates」附近的線索。",
+        "en": "Look for “conference dates” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "會議為六月八日至十一日，十二日是離開日期。",
+        "en": "The conference runs June 8–11. June 12 is the departure date."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "抵達日",
+          "en": "arrival"
+        },
+        "B": {
+          "zh": "開始日",
+          "en": "start"
+        },
+        "D": {
+          "zh": "離境日",
+          "en": "departure"
+        }
+      },
+      "passageId": "t1_p15"
+    },
+    {
+      "id": 191,
+      "part": 7,
+      "stem": "What is suggested about Nancy Cartman's problem?",
+      "options": {
+        "A": "It has happened to her before.",
+        "B": "Its cause is unknown.",
+        "C": "It is less serious than other problems.",
+        "D": "It affected her computer files."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「might have developed」附近的線索。",
+        "en": "Look for “might have developed” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "Fred 只提出暫存檔可能損毀，還沒有確認根本原因。",
+        "en": "Fred offers a possible cause using might. The cause is still uncertain."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "先前遇到的是 Alice",
+          "en": "Alice’s prior problem"
+        },
+        "C": {
+          "zh": "未作嚴重程度比較",
+          "en": "no comparison"
+        },
+        "D": {
+          "zh": "檔案損毀只是可能原因",
+          "en": "possible cause only"
+        }
+      },
+      "passageId": "t1_p16"
+    },
+    {
+      "id": 192,
+      "part": 7,
+      "stem": "Who was the first person Nancy Cartman asked for help?",
+      "options": {
+        "A": "Alice Whitman",
+        "B": "George Ford",
+        "C": "Fred Hobbs",
+        "D": "Nick Anderson"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「left a message」附近的線索。",
+        "en": "Look for “left a message” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "Nancy 先留言給技術支援主管，回信確認此人是 George Ford。",
+        "en": "Nancy first left a message for the technical support manager, whom Fred identifies as George Ford."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "同事提供建議",
+          "en": "coworker who advised"
+        },
+        "C": {
+          "zh": "第二封信的回覆者",
+          "en": "later contact"
+        },
+        "D": {
+          "zh": "下午三點後的聯絡人",
+          "en": "later backup"
+        }
+      },
+      "passageId": "t1_p16"
+    },
+    {
+      "id": 193,
+      "part": 7,
+      "stem": "In the second e-mail, the word \"randomly\" in paragraph 1, line 4, is closest in meaning to",
+      "options": {
+        "A": "casually",
+        "B": "accidentally",
+        "C": "exceptionally",
+        "D": "irregularly"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "上下文詞義",
+        "en": "Meaning in context"
+      },
+      "hint": {
+        "zh": "回到原文找「randomly」附近的線索。",
+        "en": "Look for “randomly” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "辦公室各處不定時發生問題，沒有固定規律。",
+        "en": "The problems affect different workstations with no regular pattern."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "指隨意地",
+          "en": "informally"
+        },
+        "B": {
+          "zh": "指意外地",
+          "en": "unintentionally"
+        },
+        "C": {
+          "zh": "指格外地",
+          "en": "unusually"
+        }
+      },
+      "passageId": "t1_p16"
+    },
+    {
+      "id": 194,
+      "part": 7,
+      "stem": "How is Fred Hobbs planning on solving the problem?",
+      "options": {
+        "A": "By sending a technician to Ms. Cartman's office",
+        "B": "By seeking advice from a system administrator",
+        "C": "By consulting the Internet service provider",
+        "D": "By inspecting the Internet server in the building"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「system administrator」附近的線索。",
+        "en": "Look for “system administrator” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "Fred 已將信轉給系統管理員，選項中最接近的是請管理員協助。",
+        "en": "Fred forwarded the email to the system administrator. Seeking her help is the closest option."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "未安排到場維修",
+          "en": "no visit arranged"
+        },
+        "C": {
+          "zh": "未聯繫外部業者",
+          "en": "no outside provider"
+        },
+        "D": {
+          "zh": "未提親自檢查",
+          "en": "no direct inspection"
+        }
+      },
+      "passageId": "t1_p16"
+    },
+    {
+      "id": 195,
+      "part": 7,
+      "stem": "What is Nancy Cartman advised to do?",
+      "options": {
+        "A": "Install a program again",
+        "B": "Rent a computer for temporary use",
+        "C": "Avoid using the Internet during peak hours",
+        "D": "Remove some files"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「recommend」附近的線索。",
+        "en": "Look for “recommend” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "Fred 建議刪除暫存網際網路檔案，操作說明在手冊第 37 頁。",
+        "en": "Fred recommends deleting temporary Internet files and refers Nancy to page 37."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "沒有重新安裝指示",
+          "en": "no reinstall"
+        },
+        "B": {
+          "zh": "沒有租用設備建議",
+          "en": "no rental"
+        },
+        "C": {
+          "zh": "未提尖峰時段",
+          "en": "no peak hours"
+        }
+      },
+      "passageId": "t1_p16"
+    },
+    {
+      "id": 196,
+      "part": 7,
+      "stem": "What is the purpose of the letter?",
+      "options": {
+        "A": "To get a refund for expenses",
+        "B": "To charge for repair service",
+        "C": "To ask for an exchange of a damaged product",
+        "D": "To complain about poor service"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「reimbursed」附近的線索。",
+        "en": "Look for “reimbursed” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "寫信人已支付維修費，附上帳單並要求寄支票補償。",
+        "en": "The writer encloses a paid repair bill and asks for reimbursement by check."
+      },
+      "wrongReasons": {
+        "B": {
+          "zh": "顧客不是收費單位",
+          "en": "writer is the customer"
+        },
+        "C": {
+          "zh": "已完成維修",
+          "en": "repair completed"
+        },
+        "D": {
+          "zh": "核心要求是補償",
+          "en": "seeking reimbursement"
+        }
+      },
+      "passageId": "t1_p17"
+    },
+    {
+      "id": 197,
+      "part": 7,
+      "stem": "In the letter, the word \"declined\" in paragraph 1, line 5, is closest in meaning to",
+      "options": {
+        "A": "decreased",
+        "B": "rejected",
+        "C": "weakened",
+        "D": "avoided"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "上下文詞義",
+        "en": "Meaning in context"
+      },
+      "hint": {
+        "zh": "回到原文找「declined」附近的線索。",
+        "en": "Look for “declined” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "維修中心拒絕向製造商請款，轉而要求顧客自己付款。",
+        "en": "The repair center refused the request to bill the manufacturer."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "非數量下降",
+          "en": "not a decrease"
+        },
+        "C": {
+          "zh": "不是變弱",
+          "en": "not loss of strength"
+        },
+        "D": {
+          "zh": "明確拒絕而非迴避",
+          "en": "explicit refusal"
+        }
+      },
+      "passageId": "t1_p17"
+    },
+    {
+      "id": 198,
+      "part": 7,
+      "stem": "What does Mr. Parker say about Time Repair?",
+      "options": {
+        "A": "It was the only service center in Chicago.",
+        "B": "It was unable to fix his item.",
+        "C": "It provided service at no charge.",
+        "D": "It was an authorized service center."
+      },
+      "answer": "D",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「authorized」附近的線索。",
+        "en": "Look for “authorized” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "信中指出 Time Repair 在授權維修中心名單內。",
+        "en": "The letter identifies Time Repair as a listed authorized center."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "地點是 Springfield",
+          "en": "location mismatch"
+        },
+        "B": {
+          "zh": "已修好工作完成",
+          "en": "repair completed"
+        },
+        "C": {
+          "zh": "顧客自行付款",
+          "en": "customer paid"
+        }
+      },
+      "passageId": "t1_p17"
+    },
+    {
+      "id": 199,
+      "part": 7,
+      "stem": "What is included in the product warranty of TimeMaster?",
+      "options": {
+        "A": "Information on overseas service centers",
+        "B": "The cost of shipment",
+        "C": "A list of repair locations",
+        "D": "The return policy"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「enclosed list」附近的線索。",
+        "en": "Look for “enclosed list” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "保固條款說隨附美國授權維修中心清單，國外據點則需上網查。",
+        "en": "The warranty encloses a list of US repair centers. Overseas locations are available online."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "海外資訊要上網",
+          "en": "available online"
+        },
+        "B": {
+          "zh": "未說明運費",
+          "en": "shipping not covered here"
+        },
+        "D": {
+          "zh": "未列退貨政策",
+          "en": "no return policy"
+        }
+      },
+      "passageId": "t1_p17"
+    },
+    {
+      "id": 200,
+      "part": 7,
+      "stem": "What expense reported by Mr. Parker will the warranty cover?",
+      "options": {
+        "A": "The expenses of a new battery",
+        "B": "The cost of strap replacement",
+        "C": "The price for cleaning",
+        "D": "Labor charges"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "跨文件閱讀",
+        "en": "Paired texts"
+      },
+      "hint": {
+        "zh": "回到原文找「excludes」附近的線索。",
+        "en": "Look for “excludes” and read the surrounding text."
+      },
+      "correctReason": {
+        "zh": "電池、錶帶和清潔明列為除外項目，帳單中剩下的是工資。",
+        "en": "Battery, strap and cleaning are excluded. Labor is the remaining listed charge."
+      },
+      "wrongReasons": {
+        "A": {
+          "zh": "電池明列除外",
+          "en": "battery excluded"
+        },
+        "B": {
+          "zh": "錶帶明列除外",
+          "en": "strap excluded"
+        },
+        "C": {
+          "zh": "清潔明列除外",
+          "en": "cleaning excluded"
+        }
+      },
+      "passageId": "t1_p17"
+    }
+  ],
+  "passages": {
+    "t1_p1": {
+      "title": "Questions 141–143 refer to the following letter.",
+      "body": [
+        "To Whom It May Concern,",
+        "My name is Ryan Sanders and I used your firm last week when I moved from Arlington Heights to Wilmette. As I told your representative when I scheduled, I had had a bad experience with my last move. As a result, I was very {{141}} about my upcoming move. I must say, however, that I was very impressed by the care with which Castaway Movers treated all of my personal {{142}}. All of my belongings arrived in Wilmette in excellent condition and on time. The service I have received from your company has been wonderful and I will be sure to give the name of your company to anyone {{143}} is planning a move.",
+        "Thank you,\nRyan Sanders"
+      ],
+      "meta": "Castaway Movers\n6600 N. Sheridan Ave.\nChicago, IL 60660"
+    },
+    "t1_p2": {
+      "title": "Questions 144–146 refer to the following e-mail.",
+      "body": [
+        "OK, everyone, this is the final update on the Delta Activities Club Annual Ski Trip. The date has been set. It's January 15. On that day, a charter bus {{144}} the parking lot in front of Byrant Hall at 6 A.M. We should arrive at the resort by eight and will have breakfast and a brief rest. If you haven't skied before, don't worry since lessons are available from an expert instructor and all {{145}} can rent skis for $20. If you are planning on going, you must e-mail {{146}} before January 2. I hope everyone can make it and I'm sure we'll have a great time.",
+        "Sarah"
+      ],
+      "meta": "From: Sarah Tate, Club Pres\nTo: Delta members\nRe: Ski Trip"
+    },
+    "t1_p3": {
+      "title": "Questions 147–149 refer to the following letter.",
+      "body": [
+        "Dear Star Card:",
+        "I am writing {{147}} to dispute the following billing error in the amount of $600 on my account. The amount is inaccurate because the use of my credit card to purchase clothes on April 20 was {{148}}.",
+        "When I lost my card on April 19, I notified your customer service office of the fact and was assured that no charges after that would be applied to my account.",
+        "I am requesting that the error on my account be corrected immediately, that any finance and other charges related to the disputed amount be credited as well, and that I receive an accurate statement reflecting these corrections.",
+        "Enclosed is a copy of the letter I received from your office {{149}} that no new account activity would be permitted after April 19.",
+        "Sincerely,\nDennis Therres"
+      ],
+      "meta": ""
+    },
+    "t1_p4": {
+      "title": "Questions 150–152 refer to the following article.",
+      "body": [
+        "Shopping for Books Online",
+        "The popularity of online shopping has really taken off in recent years. Some of the most successful on-line companies are book retailers. One of the {{150}} they have over off-line bookstores is the sheer comprehensiveness of their stock. Most bookstores are extremely limited in the number of books that they can carry at one time. As a result, they tend to carry only the most popular titles. However, customers are going to be more likely to shop at places where they can be fairly certain that {{151}} they are looking for will be available. In addition, online bookstores have sophisticated technology at their disposal to help visitors at their sites, especially their regular customers. For instance, on the basis of {{152}} purchases, the website can track the shopper's preferences and make recommendations. This not only helps the buyer, but also increases the store's sales."
+      ],
+      "meta": ""
+    },
+    "t1_p5": {
+      "title": "Questions 153–154 refer to the following brochure.",
+      "docs": [
+        {
+          "label": "Brochure",
+          "heading": "",
+          "meta": "",
+          "body": [
+            "The Rawanda, the largest and most conveniently located meeting facility in Danville, is just minutes away from the Danville Airport. The Rawanda is centrally located for conducting business in the Danville area.",
+            "Sink into the mood in our Planet for cocktails, conversation and the relaxing live piano music in the evening. You will find the Planet to be a great place to unwind from the day's activities and enjoy dancing and meeting interesting people.",
+            "Staying at the Rawanda does not mean giving up your daily fitness routine. You can stay in shape in our fitness room located in room 507. There is also a nearby Lux Fitness Center with an indoor pool, steam room, a racquetball court and more. Just ask for a free pass at our front desk.",
+            "Our 150 spacious guest rooms are designed with attention to detail to meet your discerning taste. There are elegant Kings and Suites which have a variety of layouts including whirlpools, saunas, and parlors. Our guests receive a complimentary cooked-to-order breakfast served each morning. Also, we furnish you with a complimentary newspaper at the front desk. For your comfort and pleasure, each room has a TV, hair dryer, AM/FM alarm clock and free coffee maker."
+          ]
+        }
+      ]
+    },
+    "t1_p6": {
+      "title": "Questions 155–156 refer to the following advertisement.",
+      "docs": [
+        {
+          "label": "Advertisement",
+          "heading": "",
+          "meta": "",
+          "body": [
+            "Sunnyvale Restaurant Corporation, an award-winning fine dining restaurant chain for fifty years, has an immediate opening for a marketing intern based in our San Francisco office. The individual will update and maintain a customer database and upload the database to our eMail system monthly. Sunnyvale Restaurant Corporation is a restaurant and bar chain with 7000 employees and 280 locations, and plans worldwide expansion and hiring in a push to open more than 30 locations this year.",
+            "REQUIREMENTS\n• Competence in writing marketing copy\n• Outstanding communications skills (both written and verbal)\n• Bilingual in English-French",
+            "Please write for an application form to:\nPersonnel Department\nSunnyvale Restaurant Corporation\nC103 180 Park Ave.\nFlorham Park, NJ 07932-0971"
+          ]
+        }
+      ]
+    },
+    "t1_p7": {
+      "title": "Questions 157–159 refer to the following e-mail.",
+      "docs": [
+        {
+          "label": "E-mail",
+          "heading": "",
+          "meta": "To: Workshop leaders\nFrom: Michelle Watkins, Michelle@FuturePlan.org\nSubject: Innovations in Excellence Conference\nDate: Tues., Nov 10",
+          "body": [
+            "Everyone, here is the final schedule for the workshops during the conference. Please look it over and see if there are any problems. If you find an error, please notify me immediately.",
+            "Timetable\n| Time | Event / Location |\n| :--- | :--- |\n| 8:00 A.M. | Conference opens with a keynote speech by Jake Higgins in the Galaxy Auditorium |\n| 8:10 A.M.–9:00 A.M. | Continental Breakfast in the Island View Restaurant |\n| 9:00 A.M.–9:30 A.M. | Organizational Meeting for workshop leaders - Room 202 |\n| 9:30 A.M.–11:00 A.M. | Customer Service Workshop - Room 201 |\n| 9:30 A.M.–11:00 A.M. | Networking and Contacts Workshop - Room 202 |\n| 9:30 A.M.–11:00 A.M. | Dress for Success Workshop - Room 203 |\n| 9:30 A.M.–11:00 A.M. | Effects of Sarnes-Baines Tax Law on Small Business Panel Discussion - Room 204 |\n| 11:00 A.M.–12:30 P.M. | Buffet Lunch in the Island View Restaurant and Free Time |\n| 12:30 P.M.–2:00 P.M. | Supply and Distribution Workshop - Room 201 |\n| 12:30 P.M.–2:00 P.M. | Office Daycare Policies Workshop - Room 202 |\n| 12:30 P.M.–2:00 P.M. | Effective Time Management Workshop - Room 203 |\n| 12:30 P.M.–2:00 P.M. | Technology in the Workplace Panel Discussion - Room 204 |\n| 2:00 P.M.–3:00 P.M. | Speech by Sharon Westwood, CEO of Mercantile Bank - Grand Ballroom |"
+          ]
+        }
+      ]
+    },
+    "t1_p8": {
+      "title": "Questions 160–162 refer to the following information.",
+      "docs": [
+        {
+          "label": "Festival program",
+          "heading": "The 25th Annual Manistee Festival\nJune 30 - July 2, 2008",
+          "meta": "",
+          "body": [
+            "WEDNESDAY, JUNE 30\n7 a.m. - 12 p.m. WORLD-FAMOUS WANAS PANCAKE BREAKFAST\nManistee Central School. Advance tickets: Adults $5, 5-12 years $2, under 5 no charge, available from City Drug Store. At the door: Adults $6, 5-12 years $2, under 5 no charge. Proceeds to benefit various children's charities and other non-profit institutions that are committed to addressing the problems of young children in crisis.",
+            "11 a.m. - 6 p.m. CITY OF MILWAUKEE, NATIONAL HISTORIC LANDMARK\nLast tour begins at 5 p.m. 1/2 mile north of downtown, 555-3535. Explore this 1920's museum steamship with a one-hour guided tour. Admission Charged.",
+            "THURSDAY, JULY 1\n1 p.m. & 3 p.m. WATER BUG BOAT TOURS\nNarrated historical tours. Water Bug is a licensed small passenger vessel, 22 person max./trip, $10 adults, $5 children. Lighthouse Sunset Cruise with music. Manistee Riverwalk between Gilk's and the Elks Club.",
+            "FRIDAY, JULY 2\n1 p.m. - 4 p.m. WHIRL, TWIST, TURN\nAn exhibit of unique sculpture and jewelry created by the well-known artist, Sarah Parker. Moving Spirits Gallery, 300 River St., presented by the Manistee Art Institute. No Charge.",
+            "7 p.m. - 11 p.m. TEEN DANCE\nFestival Tent, Douglas Park, First Street Beach. D.J., sponsored by WMOM, $3 admission. Alcohol-free, Drug-free, Smoke-free event. For ages 13-18 years. Organized by Right Magazine.",
+            "For visitor information:\n(800) 555-2288\nwww.chambermanistee.com"
+          ]
+        }
+      ]
+    },
+    "t1_p9": {
+      "title": "Questions 163–164 refer to the following bill.",
+      "docs": [
+        {
+          "label": "Bill",
+          "heading": "GT&T",
+          "meta": "Statement: October 23 - November 22, 2007\nName: Kimberly Norwood\nAddress: 412 Blackford Avenue, Suite 128, San Jose, California 95117",
+          "body": [
+            "ACCOUNT SUMMARY\n| Item | Amount |\n| :--- | ---: |\n| Previous Balance | $33.52 |\n| Payment received Nov. 10 - Thank You | $33.52 |\n| Balance | $0.00 |",
+            "CURRENT CHARGES\n| Item | Amount |\n| :--- | ---: |\n| Local telephone service | $18.00 |\n| Network access fee | $6.50 |\n| Voice mail | $4.00 |\n| Long distance service | $9.92 |\n| Total Amount due | $38.42 |\n| Date due | Dec. 10 |",
+            "Important Information\n• You are responsible for payment of all charges on your bill. After the date indicated above, a 5% late payment charge will be applied to any unpaid balance on your account.\n• From December 1, we will drastically reduce rates on our already low GT&T AnyHour International Advantage Plan! And now you can get even lower rates to more international cities! Stay in touch with your loved ones and save money while doing it! Get the same great rates anytime you call for only a $1.00 monthly plan fee. Visit our website to see the rates to the countries you call most and sign up today!",
+            "Customer Service: 1-800-555-7722\nCustomer ID: 914 933-8\nInternet Address: www.gtt.com"
+          ]
+        }
+      ]
+    },
+    "t1_p10": {
+      "title": "Questions 165–168 refer to the following notice.",
+      "docs": [
+        {
+          "label": "Notice",
+          "heading": "",
+          "meta": "",
+          "body": [
+            "Waste prevention saves resources and money. Begin by examining the waste you generate and where it comes from. Then look for ways to improve efficiency and eliminate waste. The ideas below can help you get started.",
+            "Writing/Printing Paper\n• Make double-sided copies whenever possible.\n• Reuse envelopes and use two-way envelopes.\n• Circulate memos, periodicals, and reports rather than distributing individual copies.\n• Use voice or electronic mail or post memos on a central bulletin board.\n• Save documents on disks instead of printing hard copies.\n• Proof documents on screen before printing.",
+            "Equipment\n• Rent equipment that is used only occasionally instead of buying.\n• Use remanufactured office equipment.\n• Invest in equipment that facilitates waste prevention, such as: high quality, durable, repairable equipment; copiers and printers that make two-sided copies.\n• Institute regular maintenance practices that prolong the life of copiers, computers, and other equipment.\n• Reclaim reusable parts from old equipment.\n• Use refilled or rebuilt fax and printer cartridges.",
+            "Donate and Exchange\n• Donate old magazines or journals to hospitals or clinics.\n• Donate unwanted supplies to local schools, libraries, or nonprofit organizations.\n• Advertise surplus and reusable items through a commercial materials exchange."
+          ]
+        }
+      ]
+    },
+    "t1_p11": {
+      "title": "Questions 169–172 refer to the following letter.",
+      "docs": [
+        {
+          "label": "Letter",
+          "heading": "",
+          "meta": "Marcia Rubin\n9920 N. Hunt Dr.\nKansas City, MO 64155\nMay 25, 2007",
+          "body": [
+            "Dear Ms. Rubin,",
+            "After reviewing our files, we have noticed that you have not placed any orders from our monthly catalogs in the past ten months. The Landon Company cares about our customers and wants to keep strong relationships with them. In order to retain your business, we are offering you a special 15 percent discount on your next order from any of our catalogs. However, this offer will expire twenty days after the date of this letter, so don't delay in placing your order.",
+            "Enclosed are two of our most popular catalogs offering the latest fashions for women and young children. These designs have consistently been among our most popular and we're sure that you'll love them as well. When filling out the mail-order form enclosed in our catalog, please include the code CB3571 to receive your discount. If you have any questions, you can reach a customer service representative at (800) 555-2320 between 8 A.M. and 7 P.M. Central Standard Time, Monday through Friday.",
+            "Thank you,",
+            "Alice Hicks\nCustomer Services\nThe Landon Company"
+          ]
+        }
+      ]
+    },
+    "t1_p12": {
+      "title": "Questions 173–175 refer to the following article.",
+      "docs": [
+        {
+          "label": "Article",
+          "heading": "British Firm to Expand its US Holdings",
+          "meta": "",
+          "body": [
+            "Excelsior Partners, a major British realty group, has announced today that it has completed its purchase of the Carlyle Group, an American spa and resort chain based primarily in Florida. This deal has been the source of some controversy as the Carlyle Group owns a significant number of properties that are in the environmentally sensitive Florida wetlands.",
+            "Excelsior Partners said that the resorts it has acquired will not be expanded any further, but will have furnishings and floor tiles replaced to accommodate business and leisure travelers. In fact, Excelsior has stated that it hopes to use the resorts' location to draw tourists hoping to see the endangered marine life in the region. It also plans to hire a staff conservationist who will not only help preserve the region, but also educate resort guests on the local environment.",
+            "Excelsior Partners has recently purchased numerous other properties, such as hotels, malls, and casinos, in Los Angeles, New York, London, and Paris."
+          ]
+        }
+      ]
+    },
+    "t1_p13": {
+      "title": "Questions 176–180 refer to the following article.",
+      "docs": [
+        {
+          "label": "Article",
+          "heading": "",
+          "meta": "",
+          "body": [
+            "The Glasgow Science Center, one of the Glasgow's top visitor attractions, is to close one day a week for five months. But the move has been criticized as having a negative impact on Glasgow's image as an all-year-round tourist destination. Philip Mahoney, from the Chamber of Commerce, has pleaded with the Science Center to stay open as normal every day to help boost visitor numbers. Tourism figures show that Glasgow is benefiting from increased visitors and in September 86% of rooms in the city's hotels were full - a seven-year-high. \"September was a particularly good month and November is shaping up as even better,\" said Mr. Mahoney, who is also general manager of the Radisson Hotel on Argyle Street.",
+            "The Glasgow Science Center will close every Monday, with reduced operating hours of 10 A.M. - 5 P.M. Tuesday to Sunday - instead of 10 A.M. - 6 P.M. - until April next year. A spokeswoman for the Science Center said: \"This is a quieter time of year and we have to close for essential maintenance. This is natural for many tourist attractions, for example Dynamic Earth in Edinburgh operates on reduced hours during the winters.\"",
+            "One of the Science Center's main features - the 400ft tall Glasgow Tower - has been troubled by problems and forced to close several times in its five-year history. The tower has been closed to visitors for the last three months. No date has been set for the tower's reopening but a source at the Science Center said an announcement was expected by next week."
+          ]
+        }
+      ]
+    },
+    "t1_p14": {
+      "title": "Questions 181–185 refer to the following list and e-mail.",
+      "docs": [
+        {
+          "label": "Document 1 · Office directory",
+          "heading": "",
+          "meta": "",
+          "body": [
+            "| Doctor | Office |\n| :--- | :---: |\n| Ai, Ken - Internal Medicine | 406 |\n| Benson, Joyce - ENT | 408 |\n| Campbell, Zoe - Dermatology | 306 |\n| Kim, Hyunjung - Pediatrics | 301 |\n| Lee, Jack - Dentistry | 407 |\n| Martin, Sally - OB/GYN | 401 |\n| Taylor, Frank - Radiology | 308 |",
+            "Offices beginning with 3 are located on the third floor.*\n*Offices beginning with 4 are located on the fourth floor."
+          ]
+        },
+        {
+          "label": "Document 2 · E-mail",
+          "heading": "",
+          "meta": "To: Jon Hamlin, Building manager\nFrom: Jack Lee, D.D.S.\nSubject: Lobby Information",
+          "body": [
+            "Hello Mr. Hamlin,",
+            "This is Dr. Lee in office 301. I have taken over Dr. Kim's office since she is on extended maternity leave. However, the office directory in the lobby has not been changed to reflect the fact that she is not here. As a result, I have had numerous visits from patients of hers on a daily basis. My staff has not only had to explain the situation to the patients, but also had to answer the calls of my patients trying to find the new office. Would you please remove Dr. Kim's name from the lobby and change the listing of my old office number, 407, to 301. Thanks for your assistance.",
+            "Sincerely,\nJack Lee, D.D.S."
+          ]
+        }
+      ]
+    },
+    "t1_p15": {
+      "title": "Questions 186–190 refer to the following e-mail and flight timetable.",
+      "docs": [
+        {
+          "label": "Document 1 · E-mail",
+          "heading": "",
+          "meta": "From: Harry Arnold\nTo: Jason Nguyen\nSubject: Southeast Asian Business Conference",
+          "body": [
+            "Dear Jason,",
+            "I talked with the travel agent about the flights to Vietnam for the conference. She gave me a few options (see the attached list). I know that you had wanted to fly into Hanoi, but I was thinking that this might not be the best plan. While less expensive, we'd then have to take the train to Ho Chi Min City which could take a long time. So, I'd rather fly directly into Ho Chi Min City on a morning flight. That would give us some time to see the city before the conference starts the next day. Look over the information and let me know which flight you like.",
+            "There is one small problem, however. I have found out that there aren't any rooms left at the First Hotel until three days after the conference ends. It's a bit inconvenient since it would have been nice to stay at the same hotel as where the conference is going to be. I have looked up some other places and the Liberty and Crystal Hotels look nice and are close by. If we can't get in there, then we could try the Empress Hotel, but that's a bit further away.",
+            "Could you take care of this? The phone numbers for the hotels are on the conference registration forms. We'll need the rooms for six days. We should arrive in Ho Chi Min City on June 7 and leave on June 12 since the conference dates are from June 8-11.",
+            "Thanks,\nHarry"
+          ]
+        },
+        {
+          "label": "Document 2 · Flight timetable",
+          "heading": "Flight Information for June 7",
+          "meta": "",
+          "body": [
+            "| Time | Route | Airline | Flight |\n| :--- | :--- | :--- | :--- |\n| Depart 2:20 Arrive 10:55 | London-Hanoi | Viet Jetlines | VJ124 |\n| Depart 6:00 Arrive 11:30 | London-Ho Chi Min | Asean Air | AA103 |\n| Depart 12:30 Arrive 20:50 | London-Ho Chi Min | Viet Jetlines | VJ653 |\n| Depart 15:35 Arrive 23:55 | London-Ho Chi Min | Asean Air | AA023 |"
+          ]
+        }
+      ]
+    },
+    "t1_p16": {
+      "title": "Questions 191–195 refer to the following e-mails.",
+      "docs": [
+        {
+          "label": "Document 1 · E-mail 1",
+          "heading": "",
+          "meta": "From: Nancy Cartman <ncartman@soulinput.com>\nTo: Fred Hobbs <hobbs_fred@soulinput.com>\nSubject: Internet Access",
+          "body": [
+            "I'm having some trouble accessing the Internet. This morning, I was able to log in and get online with no problems, but since coming back from lunch, my computer says there's no access. I contacted the technical support manager and left a message, but I haven't received a response yet. Then, Alice Whitman, one of my coworkers, told me that you had helped her when she had a similar problem, so she suggested that I e-mail you. Has there been a problem with the Internet throughout the company or just at my workstation? Thank, and I appreciate any help you can give me.",
+            "Nancy Cartman"
+          ]
+        },
+        {
+          "label": "Document 2 · E-mail 2",
+          "heading": "",
+          "meta": "From: Fred Hobbs <hobbs_fred@soulinput.com>\nTo: Nancy Cartman <ncartman@soulinput.com>\nSubject: Re: Internet Access",
+          "body": [
+            "I apologize for the inconvenience. George Ford, the technical support manager you left the message for, is the person who usually handles these sorts of issues, but he's out of the office today and won't be back until February 2. It seems that the Internet access problems have been occurring randomly throughout the office. Most of the employees have full access, but you seem to have the problem today. I passed your e-mail on to the system administrator and she should fix it within a couple of hours.",
+            "Your problems might have developed because the temporary Internet files on your computer have been corrupted during a download or after a long period of use. To resolve this issue, I recommend that you delete the temporary Internet files. The instructions on how to do this are on page 37 of the employee manual.",
+            "I'm going to be leaving the office at 3 P.M. today, so if you need any further assistance, call Nick Anderson at extension 9304."
+          ]
+        }
+      ]
+    },
+    "t1_p17": {
+      "title": "Questions 196–200 refer to the following letter and warranty.",
+      "docs": [
+        {
+          "label": "Document 1 · Letter",
+          "heading": "",
+          "meta": "",
+          "body": [
+            "To Whom It May Concern:",
+            "I purchased my TimeMaster SeaGazer PRS200 watch two months ago and I had to take it in for service. I took my watch to Time Repair in Springfield which is on the list of authorized service centers. After having them look over my watch, I asked them to bill you for the repairs in accordance with my warranty. Suffice it to say, I was a bit surprised when they declined and told me that I was responsible for payment. Since there are no other repair centers nearby on the list, I had them do the work needed to fix my watch. Considering the circumstances, I expect to be reimbursed for the repairs as per the warranty. Attached is a copy of the bill. Please send a check to the address below.",
+            "| Item | Amount |\n| :--- | ---: |\n| Watch Cleaning | $5 |\n| Battery Replacement | $15 |\n| Labor | $50 |\n| Strap | $20 |\n| Total | $90 |",
+            "Sincerely,\nMitchell Parker\n2938 W. Lawrence Ave\nChicago, IL 60654"
+          ]
+        },
+        {
+          "label": "Document 2 · Warranty",
+          "heading": "Warranty",
+          "meta": "",
+          "body": [
+            "Your TimeMaster wristwatch is warranted to the owner for one full year from the date of purchase. If you choose to register for the extended warranty, then your wristwatch will be covered for two years. The warranty covers any and all parts and labor that may be needed to repair the wristwatch due to defects in material or workmanship under normal use. TimeMaster's obligations are limited to repair or replacement. This warranty excludes the battery, strap, and cleanings. Any repair done at a non-approved service center will void this warranty. Please check the enclosed list of authorized service centers in the United States if you need repairs. For information on service centers in other countries, please visit our website at www.timemaster.com to find the closest repair location nearest you."
+          ]
+        }
+      ]
+    }
+  },
+  "diagnostics": {
+    "101": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "The staff _______ is on the wall.",
+      "choices": [
+        {
+          "zh": "schedulers",
+          "en": ""
+        },
+        {
+          "zh": "schedule",
+          "en": ""
+        },
+        {
+          "zh": "schedules",
+          "en": ""
+        },
+        {
+          "zh": "scheduled",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "102": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "The logo is _______ visible.",
+      "choices": [
+        {
+          "zh": "clearness",
+          "en": ""
+        },
+        {
+          "zh": "clear",
+          "en": ""
+        },
+        {
+          "zh": "clearest",
+          "en": ""
+        },
+        {
+          "zh": "clearly",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "103": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "The guests have just _______ from Rome.",
+      "choices": [
+        {
+          "zh": "delayed",
+          "en": ""
+        },
+        {
+          "zh": "examined",
+          "en": ""
+        },
+        {
+          "zh": "sent",
+          "en": ""
+        },
+        {
+          "zh": "arrived",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "104": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Our hotel provides excellent _______ to guests.",
+      "choices": [
+        {
+          "zh": "server",
+          "en": ""
+        },
+        {
+          "zh": "serve",
+          "en": ""
+        },
+        {
+          "zh": "service",
+          "en": ""
+        },
+        {
+          "zh": "servicing",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "105": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Neither food _______ drinks are allowed.",
+      "choices": [
+        {
+          "zh": "nor",
+          "en": ""
+        },
+        {
+          "zh": "but",
+          "en": ""
+        },
+        {
+          "zh": "or",
+          "en": ""
+        },
+        {
+          "zh": "and",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    },
+    "106": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Next year _______ will expand.",
+      "choices": [
+        {
+          "zh": "ourselves",
+          "en": ""
+        },
+        {
+          "zh": "we",
+          "en": ""
+        },
+        {
+          "zh": "our",
+          "en": ""
+        },
+        {
+          "zh": "us",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "107": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "All items meet our safety _______.",
+      "choices": [
+        {
+          "zh": "requires",
+          "en": ""
+        },
+        {
+          "zh": "requirements",
+          "en": ""
+        },
+        {
+          "zh": "require",
+          "en": ""
+        },
+        {
+          "zh": "requiring",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "108": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Sales have doubled _______ we opened.",
+      "choices": [
+        {
+          "zh": "than",
+          "en": ""
+        },
+        {
+          "zh": "though",
+          "en": ""
+        },
+        {
+          "zh": "if",
+          "en": ""
+        },
+        {
+          "zh": "since",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "109": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "It earned the _______ score of all.",
+      "choices": [
+        {
+          "zh": "higher",
+          "en": ""
+        },
+        {
+          "zh": "more highly",
+          "en": ""
+        },
+        {
+          "zh": "most highly",
+          "en": ""
+        },
+        {
+          "zh": "highest",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "110": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Please respond _______ Friday.",
+      "choices": [
+        {
+          "zh": "upon",
+          "en": ""
+        },
+        {
+          "zh": "besides",
+          "en": ""
+        },
+        {
+          "zh": "before",
+          "en": ""
+        },
+        {
+          "zh": "next to",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "111": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "The result is impressive, _______ considering the cost.",
+      "choices": [
+        {
+          "zh": "greatly",
+          "en": ""
+        },
+        {
+          "zh": "especially",
+          "en": ""
+        },
+        {
+          "zh": "positively",
+          "en": ""
+        },
+        {
+          "zh": "unusually",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "112": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Visitors must show _______ passes.",
+      "choices": [
+        {
+          "zh": "themselves",
+          "en": ""
+        },
+        {
+          "zh": "they",
+          "en": ""
+        },
+        {
+          "zh": "their",
+          "en": ""
+        },
+        {
+          "zh": "theirs",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "113": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "_______ sales rose, costs remained high.",
+      "choices": [
+        {
+          "zh": "Rather than",
+          "en": ""
+        },
+        {
+          "zh": "Despite",
+          "en": ""
+        },
+        {
+          "zh": "Although",
+          "en": ""
+        },
+        {
+          "zh": "In order that",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "114": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "We called a _______ to repair the printer.",
+      "choices": [
+        {
+          "zh": "technician",
+          "en": ""
+        },
+        {
+          "zh": "generator",
+          "en": ""
+        },
+        {
+          "zh": "factory",
+          "en": ""
+        },
+        {
+          "zh": "certificate",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    },
+    "115": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Each report is _______ checked.",
+      "choices": [
+        {
+          "zh": "rigor",
+          "en": ""
+        },
+        {
+          "zh": "rigorously",
+          "en": ""
+        },
+        {
+          "zh": "rigors",
+          "en": ""
+        },
+        {
+          "zh": "rigorous",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "116": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "The models are _______ in size.",
+      "choices": [
+        {
+          "zh": "comparable",
+          "en": ""
+        },
+        {
+          "zh": "comparing",
+          "en": ""
+        },
+        {
+          "zh": "compare",
+          "en": ""
+        },
+        {
+          "zh": "compared",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    },
+    "117": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Our firm is a _______ of West Media.",
+      "choices": [
+        {
+          "zh": "selection",
+          "en": ""
+        },
+        {
+          "zh": "separation",
+          "en": ""
+        },
+        {
+          "zh": "category",
+          "en": ""
+        },
+        {
+          "zh": "division",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "118": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "The shelf must be _______ level.",
+      "choices": [
+        {
+          "zh": "perfecting",
+          "en": ""
+        },
+        {
+          "zh": "perfectly",
+          "en": ""
+        },
+        {
+          "zh": "perfect",
+          "en": ""
+        },
+        {
+          "zh": "perfection",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "119": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Pay prior _______ arrival.",
+      "choices": [
+        {
+          "zh": "to",
+          "en": ""
+        },
+        {
+          "zh": "of",
+          "en": ""
+        },
+        {
+          "zh": "after",
+          "en": ""
+        },
+        {
+          "zh": "about",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    },
+    "120": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "We planned a _______ party.",
+      "choices": [
+        {
+          "zh": "retire",
+          "en": ""
+        },
+        {
+          "zh": "retired",
+          "en": ""
+        },
+        {
+          "zh": "retirement",
+          "en": ""
+        },
+        {
+          "zh": "retires",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "121": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "The hotel has a pool and other _______.",
+      "choices": [
+        {
+          "zh": "qualities",
+          "en": ""
+        },
+        {
+          "zh": "categories",
+          "en": ""
+        },
+        {
+          "zh": "facilities",
+          "en": ""
+        },
+        {
+          "zh": "collections",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "122": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Tickets will _______ tomorrow.",
+      "choices": [
+        {
+          "zh": "have been sold",
+          "en": ""
+        },
+        {
+          "zh": "selling",
+          "en": ""
+        },
+        {
+          "zh": "have been selling",
+          "en": ""
+        },
+        {
+          "zh": "be sold",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "123": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "We have several job _______.",
+      "choices": [
+        {
+          "zh": "openness",
+          "en": ""
+        },
+        {
+          "zh": "opener",
+          "en": ""
+        },
+        {
+          "zh": "openings",
+          "en": ""
+        },
+        {
+          "zh": "opens",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "124": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "We will _______ be late.",
+      "choices": [
+        {
+          "zh": "most likely",
+          "en": ""
+        },
+        {
+          "zh": "want",
+          "en": ""
+        },
+        {
+          "zh": "the one",
+          "en": ""
+        },
+        {
+          "zh": "to",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    },
+    "125": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "_______ heavy rain, the game was canceled.",
+      "choices": [
+        {
+          "zh": "Despite",
+          "en": ""
+        },
+        {
+          "zh": "Due to",
+          "en": ""
+        },
+        {
+          "zh": "While",
+          "en": ""
+        },
+        {
+          "zh": "In fact",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "126": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Please be _______ on wet floors.",
+      "choices": [
+        {
+          "zh": "cautious",
+          "en": ""
+        },
+        {
+          "zh": "cautiousness",
+          "en": ""
+        },
+        {
+          "zh": "cautiously",
+          "en": ""
+        },
+        {
+          "zh": "caution",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    },
+    "127": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Price and location are key _______.",
+      "choices": [
+        {
+          "zh": "portions",
+          "en": ""
+        },
+        {
+          "zh": "factors",
+          "en": ""
+        },
+        {
+          "zh": "sides",
+          "en": ""
+        },
+        {
+          "zh": "sense",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "128": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "They suggested _______ the office early.",
+      "choices": [
+        {
+          "zh": "to close",
+          "en": ""
+        },
+        {
+          "zh": "would close",
+          "en": ""
+        },
+        {
+          "zh": "closing",
+          "en": ""
+        },
+        {
+          "zh": "closed",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "129": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Parts are scarce for _______ models.",
+      "choices": [
+        {
+          "zh": "temporary",
+          "en": ""
+        },
+        {
+          "zh": "conditional",
+          "en": ""
+        },
+        {
+          "zh": "discontinued",
+          "en": ""
+        },
+        {
+          "zh": "partial",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "130": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "It is not _______ fast but also quiet.",
+      "choices": [
+        {
+          "zh": "only",
+          "en": ""
+        },
+        {
+          "zh": "such",
+          "en": ""
+        },
+        {
+          "zh": "less",
+          "en": ""
+        },
+        {
+          "zh": "alone",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    },
+    "131": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "That is _______ impossible.",
+      "choices": [
+        {
+          "zh": "neared",
+          "en": ""
+        },
+        {
+          "zh": "nearing",
+          "en": ""
+        },
+        {
+          "zh": "nears",
+          "en": ""
+        },
+        {
+          "zh": "nearly",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "132": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "They study plants _______ to the region.",
+      "choices": [
+        {
+          "zh": "physical",
+          "en": ""
+        },
+        {
+          "zh": "native",
+          "en": ""
+        },
+        {
+          "zh": "approximate",
+          "en": ""
+        },
+        {
+          "zh": "according",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "133": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "The new classes _______ next week.",
+      "choices": [
+        {
+          "zh": "will be starting",
+          "en": ""
+        },
+        {
+          "zh": "are being started",
+          "en": ""
+        },
+        {
+          "zh": "have been starting",
+          "en": ""
+        },
+        {
+          "zh": "are started",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    },
+    "134": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "_______ of the figures reveals a trend.",
+      "choices": [
+        {
+          "zh": "Analytical",
+          "en": ""
+        },
+        {
+          "zh": "Analyze",
+          "en": ""
+        },
+        {
+          "zh": "Analyst",
+          "en": ""
+        },
+        {
+          "zh": "Analysis",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "135": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "The warranty begins on the date of _______.",
+      "choices": [
+        {
+          "zh": "ownership",
+          "en": ""
+        },
+        {
+          "zh": "admission",
+          "en": ""
+        },
+        {
+          "zh": "membership",
+          "en": ""
+        },
+        {
+          "zh": "receipt",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "136": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "_______ the forms are signed, we can start.",
+      "choices": [
+        {
+          "zh": "Still",
+          "en": ""
+        },
+        {
+          "zh": "Although",
+          "en": ""
+        },
+        {
+          "zh": "Nevertheless",
+          "en": ""
+        },
+        {
+          "zh": "Once",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "137": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Her design _______ her a prize.",
+      "choices": [
+        {
+          "zh": "honored",
+          "en": ""
+        },
+        {
+          "zh": "achieved",
+          "en": ""
+        },
+        {
+          "zh": "won",
+          "en": ""
+        },
+        {
+          "zh": "took",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "138": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "This proposal looks more _______.",
+      "choices": [
+        {
+          "zh": "to promise",
+          "en": ""
+        },
+        {
+          "zh": "promises",
+          "en": ""
+        },
+        {
+          "zh": "promised",
+          "en": ""
+        },
+        {
+          "zh": "promising",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "139": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "As demand grows, _______ the price.",
+      "choices": [
+        {
+          "zh": "as long as",
+          "en": ""
+        },
+        {
+          "zh": "so does",
+          "en": ""
+        },
+        {
+          "zh": "whereas",
+          "en": ""
+        },
+        {
+          "zh": "as to",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "140": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Send questions _______ the policy to us.",
+      "choices": [
+        {
+          "zh": "connecting",
+          "en": ""
+        },
+        {
+          "zh": "concerning",
+          "en": ""
+        },
+        {
+          "zh": "relating",
+          "en": ""
+        },
+        {
+          "zh": "referring",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "141": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "I felt _______ before my first flight because I feared turbulence.",
+      "choices": [
+        {
+          "zh": "happy",
+          "en": ""
+        },
+        {
+          "zh": "embarrassed",
+          "en": ""
+        },
+        {
+          "zh": "angry",
+          "en": ""
+        },
+        {
+          "zh": "nervous",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "142": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Pack all your personal _______ in this box.",
+      "choices": [
+        {
+          "zh": "possessions",
+          "en": ""
+        },
+        {
+          "zh": "opinions",
+          "en": ""
+        },
+        {
+          "zh": "hours",
+          "en": ""
+        },
+        {
+          "zh": "matters",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    },
+    "143": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Anyone _______ needs help can call.",
+      "choices": [
+        {
+          "zh": "when",
+          "en": ""
+        },
+        {
+          "zh": "which",
+          "en": ""
+        },
+        {
+          "zh": "who",
+          "en": ""
+        },
+        {
+          "zh": "what",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "144": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Our bus _______ tomorrow at noon.",
+      "choices": [
+        {
+          "zh": "will leave",
+          "en": ""
+        },
+        {
+          "zh": "had left",
+          "en": ""
+        },
+        {
+          "zh": "left",
+          "en": ""
+        },
+        {
+          "zh": "have left",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    },
+    "145": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "All _______ must sign in.",
+      "choices": [
+        {
+          "zh": "participate",
+          "en": ""
+        },
+        {
+          "zh": "participants",
+          "en": ""
+        },
+        {
+          "zh": "participates",
+          "en": ""
+        },
+        {
+          "zh": "participatory",
+          "en": ""
+        }
+      ],
+      "correctIdx": 1
+    },
+    "146": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "I am the organizer. Please contact _______.",
+      "choices": [
+        {
+          "zh": "it",
+          "en": ""
+        },
+        {
+          "zh": "them",
+          "en": ""
+        },
+        {
+          "zh": "her",
+          "en": ""
+        },
+        {
+          "zh": "me",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "147": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "I wrote yesterday and am writing _______ today.",
+      "choices": [
+        {
+          "zh": "recently",
+          "en": ""
+        },
+        {
+          "zh": "soon",
+          "en": ""
+        },
+        {
+          "zh": "again",
+          "en": ""
+        },
+        {
+          "zh": "previously",
+          "en": ""
+        }
+      ],
+      "correctIdx": 2
+    },
+    "148": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "A purchase made without permission is _______.",
+      "choices": [
+        {
+          "zh": "imbalanced",
+          "en": ""
+        },
+        {
+          "zh": "artificial",
+          "en": ""
+        },
+        {
+          "zh": "ineffective",
+          "en": ""
+        },
+        {
+          "zh": "unauthorized",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "149": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "They supplied documents _______ the claim.",
+      "choices": [
+        {
+          "zh": "supporting",
+          "en": ""
+        },
+        {
+          "zh": "requesting",
+          "en": ""
+        },
+        {
+          "zh": "predicting",
+          "en": ""
+        },
+        {
+          "zh": "allowing",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    },
+    "150": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Low rent is one of the _______ of this location.",
+      "choices": [
+        {
+          "zh": "incomes",
+          "en": ""
+        },
+        {
+          "zh": "designs",
+          "en": ""
+        },
+        {
+          "zh": "interests",
+          "en": ""
+        },
+        {
+          "zh": "advantages",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "151": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "Choose _______ you like.",
+      "choices": [
+        {
+          "zh": "however",
+          "en": ""
+        },
+        {
+          "zh": "even",
+          "en": ""
+        },
+        {
+          "zh": "anywhere",
+          "en": ""
+        },
+        {
+          "zh": "whatever",
+          "en": ""
+        }
+      ],
+      "correctIdx": 3
+    },
+    "152": {
+      "qZh": "同考點練習：選出最適合填入空格的選項。",
+      "qEn": "We reviewed the client's _______ orders from last year.",
+      "choices": [
+        {
+          "zh": "previous",
+          "en": ""
+        },
+        {
+          "zh": "additional",
+          "en": ""
+        },
+        {
+          "zh": "valuable",
+          "en": ""
+        },
+        {
+          "zh": "necessary",
+          "en": ""
+        }
+      ],
+      "correctIdx": 0
+    }
+  }
+}

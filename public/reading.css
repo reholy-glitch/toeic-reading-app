@@ -70,3 +70,28 @@ body:has(.reading) #btn-ai-fab{display:none}
   .reading .rd-sheet{padding:.9rem}
   .reading .rd-title{font-size:.88rem}
 }
+
+.rd-sheet h3{white-space:pre-line}
+.rd-sheet .rd-day{background:var(--rd-head);color:var(--rd-blue);padding:.55rem .85rem;border-radius:.5rem;margin:1.4rem 0 .75rem}
+.rd-event{border-left:3px solid var(--rd-rule);padding-left:1rem;margin:1rem 0 1.45rem}
+.rd-event h4{font-size:.96rem;color:var(--rd-blue)}
+
+.rd-flights :is(th,td){padding:.7rem .55rem}
+.rd-flights td:nth-last-child(-n+2){font-variant-numeric:tabular-nums}
+
+.rd-bill tbody tr:last-child td{font-weight:700;color:var(--rd-blue)}
+@container document-sheet (min-width:27.01rem){
+  .rd-flights :is(td,th):not(:nth-child(2),:nth-child(3)){white-space:nowrap}
+  .rd-agenda tbody th{width:34%;min-width:9.5rem}
+}
+@container document-sheet (max-width:27rem){
+  .rd-agenda tbody td{display:block;text-align:left}
+  .rd-agenda .rd-label,.rd-bill .rd-label{display:none}
+  .rd-bill tbody{border:1px solid var(--rd-rule);border-radius:.6rem;overflow:hidden}
+  .rd-bill tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0;border:0;border-radius:0}
+  .rd-bill tbody tr+tr{border-top:1px solid var(--rd-rule)}
+  .rd-bill tbody th,.rd-bill tbody td{display:block;background:transparent;border:none;color:var(--rd-ink);padding:.65rem .55rem}
+  .rd-bill tbody th{font-weight:500}
+  .rd-bill tbody td{white-space:nowrap}
+  .rd-bill tbody tr:last-child{background:var(--rd-head)}
+}
