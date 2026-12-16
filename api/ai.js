@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { requireAuth } from './_lib/auth.js';
 import {
   appendActivityLogs,
@@ -131,18 +132,36 @@ export default async function handler(req, res) {
     // 類題生成模式 (答錯看完提示後的過關練習題)
     if (body.mode === 'drill') {
       const qCtx = body.questionContext || {};
-      if (!qCtx.stem) {
+      if (!qCtx.stem && !(body.discard && body.job)) {
         return res.status(400).json({ error: '缺少原題內容，無法生成類題' });
       }
 
+      const endpoint='https://generativelanguage.googleapis.com/v1beta/interactions';
+      const headers={'Content-Type':'application/json','x-goog-api-key':apiKey,'Api-Revision':'2026-05-20'};
+      // Bind result retrieval to this profile, exercise and selected model across invocations.
+      const signature=(id,started)=>createHmac('sha256',apiKey)
+        .update(JSON.stringify(['toeic-drill',session.sub,qCtx.testId,qCtx.id,safeModel,id,started]))
+        .digest('base64url');
+      const job=body.job;
+      if (job && (typeof job.id!=='string' || !/^[a-zA-Z0-9_.=-]{1,2048}$/.test(job.id) ||
+          !Number.isSafeInteger(job.started) || job.signature!==signature(job.id,job.started))) {
+        return res.status(400).json({error:'出題任務無效，請重新出題。'});
+      }
+      if (job && startMs-job.started>600000) return res.status(410).json({error:'出題任務已過期，請重新出題。'});
+      if (body.discard && job) {
+        await fetch(endpoint+'/'+encodeURIComponent(job.id),{
+          method:'DELETE',headers,signal:AbortSignal.timeout(2000)
+        }).catch(()=>{});
+        return res.status(200).json({discarded:true});
+      }
       const callDrillModel = async (targetModel, thinkingCfg, timeoutMs) => {
-        const endpoint = 'https://generativelanguage.googleapis.com/v1beta/interactions';
         const fields = ['stem','pointZh','pointEn','explanationZh','explanationEn'];
         const letters = ['A','B','C','D'];
         const strings = names => Object.fromEntries(names.map(name=>[name,{type:'string'}]));
         const payload = {
           model: targetModel,
-          store: false,
+          background: true,
+          store: true,
           input: buildDrillPrompt(qCtx),
           response_format: {
             type:'text', mime_type:'application/json',
@@ -159,15 +178,9 @@ export default async function handler(req, res) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          const gRes = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type':'application/json',
-              'x-goog-api-key':apiKey,
-              'Api-Revision':'2026-05-20'
-            },
-            signal: controller.signal,
-            body: JSON.stringify(payload)
+          const gRes = await fetch(job ? endpoint+'/'+encodeURIComponent(job.id) : endpoint, {
+            method:job?'GET':'POST', headers, signal:controller.signal,
+            body:job ? undefined : JSON.stringify(payload)
           });
           const gText = await gRes.text();
           let gJson = null;
@@ -183,6 +196,20 @@ export default async function handler(req, res) {
               error: gJson?.error?.message || `Gemini API 錯誤 (${gRes.status})`,
               rawError: gText
             };
+          }
+          const id=job?.id || gJson.id;
+          if (['in_progress','queued','pending'].includes(gJson.status) && id) {
+            const started=job?.started || startMs;
+            return {ok:true,pending:true,job:{id,started,signature:signature(id,started)}};
+          }
+          if (id && /^[-a-zA-Z0-9_.=]+$/.test(id)) {
+            // Best effort: an interrupted client or unavailable upstream may leave a stored interaction.
+            await fetch(endpoint+'/'+encodeURIComponent(id),{
+              method:'DELETE', headers, signal:AbortSignal.timeout(550)
+            }).catch(()=>{});
+          }
+          if (gJson.status && gJson.status!=='completed') {
+            return {ok:false,status:502,error:gJson.error?.message || 'Gemini 任務未完成 ('+gJson.status+')'};
           }
           const rawText = (gJson?.steps || [])
             .filter(step => step.type === 'model_output')
@@ -213,7 +240,7 @@ export default async function handler(req, res) {
           return {
             ok: false,
             status: isAbort ? 504 : 502,
-            error: isAbort ? `${targetModel} 生成逾時` : (err?.message || '網路錯誤')
+            error: isAbort ? `${targetModel} 背景服務連線逾時` : (err?.message || '網路錯誤')
           };
         } finally {
           clearTimeout(timer);
@@ -221,10 +248,10 @@ export default async function handler(req, res) {
       };
 
       // Keep every attempt on the selected model, with time left for logging.
-      const remaining = () => 8600 - (Date.now()-startMs);
+      const remaining = () => 7900 - (Date.now()-startMs);
       const thinking = supportsThinkingLevel ? {thinkingLevel:requestedLevel} : null;
       let finalResult = await callDrillModel(safeModel, thinking, Math.max(1, remaining()));
-      if (!finalResult.ok && thinking && finalResult.status===400 &&
+      if (!job && !finalResult.ok && thinking && finalResult.status===400 &&
           /thinking/i.test(finalResult.rawError || finalResult.error) && remaining()>800) {
         finalResult = await callDrillModel(safeModel, null, remaining());
       }
@@ -232,7 +259,10 @@ export default async function handler(req, res) {
         return res.status(finalResult.status || 502).json({error:finalResult.error,model:safeModel});
       }
 
-      const latencyMs = Date.now() - startMs;
+      if (finalResult.pending) {
+        return res.status(202).json({pending:true,model:safeModel,job:finalResult.job});
+      }
+      const latencyMs = Date.now() - (job?.started || startMs);
       await Promise.race([
         appendActivityLogs(session.sub, {
           action: 'ai_drill_generated',

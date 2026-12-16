@@ -1426,6 +1426,22 @@
       return false;
     }
 
+    function discardDrill(qid) {
+      const runtime=aiDrillRuntime[qid];
+      delete aiDrillRuntime[qid];
+      try {
+        const key=getTestStorageKey(activeTestId)+'_drill_'+qid+'_'+(runtime?.model || activeModel);
+        const job=JSON.parse(localStorage.getItem(key));
+        localStorage.removeItem(key);
+        if(job) authFetch('/api/ai',{
+          method:'POST', keepalive:true, headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({mode:'drill',discard:true,model:runtime?.model||activeModel,job,
+            customApiKey:localStorage.getItem(AI_CUSTOM_KEY_STORAGE)||'',
+            questionContext:{id:Number(qid),testId:activeTestId}})
+        }).catch(()=>{});
+      } catch {}
+    }
+
     async function triggerAiDrill(qid, forceRefresh = false) {
       const q = QUESTIONS.find(x => x.id === qid);
       if (!q) return;
@@ -1440,41 +1456,61 @@
       let customApiKey='';
       try { customApiKey=localStorage.getItem(AI_CUSTOM_KEY_STORAGE)||''; } catch {}
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 16000);
+      const jobKey=getTestStorageKey(test)+'_drill_'+qid+'_'+model;
+      const current=()=>test===activeTestId && aiDrillRuntime[qid]===request;
+      const clearJob=()=>{try{localStorage.removeItem(jobKey)}catch{}};
+      const context={
+        testId:test,id:q.id,part:q.part,stem:q.stem,options:q.options,answer:q.answer,
+        pointZh:q.point?.zh||'',pointEn:q.point?.en||''
+      };
+      const thinkingLevel=document.getElementById('ai-thinking-level').value;
+      let job=null;
       try {
-        const res = await authFetch('/api/ai', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            mode: 'drill',
-            thinkingLevel:document.getElementById('ai-thinking-level').value,
-            testId: activeTestId,
-            customApiKey,
-            model,
-            questionContext: {
-              testId: activeTestId,
-              id: q.id,
-              part: q.part,
-              stem: q.stem,
-              options: q.options,
-              answer: q.answer,
-              pointZh: q.point?.zh || '',
-              pointEn: q.point?.en || ''
-            }
-          })
-        });
-        const rawText = await res.text();
-        let data = null;
-        try {
-          data = JSON.parse(rawText);
-        } catch {
-          throw new Error(res.status === 504 ? '伺服器出題逾時 (504)，請點擊「重新出題」重試' : `伺服器回應異常 (${res.status})`);
+        const saved=JSON.parse(localStorage.getItem(jobKey));
+        if (saved && Date.now()-saved.started<540000) job=saved;
+      } catch {}
+      const deadline=Date.now()+90000;
+      let attempts=0;
+      try {
+        let data;
+        while(current()){
+          const left=deadline-Date.now();
+          if(left<=0) throw new Error('仍在背景出題，按「重新出題」可繼續查詢同一題。');
+          const controller=new AbortController();
+          const timer=setTimeout(()=>controller.abort(),Math.min(left,11000));
+          let retry=false;
+          try {
+            const res=await authFetch('/api/ai',{
+              method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+              body:JSON.stringify({mode:'drill',testId:test,model,thinkingLevel,customApiKey,questionContext:context,job})
+            });
+            if(!current())return;
+            data=await res.json().catch(()=>({error:'伺服器回應異常 ('+res.status+')'}));
+            if(!current())return;
+            if(!res.ok){
+              if(job && [502,503,504].includes(res.status) && attempts<2)retry=true;
+              else {
+                if([400,404,410,502].includes(res.status))clearJob();
+                throw new Error(data.error||'AI 類題生成失敗');
+              }
+            }else if(res.status===202 && data.job){
+              job=data.job;
+              attempts=0;
+              try{localStorage.setItem(jobKey,JSON.stringify(job))}catch{}
+            }else if(data.drill){
+              clearJob();
+              break;
+            }else throw new Error(data.error||'AI 類題資料不完整');
+          }catch(err){
+            if(job && attempts<2 && (err.name==='AbortError'||err instanceof TypeError))retry=true;
+            else throw err;
+          }finally{clearTimeout(timer)}
+          if(retry) attempts++;
+          const status=document.getElementById('drill-wait-'+qid);
+          if(status)status.textContent='背景出題中 · 已等待 '+Math.max(0,Math.floor((Date.now()-job.started)/1000))+' 秒';
+          await new Promise(resolve=>setTimeout(resolve,retry?2400:1500));
         }
-        if (!res.ok) throw new Error(data.error || 'AI 類題生成失敗');
-
-        if (test!==activeTestId || aiDrillRuntime[qid]!==request) return;
+        if(!current())return;
         const latestRec = getRecord(qid);
         state.records[qid] = {
           ...latestRec,
@@ -1486,13 +1522,11 @@
         render();
       } catch (err) {
         const msg = err?.name === 'AbortError'
-          ? '連線逾時 (超過 16 秒)，請點擊「重新出題」重試'
+          ? '背景服務連線逾時，請點擊「重新出題」重試'
           : (err?.message || 'AI 類題生成失敗');
         if (test!==activeTestId || aiDrillRuntime[qid]!==request) return;
         aiDrillRuntime[qid] = { loading: false, error: msg, model };
         render();
-      } finally {
-        clearTimeout(timeoutId);
       }
     }
 
@@ -1797,7 +1831,8 @@
         return `
           <div class="mt-3 rounded-xl bg-violet-50 border border-violet-200 p-4 text-center space-y-1.5">
             <div class="text-sm font-bold text-violet-800 animate-pulse">🤖 ${escapeHtml(rt.model)} 正在生成類題…</div>
-            <div class="text-xs text-violet-600">Generating a similar-point practice question based on "${escapeHtml(q.point.zh)}"...</div>
+            <div id="drill-wait-${q.id}" class="text-xs text-violet-600">正在建立背景任務…</div>
+            <button type="button" data-skip-ai-drill="${q.id}" class="text-xs text-violet-800 underline">暫時略過</button>
           </div>
         `;
       }
@@ -3195,6 +3230,7 @@
       if (clearBtn) {
         const qid = Number(clearBtn.dataset.clear);
         if (state.cooldownQid === qid) clearCooldownTimer();
+        discardDrill(qid);
         delete state.records[qid];
         delete typingRuntime[qid];
         state.retryQueue = state.retryQueue.filter(item => item.qid !== qid);
@@ -3233,6 +3269,7 @@
       const skipDrillBtn = e.target.closest('[data-skip-ai-drill]');
       if (skipDrillBtn) {
         const qid = Number(skipDrillBtn.dataset.skipAiDrill);
+        discardDrill(qid);
         const rec = getRecord(qid);
         state.records[qid] = { ...rec, aiDrillPassed: true };
         saveState();
@@ -3440,6 +3477,7 @@
       state.reportAutoShown = false;
       state.pikaInPokeball = false;
       Battle.restore();
+      Object.keys(aiDrillRuntime).forEach(discardDrill);
       recordActivity('reset_test', null, { testId: activeTestId });
       saveState();
       flushProgress();
