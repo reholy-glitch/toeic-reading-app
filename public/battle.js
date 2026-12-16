@@ -367,6 +367,14 @@ const Buddy = (() => {
       play(Math.random()<.5?'LookUp':'Hop',400);
     }
     draw(name,row,now);
+    // When the exercise is offscreen, keep the companion out of the text.
+    const pane=document.querySelector('.reading-pane');
+    let covered=false;
+    if(pane && !drag){
+      const area=pane.getBoundingClientRect(), box=pet.getBoundingClientRect();
+      covered=box.left<area.right && box.right>area.left && box.top<area.bottom && box.bottom>area.top;
+    }
+    pet.style.visibility=covered?'hidden':'';
   }
   fetch('/sprite/0025/AnimData.xml').then(r=>r.text()).then(xml=>{
     const doc=new DOMParser().parseFromString(xml,'application/xml');

@@ -1,0 +1,72 @@
+main:has(.reading-layout){max-width:86rem}
+#app-container{container:practice / inline-size}
+.reading-layout{display:grid;gap:1.25rem;grid-template-columns:minmax(0,1fr);align-items:start}
+.reading-layout>*{min-width:0}
+@container practice (min-width:62rem){
+  .reading-layout{grid-template-columns:minmax(0,1.3fr) minmax(26rem,1fr)}
+  .reading-pane{max-height:75vh;overflow:auto;scrollbar-gutter:stable;padding-right:.375rem}
+}
+.reading{
+  --rd-rule:#d5e0ec;--rd-muted:#465e76;--rd-ink:#172c41;--rd-blue:#164f83;
+  --rd-paper:#fff;--rd-light:#f4f8fc;--rd-head:#e6f0fa;
+  color:var(--rd-ink);font-size:1rem;line-height:1.75;overflow-wrap:anywhere;
+  max-width:52rem;margin-inline:auto;min-width:0;width:100%
+}
+html.dark .reading{
+  --rd-rule:#3d526c;--rd-muted:#bed0e4;--rd-ink:#ecf3ff;--rd-blue:#9ed0ff;
+  --rd-paper:#19283d;--rd-light:#1f3249;--rd-head:#254260
+}
+.reading .rd-title{font-size:.92rem;font-weight:700;color:var(--rd-blue);margin-bottom:.75rem;line-height:1.55}
+.rd-sheet{background:var(--rd-paper);border:1px solid var(--rd-rule);border-radius:1rem;
+  padding:clamp(.875rem,2.5cqi,1.6rem);container:document-sheet / inline-size}
+.rd-sheet+.rd-sheet{margin-top:1.25rem}
+.rd-sheet .rd-kind{font-size:.8rem;font-weight:700;letter-spacing:.06em;color:var(--rd-blue);border-bottom:1px solid var(--rd-rule);padding-bottom:.65rem;margin-bottom:1rem}
+.rd-sheet h3{font-size:1.2rem;line-height:1.4;font-weight:750;margin-bottom:1rem}
+.rd-sheet h4{font-weight:700;margin:.9rem 0 .35rem;line-height:1.55}
+.rd-sheet p{white-space:pre-line;line-height:1.75;margin-bottom:1rem}
+.rd-sheet p:last-child{margin-bottom:0}
+.rd-sheet ol,.rd-sheet ul{padding-left:1.55em;margin:.5rem 0 1.25rem}
+.rd-sheet ol{list-style:decimal}.rd-sheet ul{list-style:disc}
+.rd-sheet li{padding-left:.25em;margin-bottom:.48em}
+.rd-sheet li::marker{color:var(--rd-blue);font-weight:700}
+.rd-sheet .rd-meta,.rd-sheet .rd-fields{background:var(--rd-light);border:1px solid var(--rd-rule);border-radius:.65rem;font-size:.95rem;line-height:1.6;margin:0 0 1.1rem}
+.rd-meta{white-space:pre-line;padding:.8rem 1rem}
+.rd-fields>div{display:grid;grid-template-columns:minmax(5rem,26%) minmax(0,1fr);gap:1rem;padding:.52rem .85rem}
+.rd-fields>div+div{border-top:1px solid var(--rd-rule)}
+.rd-fields dt,.rd-label{color:var(--rd-muted);font-weight:650}
+.rd-sheet .rd-table{border-collapse:separate;border-spacing:0;border:1px solid var(--rd-rule);border-radius:.65rem;overflow:hidden;width:100%;font-size:.96rem;line-height:1.5;margin:1.25rem 0;font-variant-numeric:tabular-nums}
+.rd-table caption{color:var(--rd-blue);text-align:left;padding:0 0 .55rem;font-weight:700}
+.rd-table th,.rd-table td{text-align:left;padding:.72rem .85rem;vertical-align:top}
+.rd-table th{font-weight:600}
+.rd-table thead th{background:var(--rd-head);font-size:.9rem;color:var(--rd-blue)}
+.rd-table tbody tr:nth-child(even){background:var(--rd-light)}
+.rd-table tbody :is(td,th){border-top:1px solid var(--rd-rule)}
+.rd-table tr>*+*{border-left:1px solid var(--rd-rule)}
+.rd-numeric td,.rd-numeric thead th:not(:first-child){text-align:right}
+.rd-numeric td{white-space:nowrap}
+.rd-label{display:none}
+.rd-survey{border-top:1px solid var(--rd-rule);padding-bottom:1rem}
+.rd-survey strong{color:var(--rd-blue)}
+.rd-survey p{font-size:.92rem;color:var(--rd-muted);margin-top:.35rem}
+@container document-sheet (max-width:27rem){
+  .rd-fields>div{grid-template-columns:minmax(0,1fr);gap:.15rem}
+  .rd-table,.rd-table tbody,.rd-table tr,.rd-table caption,.rd-table tbody th{display:block}
+  .rd-sheet .rd-table{border:0;overflow:visible}
+  .rd-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .rd-table tr{border:1px solid var(--rd-rule);border-radius:.55rem;margin-bottom:.75rem;overflow:hidden}
+  .rd-table tbody th{border:0;background:var(--rd-head);color:var(--rd-blue)}
+  .rd-table tbody td{display:flex;justify-content:space-between;gap:.85rem;white-space:normal;text-align:right;border-left:0}
+  .rd-table tbody :is(td,th){padding:.6rem .75rem}
+  .rd-label{display:block;text-align:left;flex:0 0 36%;font-size:.89rem}
+  .rd-table td span:last-child{min-width:0}
+}
+/* Leave the document clear of floating controls. The tutor remains in the header and question. */
+body:has(.reading) #btn-ai-fab{display:none}
+@container practice (min-width:62rem){
+  .reading-question .buddy-answers{margin-left:132px;grid-template-columns:minmax(0,1fr)}
+  .reading-question .opt-btn{overflow-wrap:anywhere}
+}
+@media(max-width:549px){
+  .reading .rd-sheet{padding:.9rem}
+  .reading .rd-title{font-size:.88rem}
+}

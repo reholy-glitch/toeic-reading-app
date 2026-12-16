@@ -5,7 +5,11 @@ import {
   readJsonBody
 } from './_lib/storage.js';
 
-const DEFAULT_MODEL = 'gemini-4-hydrogen';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+function modelId(raw) {
+  const id=String(raw||'').trim().replace(/^models\//,'');
+  return !id || id==='gemini-2.5-flash' ? DEFAULT_MODEL : id;
+}
 
 function buildSystemInstruction(questionContext) {
   const base = [
@@ -88,7 +92,7 @@ export default async function handler(req, res) {
   if (!session) return;
 
   const envKey = (process.env.GEMINI_API_KEY || '').trim();
-  const envModel = (process.env.GEMINI_MODEL || DEFAULT_MODEL).trim();
+  const envModel = modelId(process.env.GEMINI_MODEL);
 
   if (req.method === 'GET') {
     return res.status(200).json({
@@ -117,7 +121,10 @@ export default async function handler(req, res) {
     const rawModel = typeof body.model === 'string' && body.model.trim()
       ? body.model.trim()
       : envModel;
-    const safeModel = /^[a-zA-Z0-9._-]+$/.test(rawModel) ? rawModel : DEFAULT_MODEL;
+    const safeModel = modelId(rawModel);
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(safeModel)) {
+      return res.status(400).json({error:'模型 ID 格式不正確，請檢查 API 設定。'});
+    }
     const requestedLevel = ['low', 'medium'].includes(body.thinkingLevel) ? body.thinkingLevel : 'low';
     const supportsThinkingLevel = /^gemini-(3\.8|4)/i.test(safeModel);
 
@@ -128,22 +135,37 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: '缺少原題內容，無法生成類題' });
       }
 
-      const drillSystem = '你是專業的 TOEIC 多益命題專家，只輸出合法純 JSON。';
-      const drillContents = [{ role: 'user', parts: [{ text: buildDrillPrompt(qCtx) }] }];
-      const extraCfg = { temperature: 0.6, maxOutputTokens: 3072, responseMimeType: 'application/json' };
-
-      const callDrillModel = async (targetModel, thinkingCfg, timeoutMs = 6000) => {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const payload = buildGeminiPayload(drillSystem, drillContents, null, extraCfg);
-        if (thinkingCfg) {
-          payload.generationConfig.thinkingConfig = thinkingCfg;
-        }
+      const callDrillModel = async (targetModel, thinkingCfg, timeoutMs) => {
+        const endpoint = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+        const fields = ['stem','pointZh','pointEn','explanationZh','explanationEn'];
+        const letters = ['A','B','C','D'];
+        const strings = names => Object.fromEntries(names.map(name=>[name,{type:'string'}]));
+        const payload = {
+          model: targetModel,
+          store: false,
+          input: buildDrillPrompt(qCtx),
+          response_format: {
+            type:'text', mime_type:'application/json',
+            schema:{
+              type:'object', required:[...fields,'answer','options'],
+              properties:{
+                ...strings(fields),answer:{type:'string',enum:letters},
+                options:{type:'object',required:letters,properties:strings(letters)}
+              }
+            }
+          }
+        };
+        if (thinkingCfg) payload.generation_config = {thinking_level:thinkingCfg.thinkingLevel};
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
           const gRes = await fetch(endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type':'application/json',
+              'x-goog-api-key':apiKey,
+              'Api-Revision':'2026-05-20'
+            },
             signal: controller.signal,
             body: JSON.stringify(payload)
           });
@@ -152,7 +174,7 @@ export default async function handler(req, res) {
           try {
             gJson = JSON.parse(gText);
           } catch {
-            return { ok: false, status: gRes.status || 502, error: `上游回應非 JSON (${gRes.status})` };
+            return { ok: false, status: gRes.ok ? 502 : gRes.status, error: `上游回應非 JSON (${gRes.status})` };
           }
           if (!gRes.ok) {
             return {
@@ -162,8 +184,10 @@ export default async function handler(req, res) {
               rawError: gText
             };
           }
-          const rawText = (gJson?.candidates?.[0]?.content?.parts || [])
-            .filter((p) => !p.thought && typeof p.text === 'string')
+          const rawText = (gJson?.steps || [])
+            .filter(step => step.type === 'model_output')
+            .flatMap(step => step.content || [])
+            .filter(p => p.type === 'text' && typeof p.text === 'string')
             .map((p) => p.text)
             .join('')
             .trim()
@@ -179,10 +203,11 @@ export default async function handler(req, res) {
               try { parsed = JSON.parse(match[0]); } catch {}
             }
           }
-          if (!parsed?.stem || !parsed?.options || !['A', 'B', 'C', 'D'].includes(parsed?.answer)) {
+          if (!parsed?.stem || !letters.every(k=>typeof parsed?.options?.[k]==='string' && parsed.options[k].trim()) ||
+              !letters.includes(parsed?.answer)) {
             return { ok: false, status: 502, error: 'AI 生成類題欄位不完整' };
           }
-          return { ok: true, drill: parsed, model: targetModel };
+          return { ok: true, drill: parsed, model: gJson.model || targetModel };
         } catch (err) {
           const isAbort = err?.name === 'AbortError';
           return {
@@ -195,42 +220,16 @@ export default async function handler(req, res) {
         }
       };
 
-      // 優先使用極速模式（minimal thinking / 0 budget）避免超過 Vercel 10 秒限制；失敗或逾時自動切換 gemini-2.5-flash
-      const attempts = [];
-      if (supportsThinkingLevel) {
-        attempts.push({ model: safeModel, thinking: { thinkingLevel: 'minimal' }, timeout: 5500 });
-      } else {
-        attempts.push({ model: safeModel, thinking: null, timeout: 5500 });
+      // Keep every attempt on the selected model, with time left for logging.
+      const remaining = () => 8600 - (Date.now()-startMs);
+      const thinking = supportsThinkingLevel ? {thinkingLevel:requestedLevel} : null;
+      let finalResult = await callDrillModel(safeModel, thinking, Math.max(1, remaining()));
+      if (!finalResult.ok && thinking && finalResult.status===400 &&
+          /thinking/i.test(finalResult.rawError || finalResult.error) && remaining()>800) {
+        finalResult = await callDrillModel(safeModel, null, remaining());
       }
-      if (safeModel !== 'gemini-2.5-flash') {
-        attempts.push({ model: 'gemini-2.5-flash', thinking: { thinkingBudget: 0 }, timeout: 4500 });
-      } else {
-        attempts.push({ model: 'gemini-2.5-flash-lite', thinking: null, timeout: 4500 });
-      }
-
-      let finalResult = null;
-      let lastErr = { status: 502, error: 'AI 生成類題失敗，請重試一次' };
-
-      for (const att of attempts) {
-        const result = await callDrillModel(att.model, att.thinking, att.timeout);
-        if (result.ok) {
-          finalResult = result;
-          break;
-        }
-        lastErr = result;
-        // 若是 thinking 參數不支援，立即用無 thinking 再試一次同一模型
-        if (att.thinking && String(result.rawError || result.error).toLowerCase().includes('thinking')) {
-          const retryNoThink = await callDrillModel(att.model, null, 4500);
-          if (retryNoThink.ok) {
-            finalResult = retryNoThink;
-            break;
-          }
-          lastErr = retryNoThink;
-        }
-      }
-
-      if (!finalResult) {
-        return res.status(lastErr.status || 502).json({ error: lastErr.error });
+      if (!finalResult.ok) {
+        return res.status(finalResult.status || 502).json({error:finalResult.error,model:safeModel});
       }
 
       const latencyMs = Date.now() - startMs;

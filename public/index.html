@@ -312,6 +312,7 @@
       background-color: #334155 !important;
     }
   </style>
+  <link rel="stylesheet" href="/reading.css" />
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- KEN Exclusive Login Overlay -->
@@ -658,9 +659,9 @@
         <div class="flex items-center gap-1.5">
           <label class="text-[11px] font-semibold text-slate-600 shrink-0">模型：</label>
           <select id="ai-model-select" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white font-mono">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
             <option value="gemini-4-hydrogen">gemini-4-hydrogen（最新高速通用）</option>
             <option value="gemini-3.8-flash">gemini-3.8-flash（極速 Flash）</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（零思考秒回）</option>
             <option value="gemini-4-neon">gemini-4-neon（深度推理解析）</option>
             <option value="gemini-4-carbon">gemini-4-carbon（旗艦深度思考）</option>
             <option value="__custom__">其他自訂模型...</option>
@@ -674,8 +675,9 @@
           </select>
         </div>
       </div>
+      <p id="ai-model-status" class="text-xs text-slate-600 break-all" aria-live="polite"></p>
       <div id="ai-model-custom-wrap" class="hidden">
-        <input id="ai-model-custom" type="text" placeholder="請輸入自訂模型 ID（例如 gemini-2.5-flash）" class="w-full px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white font-mono" />
+        <input id="ai-model-custom" type="text" placeholder="請輸入自訂模型 ID（例如 gemini-3.5-flash-lite）" class="w-full px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white font-mono" />
       </div>
       <div class="flex justify-end">
         <button id="btn-ai-save-settings" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition">儲存設定</button>
@@ -747,6 +749,7 @@
   <canvas hidden id="pixel-buddy" width="80" height="80" aria-label="皮卡丘，拖曳可移動"></canvas>
   <div hidden role="status" id="word-result"></div>
   <script src="/opponents/clips.js"></script>
+  <script src="/reading.js"></script>
   <script src="/rivals.js"></script>
   <script src="/battle.js"></script>
   <script>
@@ -1074,6 +1077,7 @@
       savedAt = 0;
       clearCooldownTimer();
       restoreTyping();
+      for (const id of Object.keys(aiDrillRuntime)) delete aiDrillRuntime[id];
       Battle.restore();
       state.records = {};
       state.retryQueue = [];
@@ -1429,16 +1433,12 @@
       if (!forceRefresh && (rec.aiDrill || rec.aiDrillPassed)) return;
       if (aiDrillRuntime[qid]?.loading) return;
 
-      aiDrillRuntime[qid] = { loading: true, error: null };
+      const model=activeModel;
+      const request=aiDrillRuntime[qid]={loading:true,error:null,model};
+      const test=activeTestId;
       render();
-
-      let customApiKey = '';
-      let model = 'gemini-4-hydrogen';
-      try {
-        customApiKey = localStorage.getItem(AI_CUSTOM_KEY_STORAGE) || document.getElementById('ai-custom-key')?.value.trim() || '';
-        model = localStorage.getItem(AI_MODEL_STORAGE) || document.getElementById('ai-model-select')?.value || 'gemini-4-hydrogen';
-        if (model === '__custom__') model = document.getElementById('ai-model-custom')?.value.trim() || 'gemini-4-hydrogen';
-      } catch (e) {}
+      let customApiKey='';
+      try { customApiKey=localStorage.getItem(AI_CUSTOM_KEY_STORAGE)||''; } catch {}
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 16000);
@@ -1449,6 +1449,7 @@
           signal: controller.signal,
           body: JSON.stringify({
             mode: 'drill',
+            thinkingLevel:document.getElementById('ai-thinking-level').value,
             testId: activeTestId,
             customApiKey,
             model,
@@ -1473,10 +1474,11 @@
         }
         if (!res.ok) throw new Error(data.error || 'AI 類題生成失敗');
 
+        if (test!==activeTestId || aiDrillRuntime[qid]!==request) return;
         const latestRec = getRecord(qid);
         state.records[qid] = {
           ...latestRec,
-          aiDrill: { ...data.drill, wrongAttempts: [] },
+          aiDrill: { ...data.drill, model:data.model||model, wrongAttempts: [] },
           aiDrillPassed: false
         };
         aiDrillRuntime[qid] = { loading: false, error: null };
@@ -1486,7 +1488,8 @@
         const msg = err?.name === 'AbortError'
           ? '連線逾時 (超過 16 秒)，請點擊「重新出題」重試'
           : (err?.message || 'AI 類題生成失敗');
-        aiDrillRuntime[qid] = { loading: false, error: msg };
+        if (test!==activeTestId || aiDrillRuntime[qid]!==request) return;
+        aiDrillRuntime[qid] = { loading: false, error: msg, model };
         render();
       } finally {
         clearTimeout(timeoutId);
@@ -1626,27 +1629,16 @@
       const p = PASSAGES[passageId];
       if (!p) return '';
 
+      const title = `<h2 class="rd-title">${escapeHtml(p.title)}</h2>`;
       if (p.docs) {
-        const docsHtml = p.docs.map(doc => {
-          const paras = doc.body.map(para =>
-            `<p class="mb-3 last:mb-0 leading-relaxed whitespace-pre-line">${escapeHtml(para)}</p>`
-          ).join('');
-          return `
-            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs">
-              ${doc.label ? `<div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">${escapeHtml(doc.label)}</div>` : ''}
-              ${doc.heading ? `<div class="text-sm sm:text-base font-bold text-slate-900 mb-2">${escapeHtml(doc.heading)}</div>` : ''}
-              ${doc.meta ? `<div class="text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg p-2.5 mb-3 text-slate-600 whitespace-pre-line">${escapeHtml(doc.meta)}</div>` : ''}
-              <div class="text-sm text-slate-800">${paras}</div>
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="text-xs font-bold tracking-wide text-blue-700">${escapeHtml(p.title)}</div>
-            <div class="space-y-3">${docsHtml}</div>
-          </div>
-        `;
+        const docs = p.docs.map(doc => `
+          <article class="rd-sheet" lang="en">
+            ${doc.label ? `<div class="rd-kind">${escapeHtml(doc.label)}</div>` : ''}
+            ${doc.heading ? `<h3>${escapeHtml(doc.heading)}</h3>` : ''}
+            ${Reading.fields(doc.meta)}
+            ${doc.body.map(Reading.block).join('')}
+          </article>`).join('');
+        return `<section class="reading">${title}${docs}</section>`;
       }
 
       const paragraphs = p.body.map(para => {
@@ -1672,13 +1664,9 @@
         return `<p class="mb-3 last:mb-0 leading-relaxed whitespace-pre-line">${htmlPara}</p>`;
       }).join('');
 
-      return `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
-          <div class="text-xs font-bold tracking-wide text-blue-700 mb-2">${escapeHtml(p.title)}</div>
-          ${p.meta ? `<div class="text-xs font-mono bg-white border border-slate-200 rounded-xl p-3 mb-3 text-slate-600 whitespace-pre-line">${escapeHtml(p.meta)}</div>` : ''}
-          <div class="text-sm text-slate-800">${paragraphs}</div>
-        </div>
-      `;
+      return `<section class="reading">${title}
+        <article class="rd-sheet" lang="en">${Reading.fields(p.meta)}${paragraphs}</article>
+      </section>`;
     }
 
     function renderDiagnosticGate(q, rec) {
@@ -1808,7 +1796,7 @@
       if (rt.loading) {
         return `
           <div class="mt-3 rounded-xl bg-violet-50 border border-violet-200 p-4 text-center space-y-1.5">
-            <div class="text-sm font-bold text-violet-800 animate-pulse">🤖 AI 隨堂老師正在出題類似考點練習題...</div>
+            <div class="text-sm font-bold text-violet-800 animate-pulse">🤖 ${escapeHtml(rt.model)} 正在生成類題…</div>
             <div class="text-xs text-violet-600">Generating a similar-point practice question based on "${escapeHtml(q.point.zh)}"...</div>
           </div>
         `;
@@ -1817,11 +1805,11 @@
       if (rt.error && !drill) {
         return `
           <div class="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-4 space-y-2.5">
-            <div class="text-xs font-bold text-rose-800">⚠️ 無法生成 AI 類題 / Could not generate AI drill</div>
+            <div class="text-xs font-bold text-rose-800">⚠️ 無法生成 AI 類題 · ${escapeHtml(rt.model)}</div>
             <p class="text-xs text-rose-700">${escapeHtml(rt.error)}</p>
             <div class="flex flex-wrap gap-2">
               <button type="button" data-retry-ai-drill="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition">🔄 重新出題 / Retry</button>
-              <button type="button" data-open-ai-settings="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">⚙️ 設定 API Key</button>
+              <button type="button" data-open-ai-settings="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">⚙️ 設定模型與 API Key</button>
               <button type="button" data-skip-ai-drill="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-100 text-amber-900 hover:bg-amber-200 transition">暫時略過 / Skip</button>
             </div>
           </div>
@@ -1869,7 +1857,7 @@
         <div class="mt-3 rounded-xl bg-violet-50/90 border-2 border-violet-300 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-xs sm:text-sm font-extrabold text-violet-900">
-              🛡️ 類似考點通關測驗 / Similar-Point Drill ${rec.aiDrillPassed ? '— ✅ 已通過 Passed!' : '（答對才可繼續）'}
+              🛡️ 類似考點通關測驗 ${drill.model ? escapeHtml(drill.model) : ""} ${rec.aiDrillPassed ? '— ✅ 已通過 Passed!' : '（答對才可繼續）'}
             </span>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-violet-200/80 text-violet-900 font-semibold">
               ${escapeHtml(drill.pointZh || q.point.zh)} · ${escapeHtml(drill.pointEn || q.point.en)}
@@ -2719,10 +2707,12 @@
       const nextQ = currentIndex < list.length - 1 ? list[currentIndex + 1] : null;
 
       const hasPassage = (q.part === 6 || q.part === 7) && q.passageId;
+      const priorPane = container.querySelector('.reading-pane');
+      const priorTop = priorPane && priorPane.dataset.passage === q.passageId ? priorPane.scrollTop : 0;
       const bodyLayout = hasPassage
-        ? `<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-             <div class="lg:col-span-7 lg:max-h-[75vh] lg:overflow-y-auto pr-0.5">${renderPassage(q.passageId, q.id)}</div>
-             <div class="lg:col-span-5">${renderQuestionCard(q)}</div>
+        ? `<div class="reading-layout">
+             <div class="reading-pane" data-passage="${escapeHtml(q.passageId)}">${renderPassage(q.passageId, q.id)}</div>
+             <div class="reading-question">${renderQuestionCard(q)}</div>
            </div>`
         : `<div class="max-w-3xl mx-auto">${renderQuestionCard(q)}</div>`;
 
@@ -2746,6 +2736,7 @@
           </div>
         </div>
       `;
+      if (priorTop) container.querySelector('.reading-pane').scrollTop = priorTop;
       requestAnimationFrame(positionAllMonkeyCarets);
       refreshBuddyTarget();
     }
@@ -3767,7 +3758,34 @@
     const AI_CUSTOM_KEY_STORAGE = 'toeic_ken_gemini_key';
     const AI_MODEL_STORAGE = 'toeic_ken_gemini_model';
     let aiFocusQid = null;
-    let aiServerStatus = { hasServerKey: false, defaultModel: 'gemini-4-hydrogen' };
+    const defaultAiModel = 'gemini-3.5-flash-lite';
+    let aiServerStatus = { hasServerKey: false, defaultModel: defaultAiModel };
+    function normalizeModel(raw) {
+      const id = (raw||'').trim().replace(/^models\//,'');
+      return !id || id==='gemini-2.5-flash' ? defaultAiModel : id;
+    }
+    let activeModel=defaultAiModel;
+    try { activeModel=normalizeModel(localStorage.getItem(AI_MODEL_STORAGE)); } catch {}
+    function showModel() {
+      const select=document.getElementById('ai-model-select');
+      const custom=!Array.from(select.options).some(o=>o.value===activeModel);
+      select.value=custom?'__custom__':activeModel;
+      document.getElementById('ai-model-custom-wrap').classList.toggle('hidden',!custom);
+      if(custom) document.getElementById('ai-model-custom').value=activeModel;
+      document.getElementById('ai-model-status').textContent='聊天和下次類題使用 '+activeModel;
+    }
+    function chooseModel(raw) {
+      const id=normalizeModel(raw);
+      if (!raw.trim() || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(id)) {
+        document.getElementById('ai-model-status').textContent='請輸入有效的模型 ID';
+        return false;
+      }
+      activeModel=id;
+      try { localStorage.setItem(AI_MODEL_STORAGE,id); } catch {}
+      showModel();
+      return true;
+    }
+    showModel();
     let aiSending = false;
 
     function loadAiThreads() {
@@ -3887,27 +3905,12 @@
         }
       } catch (e) {}
       const statusEl = document.getElementById('ai-server-key-status');
-      const selectEl = document.getElementById('ai-model-select');
-      const customWrap = document.getElementById('ai-model-custom-wrap');
-      const customEl = document.getElementById('ai-model-custom');
       const keyEl = document.getElementById('ai-custom-key');
       if (statusEl) {
         statusEl.textContent = aiServerStatus.hasServerKey ? '✅ 已設定 GEMINI_API_KEY' : '⚠️ 未設定（可填下方暫用 Key）';
         statusEl.className = aiServerStatus.hasServerKey ? 'font-bold text-emerald-700' : 'font-bold text-amber-700';
       }
       try {
-        const savedModel = localStorage.getItem(AI_MODEL_STORAGE) || aiServerStatus.defaultModel || 'gemini-4-hydrogen';
-        if (selectEl) {
-          const hasPreset = Array.from(selectEl.options).some(opt => opt.value === savedModel && opt.value !== '__custom__');
-          if (hasPreset) {
-            selectEl.value = savedModel;
-            if (customWrap) customWrap.classList.add('hidden');
-          } else {
-            selectEl.value = '__custom__';
-            if (customWrap) customWrap.classList.remove('hidden');
-            if (customEl) customEl.value = savedModel;
-          }
-        }
         const savedKey = localStorage.getItem(AI_CUSTOM_KEY_STORAGE);
         if (keyEl && savedKey) keyEl.value = savedKey;
         const levelEl = document.getElementById('ai-thinking-level');
@@ -3991,13 +3994,10 @@
       });
 
       let customApiKey = '';
-      let model = 'gemini-4-hydrogen';
+      const model = activeModel;
       let thinkingLevel = 'low';
       try {
         customApiKey = localStorage.getItem(AI_CUSTOM_KEY_STORAGE) || document.getElementById('ai-custom-key')?.value.trim() || '';
-        const selVal = document.getElementById('ai-model-select')?.value;
-        const uiModel = selVal === '__custom__' ? document.getElementById('ai-model-custom')?.value.trim() : selVal;
-        model = localStorage.getItem(AI_MODEL_STORAGE) || uiModel || 'gemini-4-hydrogen';
         thinkingLevel = localStorage.getItem('toeic_ken_thinking_level') || document.getElementById('ai-thinking-level')?.value || 'low';
       } catch (e) {}
 
@@ -4088,22 +4088,25 @@
       const wrap = document.getElementById('ai-model-custom-wrap');
       if (wrap) wrap.classList.toggle('hidden', e.target.value !== '__custom__');
       if (e.target.value !== '__custom__') {
-        try { localStorage.setItem(AI_MODEL_STORAGE, e.target.value); } catch (err) {}
+        chooseModel(e.target.value);
       }
     });
     document.getElementById('btn-ai-save-settings').addEventListener('click', () => {
       const k = document.getElementById('ai-custom-key').value.trim();
       const selVal = document.getElementById('ai-model-select').value;
-      const m = (selVal === '__custom__' ? document.getElementById('ai-model-custom').value.trim() : selVal) || 'gemini-4-hydrogen';
+      if (!chooseModel(selVal==='__custom__' ? document.getElementById('ai-model-custom').value : selVal)) return;
+      const m=activeModel;
       const lv = document.getElementById('ai-thinking-level').value || 'low';
       try {
         if (k) localStorage.setItem(AI_CUSTOM_KEY_STORAGE, k);
         else localStorage.removeItem(AI_CUSTOM_KEY_STORAGE);
-        localStorage.setItem(AI_MODEL_STORAGE, m);
         localStorage.setItem('toeic_ken_thinking_level', lv);
       } catch (e) {}
       document.getElementById('ai-settings-panel').classList.add('hidden');
       showCheerToast('⚙️', `已切換為 ${m}！`, 'Saved Gemini settings');
+      if (aiDrillRuntime[aiFocusQid]?.error && getRecord(aiFocusQid).phase==='awaiting_retry') {
+        triggerAiDrill(aiFocusQid,true);
+      }
     });
     document.getElementById('btn-ai-clear').addEventListener('click', () => {
       saveCurrentAiMessages([]);
