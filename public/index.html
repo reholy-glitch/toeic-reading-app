@@ -722,6 +722,7 @@
     .word-fight .foe{color:#f8ce66;text-align:center;letter-spacing:1px;overflow-wrap:anywhere}
     .word-fight .foe{background:linear-gradient(#955be6 0 46%,#392267 46%);padding:1px 11px 3px;box-shadow:4px 0 #59388c,-4px 0 #59388c,0 3px #100d23;text-shadow:1px 1px #190e3d}
     .rival{width:88px;height:88px;display:block;image-rendering:pixelated;pointer-events:none;flex:none}
+    .word-fight .rival[data-down="0"]{pointer-events:auto;cursor:pointer}
     .challenger{position:absolute;bottom:5px;right:3%;z-index:1;color:#fcd34d;font:bold 13px monospace;display:flex;align-items:center;flex-direction:column-reverse}
     .challenger .rival{width:118px;height:118px;scale:-1 1}
     .challenger.left-side{left:3%;right:auto}
@@ -2311,7 +2312,7 @@
       if (!rect.width || !rect.height) return;
       const avoid = (typing || node.parentElement).getBoundingClientRect();
       const rival=typing?.previousElementSibling?.querySelector('.challenger');
-      if (rival) rival.classList.toggle('left-side',rect.x>avoid.left+avoid.width/2);
+      if (rival) Rivals.swapSide(rival,rect.x>avoid.left+avoid.width/2);
       const key = [activeTestId, qid, option, !!typing, window.visualViewport?.height, innerWidth, rect.x, rect.y, rect.width, rect.height, avoid.width, avoid.height].join('/');
       if (kind === 'focus' && key === buddyLastPosition) return;
       buddyLastPosition = key;
@@ -2621,6 +2622,7 @@
         saveState();
         render();
         trackBuddy(q.id, 'unlock');
+        Rivals.react(q.id,'Combo');
         return;
       }
 

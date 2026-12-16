@@ -148,11 +148,11 @@ const Battle = (() => {
   function refreshHp(q,rt){
     const el=document.getElementById('fight-'+q.id);
     const label=document.querySelector('#typing-arena-'+q.id+' .challenger small');
-    if(label)label.textContent='HP '+hp(rt);
+    if(label)label.textContent=Rivals.opponent(q.id).zh+' · HP '+hp(rt);
     if(el)el.querySelector('progress').value=el.querySelector('b').textContent=hp(rt);
   }
   function type(q,rt,ok) {
-    Rivals.react(q.id,ok ? (rt.combo%8===0?'Hop':'Hurt') : 'Attack');
+    Rivals.react(q.id,ok ? (rt.combo%8===0?'Combo':'Hurt') : 'Counter');
     learn();
     if (rt.cursor===rt.chars.length && !rt.wrongCount) stats.flags |= 32;
     const el = document.getElementById('fight-'+q.id);

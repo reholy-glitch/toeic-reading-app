@@ -18,20 +18,25 @@ for number in range(1,152):
     clips = {}
     tiles = []
     y = width = 0
-    for action in ["Idle","Hurt","Attack","Hop","Charge","Faint"]:
-        name = action
-        if not (folder / f"{name}-Anim.png").exists():
-            name = "Walk" if action == "Idle" else "Hurt"
+    # Keep the actual animation repertoire of each species. A few have no idle strip.
+    available = {f.name[:-9] for f in folder.glob("*-Anim.png")}
+    for action in sorted(available | {"Idle"}):
+        name = action if action in available else "Walk"
         anim = xml.find(f".//Anim[Name='{name}']")
         w,h = [int(anim.findtext(k)) for k in ("FrameWidth","FrameHeight")]
         durations = [int(n.text) for n in anim.findall("Durations/Duration")]
         src = Image.open(folder / f"{name}-Anim.png").convert("RGBA")
-        row = 1 if src.height >= h*8 else 0
+        row = (2 if action == "Walk" else 1) if src.height >= h*8 else 0
         frames = [src.crop((i*w,row*h,(i+1)*w,(row+1)*h)) for i in range(len(durations))]
         bounds = [f.getbbox() for f in frames if f.getbbox()]
         box = tuple(fn(b[i] for b in bounds) for i,fn in enumerate((min,min,max,max)))
         fw,fh = box[2]-box[0],box[3]-box[1]
-        clips[action] = [y,fw,fh,durations]
+        hit = int(anim.findtext("HitFrame", "-1"))
+        clips[action] = [y,fw,fh,durations,hit]
+        # Wide attack arcs include extensive transparent travel. Keep per-frame
+        # bounds so the renderer can move the actor without shrinking its body.
+        if fw > max(b[2]-b[0] for b in bounds)*1.18 or fh > max(b[3]-b[1] for b in bounds)*1.18:
+            clips[action].append([[l-box[0],t-box[1],r-l,b-t] for l,t,r,b in bounds])
         for i,frame in enumerate(frames):
             tiles.append((frame.crop(box),(i*fw,y)))
         width=max(width,fw*len(frames))
