@@ -718,9 +718,19 @@
     .word-fight progress{width:100%;height:9px;accent-color:#5be7bc}
     .word-fight summary{color:#c2beff;cursor:pointer}
     .word-fight details[open]{flex-basis:100%}
-    #pixel-buddy{position:fixed;width:160px;height:160px;z-index:28;touch-action:none;cursor:grab;image-rendering:pixelated;clip-path:circle(25%);filter:drop-shadow(0 3px 2px #17113655)}
+    .buddy-track{height:142px;position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#181e32,#33405a);box-shadow:inset 0 -4px #86bdae}
+    .buddy-track:before,.buddy-track:after{content:"";position:absolute;inset:0;pointer-events:none}
+    .buddy-track:before{background:radial-gradient(circle at 23% 37%,#dffaff 1px,transparent 1.5px) 0 0/83px 63px,radial-gradient(circle at 62% 28%,#ffda76 1px,transparent 1.5px) 0 0/119px 97px}
+    .buddy-track:after{top:auto;height:37%;bottom:4px;background:linear-gradient(90deg,#222d43 18%,transparent 18% 22%,#222d43 22% 35%,transparent 35% 40%,#222d43 40% 75%,transparent 75% 81%,#222d43 81%) 0 0/127px 100%;clip-path:polygon(0 55%,9% 55%,9% 22%,17% 22%,17% 64%,30% 64%,30% 40%,42% 40%,42% 70%,57% 70%,57% 29%,66% 29%,66% 57%,77% 57%,77% 12%,84% 12%,84% 50%,100% 50%,100% 100%,0 100%)}
+    @media(max-width:549px),(max-height:349px){.buddy-track{height:90px}}
+    @media(max-width:1023px),(max-height:640px){
+      body > header.sticky{position:relative}
+      .buddy-answers{margin-left:88px}
+    }
+    @media(max-width:549px){.buddy-answers{margin-left:65px}}
+    #pixel-buddy{position:fixed;z-index:28;touch-action:none;cursor:grab;image-rendering:pixelated;filter:drop-shadow(0 3px 2px #17113655)}
     #pixel-buddy:active{cursor:grabbing}
-    @media(max-width:640px){#pixel-buddy{width:112px;height:112px}}
+
     #word-result{position:fixed;bottom:12%;left:50%;translate:-50% 0;z-index:45;pointer-events:none;background:#191835;color:#ffde78;padding:12px 18px;border:2px solid #ffce65;border-radius:12px;width:max-content;max-width:90vw;font-weight:800}
     .strike{pointer-events:none;position:fixed;z-index:32;background:#ffcd35;transform-origin:0 50%;clip-path:polygon(0 50%,36% 10%,32% 44%,71% 0,66% 39%,100% 50%,60% 70%,61% 43%,24% 98%,28% 57%)}
   </style>
@@ -2118,6 +2128,64 @@
       }
     }
 
+    // Keep a logical target, not a DOM node: render() replaces the entire card.
+    let buddyTarget = null;
+    let buddyFrame = 0;
+    let buddyLastPosition = '';
+    function trackBuddy(qid, kind, option = null) {
+      buddyTarget = { qid, option, test: activeTestId };
+      const typing = !option && document.getElementById(`typing-text-${qid}`);
+      const rt = typing && typingRuntime[qid];
+      const idx = rt ? Math.max(0, Math.min(rt.cursor - Number(kind === 'error'), rt.chars.length - 1)) : 0;
+      const node = typing
+        ? typing.querySelector(`[data-char-idx="${idx}"]`)
+        : document.querySelector(`.opt-btn[data-qid="${qid}"]${option ? `[data-opt="${option}"]` : ''}`);
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const avoid = (typing || node.parentElement).getBoundingClientRect();
+      const key = [activeTestId, qid, option, !!typing, window.visualViewport?.height, innerWidth, rect.x, rect.y, rect.width, rect.height, avoid.width, avoid.height].join('/');
+      if (kind === 'focus' && key === buddyLastPosition) return;
+      buddyLastPosition = key;
+      Buddy.follow(qid, kind, { ...rect.toJSON(), avoid });
+    }
+
+    function refreshBuddyTarget() {
+      if (buddyFrame) return;
+      buddyFrame = requestAnimationFrame(() => {
+        buddyFrame = 0;
+        const target = buddyTarget?.test === activeTestId ? buddyTarget : null;
+        if (state.mode === 'list' && !target) return;
+        const id = state.mode === 'list' ? target.qid : state.currentId;
+        trackBuddy(id, 'focus', target?.qid === id ? target.option : null);
+      });
+    }
+
+    const buddyArea = document.getElementById('app-container');
+    for (const event of ['pointerover', 'pointerdown', 'focusin']) {
+      buddyArea.addEventListener(event, e => {
+        const btn = e.target.closest('.opt-btn:enabled');
+        if (btn) {
+          if (event === 'pointerover' && btn.contains(e.relatedTarget)) return;
+          const id = Number(btn.dataset.qid);
+          const same = buddyTarget?.qid === id && buddyTarget.option === btn.dataset.opt;
+          trackBuddy(id, same && event !== 'pointerover' ? 'focus' : 'hover', btn.dataset.opt);
+        } else if (event !== 'pointerover') {
+          const arena = e.target.closest('.mt-stage');
+          if (arena) trackBuddy(Number(arena.id.split('-').pop()), 'focus');
+        }
+      });
+    }
+    window.addEventListener('scroll', refreshBuddyTarget, { capture: true, passive: true });
+    window.addEventListener('resize', refreshBuddyTarget);
+    window.visualViewport?.addEventListener('resize', refreshBuddyTarget);
+    window.visualViewport?.addEventListener('scroll', refreshBuddyTarget);
+    new ResizeObserver(refreshBuddyTarget).observe(buddyArea);
+    new ResizeObserver(() => {
+      buddyLastPosition = '';
+      refreshBuddyTarget();
+    }).observe(document.getElementById('ai-tutor-drawer'));
+
     function positionAllMonkeyCarets() {
       if (!state.typingMode) return;
       document.querySelectorAll('[id^="typing-text-"]').forEach(el => {
@@ -2210,6 +2278,7 @@
             <div id="typing-bar-${q.id}" class="bg-[#e2b714] h-1 transition-all duration-150" style="width: ${pct}%"></div>
           </div>
 
+          ${state.pikaInPokeball || state.mode !== 'focus' ? '' : '<div class="buddy-track" aria-hidden="true"></div>'}
           <div id="typing-text-${q.id}" class="mt-words-box py-1 break-words">
             ${renderTypingTextSpans(rt)}
           </div>
@@ -2329,6 +2398,7 @@
       }
       playTypingSound('hit');
       updateTypingArenaDOM(q, false);
+      trackBuddy(q.id, 'backspace');
     }
 
     function handleTypingChar(q, ch) {
@@ -2383,6 +2453,7 @@
         });
         saveState();
         render();
+        trackBuddy(q.id, 'unlock');
         return;
       }
 
@@ -2398,6 +2469,7 @@
         playTypingSound('error');
         updateTypingArenaDOM(q, true);
       }
+      trackBuddy(q.id, isMatch ? 'type' : 'error');
     }
 
     function renderQuestionCard(q) {
@@ -2480,10 +2552,10 @@
           </div>
           <p class="text-base sm:text-lg text-slate-900 font-medium leading-relaxed mb-5 ${state.typingMode && !rec.solved && !isLockedForCooldownOrDefer && !isTypingUnlocked(q.id) ? 'hidden' : ''}">${formatStem(q)}</p>
           ${Battle.card(q,rec)}
-          ${state.pikaInPokeball && (!state.typingMode || rec.solved || isLockedForCooldownOrDefer) ? '<div class="mb-3 text-sm text-rose-600">🔴 皮卡丘治療中 · 答對即可恢復</div>' : ''}
+          ${state.pikaInPokeball && (!state.typingMode || rec.solved || isLockedForCooldownOrDefer) ? '<div class="buddy-answers mb-3 text-sm text-rose-600">🔴 皮卡丘治療中 · 答對即可恢復</div>' : ''}
           ${renderTypingArena(q, rec)}
           ${renderDiagnosticGate(q, rec)}
-          <div class="grid grid-cols-1 ${q.part === 7 ? '' : 'sm:grid-cols-2'} gap-2.5">${optionsHtml}</div>
+          <div class="buddy-answers grid grid-cols-1 ${q.part === 7 ? '' : 'sm:grid-cols-2'} gap-2.5">${optionsHtml}</div>
           ${renderFeedback(q)}
         </div>
       `;
@@ -2563,6 +2635,7 @@
         </div>
       `;
       requestAnimationFrame(positionAllMonkeyCarets);
+      refreshBuddyTarget();
     }
 
     window.addEventListener('resize', () => requestAnimationFrame(positionAllMonkeyCarets));
@@ -2633,6 +2706,7 @@
       if (rec.solved || rec.phase === 'cooldown' || rec.phase === 'awaiting_retry') return;
       if (rec.phase === 'retry_active' && (q.part === 5 || q.part === 6) && !rec.diagPassed) return;
 
+
       if (origOpt === q.answer) {
         const wasComeback = rec.wrongAttempts.length > 0;
         state.records[qid] = {
@@ -2660,6 +2734,7 @@
         const full = Battle.win(q);
         saveState();
         render();
+        trackBuddy(qid, 'select', origOpt);
         if (wasInBall) triggerPokeballHealRelease();
         else {
           Buddy.strike(q,full);
@@ -2719,6 +2794,7 @@
         saveState();
         render();
         startCooldown(qid);
+        trackBuddy(qid, 'select', origOpt);
         Buddy.play('Hurt',500);
         playPikachuSound('punish');
       }
