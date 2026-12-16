@@ -711,7 +711,25 @@
     </form>
   </aside>
 
+  <style>
+    .word-fight{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#181933;color:#f5f1ff;padding:10px 14px;border-radius:12px;margin-bottom:14px;font:600 12px/1.55 monospace;box-shadow:inset 0 -3px #090d23}
+    .word-fight .foe{color:#f8ce66;text-align:center;letter-spacing:1px;overflow-wrap:anywhere}
+    .word-fight .foe{background:linear-gradient(#955be6 0 46%,#392267 46%);padding:1px 11px 3px;box-shadow:4px 0 #59388c,-4px 0 #59388c,0 3px #100d23;text-shadow:1px 1px #190e3d}
+    .word-fight progress{width:100%;height:9px;accent-color:#5be7bc}
+    .word-fight summary{color:#c2beff;cursor:pointer}
+    .word-fight details[open]{flex-basis:100%}
+    #pixel-buddy{position:fixed;width:160px;height:160px;z-index:28;touch-action:none;cursor:grab;image-rendering:pixelated;clip-path:circle(25%);filter:drop-shadow(0 3px 2px #17113655)}
+    #pixel-buddy:active{cursor:grabbing}
+    @media(max-width:640px){#pixel-buddy{width:112px;height:112px}}
+    #word-result{position:fixed;bottom:12%;left:50%;translate:-50% 0;z-index:45;pointer-events:none;background:#191835;color:#ffde78;padding:12px 18px;border:2px solid #ffce65;border-radius:12px;width:max-content;max-width:90vw;font-weight:800}
+    .strike{pointer-events:none;position:fixed;z-index:32;background:#ffcd35;transform-origin:0 50%;clip-path:polygon(0 50%,36% 10%,32% 44%,71% 0,66% 39%,100% 50%,60% 70%,61% 43%,24% 98%,28% 57%)}
+  </style>
+  <footer style="text-align:center;font-size:11px;color:#64748b;padding:12px">Sprite © CHUNSOFT · <a href="https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0025">PMDCollab SpriteCollab</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
+  <canvas hidden id="pixel-buddy" width="80" height="80" aria-label="皮卡丘，拖曳可移動"></canvas>
+  <div hidden role="status" id="word-result"></div>
+  <script src="/battle.js"></script>
   <script>
+    let pikaGlobalCharge = 0;
     const TEST_BANKS = {
       test2: { id: 'test2', label: 'TEST 2', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3', loaded: false },
       test3: { id: 'test3', label: 'TEST 3', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3_test3', loaded: false }
@@ -1018,6 +1036,7 @@
     }
 
     function loadTestState(testId) {
+      Battle.restore();
       state.records = {};
       state.retryQueue = [];
       state.streak = 0;
@@ -1060,7 +1079,8 @@
             if (typeof bestParsed.uiState.bestWpm === 'number') state.bestWpm = bestParsed.uiState.bestWpm;
             if (typeof bestParsed.uiState.maxCombo === 'number') state.maxCombo = bestParsed.uiState.maxCombo;
             if (typeof bestParsed.uiState.pikaInPokeball === 'boolean') state.pikaInPokeball = bestParsed.uiState.pikaInPokeball;
-            if (typeof bestParsed.uiState.uiZoom === 'number') applyUiZoom(bestParsed.uiState.uiZoom, false);
+            Battle.restore(bestParsed.uiState.battle);
+              if (typeof bestParsed.uiState.uiZoom === 'number') applyUiZoom(bestParsed.uiState.uiZoom, false);
           }
           if (migratedFromLegacy) {
             localStorage.setItem(primaryKey, JSON.stringify(bestParsed));
@@ -1103,6 +1123,7 @@
           bestWpm: state.bestWpm,
           maxCombo: state.maxCombo,
           pikaInPokeball: state.pikaInPokeball,
+          battle: Battle.snapshot(),
           uiZoom: state.uiZoom
         }
       };
@@ -1162,6 +1183,7 @@
               if (typeof cloudData.uiState.bestWpm === 'number') state.bestWpm = cloudData.uiState.bestWpm;
               if (typeof cloudData.uiState.maxCombo === 'number') state.maxCombo = cloudData.uiState.maxCombo;
               if (typeof cloudData.uiState.pikaInPokeball === 'boolean') state.pikaInPokeball = cloudData.uiState.pikaInPokeball;
+              Battle.restore(cloudData.uiState.battle);
               if (typeof cloudData.uiState.uiZoom === 'number') applyUiZoom(cloudData.uiState.uiZoom, false);
             }
             document.getElementById('btn-toggle-mode').textContent =
@@ -1173,7 +1195,7 @@
                 retryQueue: state.retryQueue,
                 streak: state.streak,
                 bestStreak: state.bestStreak,
-                uiState: { filter: state.filter, mode: state.mode, currentId: state.currentId }
+                uiState: { ...cloudData.uiState, filter: state.filter, mode: state.mode, currentId: state.currentId }
               }));
             } catch (e) {}
           }
@@ -1955,164 +1977,7 @@
       return Boolean(getTypingRuntime(q).unlocked);
     }
 
-    const PIKA_NORMAL_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/25.gif';
-    const PIKA_SHINY_GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/shiny/25.gif';
-    const PIKA_GMAX_IMG = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10199.png';
     const POKEBALL_IMG = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
-    let pikaGlobalCharge = 0; // 0 ~ 100
-    let pikaCanvasRaf = null;
-
-    function runPikachuLightningCanvas(mode = 'thunder', intensity = 1) {
-      const canvas = document.getElementById('pika-fx-canvas');
-      if (!canvas) return;
-      if (pikaCanvasRaf) cancelAnimationFrame(pikaCanvasRaf);
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const isPunish = mode === 'punish';
-      const primaryColor = isPunish ? '#f43f5e' : (intensity >= 2 ? '#f472b6' : '#fde047');
-      const secondaryColor = isPunish ? '#991b1b' : '#38bdf8';
-
-      // 分形閃電產生器 (Midpoint Displacement + 分岔)
-      function buildBolt(x1, y1, x2, y2, displace, branches = []) {
-        if (displace < 4) {
-          return [[x1, y1, x2, y2]];
-        }
-        const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * displace;
-        const my = (y1 + y2) / 2 + (Math.random() - 0.5) * displace * 0.6;
-        if (displace > 22 && Math.random() < 0.38) {
-          const bx = mx + (Math.random() - 0.5) * displace * 2.1;
-          const by = my + Math.abs(y2 - y1) * 0.28 + Math.random() * 80;
-          branches.push(...buildBolt(mx, my, bx, by, displace * 0.55, []));
-        }
-        return [
-          ...buildBolt(x1, y1, mx, my, displace / 1.85, branches),
-          ...buildBolt(mx, my, x2, y2, displace / 1.85, branches),
-          ...branches
-        ];
-      }
-
-      // 爆射電火花粒子與衝擊波
-      const cx = W / 2;
-      const cy = H / 2;
-      const sparkCount = isPunish ? 75 : (intensity >= 2 ? 120 : 80);
-      const sparks = Array.from({ length: sparkCount }, () => {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 4 + Math.random() * (intensity >= 2 ? 18 : 13);
-        return {
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1,
-          decay: 0.015 + Math.random() * 0.02,
-          size: 2 + Math.random() * 3.5,
-          color: Math.random() < 0.3 ? secondaryColor : primaryColor
-        };
-      });
-      const rings = [
-        { r: 20, maxR: Math.max(W, H) * 0.55, alpha: 0.9, width: 8, color: primaryColor },
-        { r: 10, maxR: Math.max(W, H) * 0.42, alpha: 0.7, width: 5, color: '#ffffff' }
-      ];
-
-      const startAt = performance.now();
-      const duration = 1650;
-
-      function frame(now) {
-        const elapsed = now - startAt;
-        const t = Math.min(1, elapsed / duration);
-        ctx.clearRect(0, 0, W, H);
-
-        // 衝擊波圓環
-        for (const ring of rings) {
-          ring.r += (ring.maxR - ring.r) * 0.11;
-          ring.alpha *= 0.93;
-          if (ring.alpha > 0.02) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(cx, cy, ring.r, 0, Math.PI * 2);
-            ctx.strokeStyle = ring.color;
-            ctx.globalAlpha = ring.alpha;
-            ctx.lineWidth = ring.width * (1 - t * 0.6);
-            ctx.shadowBlur = 24;
-            ctx.shadowColor = ring.color;
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
-
-        // 前 950ms 狂劈分形閃電
-        if (elapsed < 950) {
-          const boltCount = isPunish ? 3 : (intensity >= 2 ? 6 : 4);
-          const fade = 1 - elapsed / 950;
-          for (let b = 0; b < boltCount; b++) {
-            const sx = b % 2 === 0 ? Math.random() * W : cx + (Math.random() - 0.5) * 260;
-            const sy = b < 2 ? 0 : cy;
-            const ex = b < 2 ? cx + (Math.random() - 0.5) * 180 : Math.random() * W;
-            const ey = b < 2 ? cy + (Math.random() - 0.5) * 120 : H;
-            const segs = buildBolt(sx, sy, ex, ey, 110);
-
-            ctx.save();
-            ctx.globalAlpha = fade * (0.65 + Math.random() * 0.35);
-            ctx.lineCap = 'round';
-            // 外層霓虹發光
-            ctx.strokeStyle = b % 2 === 0 ? primaryColor : secondaryColor;
-            ctx.lineWidth = intensity >= 2 ? 7 : 5;
-            ctx.shadowBlur = 26;
-            ctx.shadowColor = primaryColor;
-            ctx.beginPath();
-            for (const [x1, y1, x2, y2] of segs) {
-              ctx.moveTo(x1, y1);
-              ctx.lineTo(x2, y2);
-            }
-            ctx.stroke();
-            // 內層極亮白色核心
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2;
-            ctx.shadowBlur = 8;
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
-
-        // 爆射電火花
-        for (const s of sparks) {
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vx *= 0.96;
-          s.vy = s.vy * 0.96 + 0.14;
-          s.life -= s.decay;
-          if (s.life > 0) {
-            ctx.save();
-            ctx.globalAlpha = s.life;
-            ctx.strokeStyle = s.color;
-            ctx.lineWidth = s.size;
-            ctx.shadowBlur = 12;
-            ctx.shadowColor = s.color;
-            ctx.beginPath();
-            ctx.moveTo(s.x, s.y);
-            ctx.lineTo(s.x - s.vx * 1.8, s.y - s.vy * 1.8);
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
-
-        if (elapsed < duration) {
-          pikaCanvasRaf = requestAnimationFrame(frame);
-        } else {
-          ctx.clearRect(0, 0, W, H);
-          pikaCanvasRaf = null;
-        }
-      }
-
-      pikaCanvasRaf = requestAnimationFrame(frame);
-    }
 
     function playPikachuSound(kind) {
       if (!state.typingSound) return;
@@ -2154,82 +2019,9 @@
     }
 
     function getPikaTier(charge) {
-      if (charge >= 90) return { label: '⚡⚡⚡ 超極巨萬雷 MAX!', sub: 'G-MAX VOLT CRASH READY', img: PIKA_GMAX_IMG, color: 'from-amber-300 via-yellow-400 to-rose-500' };
-      if (charge >= 50) return { label: '⚡⚡ 閃光十萬伏特蓄力中', sub: 'SHINY THUNDERBOLT CHARGING', img: PIKA_SHINY_GIF, color: 'from-yellow-400 to-amber-500' };
-      return { label: '⚡ 靜電蓄能中', sub: 'CHARGING...', img: PIKA_NORMAL_GIF, color: 'from-yellow-300 to-yellow-500' };
-    }
-
-    function triggerPikachuAttack(charge) {
-      const overlay = document.getElementById('pika-fx-overlay');
-      if (!overlay) return;
-      const isMax = charge >= 90;
-      const isMid = charge >= 45;
-      const moveName = isMax
-        ? '⚡⚡⚡ 超極巨皮卡丘「超極巨萬雷轟頂 / G-MAX VOLT CRASH」!'
-        : (isMid ? '⚡⚡ 皮卡丘使出了「十萬伏特 / THUNDERBOLT」!' : '⚡ 皮卡丘使出了「電擊 / THUNDER SHOCK」!');
-      const imgSrc = isMax ? PIKA_GMAX_IMG : (isMid ? PIKA_SHINY_GIF : PIKA_NORMAL_GIF);
-
-      playPikachuSound('thunder');
-      overlay.innerHTML = `
-        <canvas id="pika-fx-canvas" class="absolute inset-0 w-full h-full"></canvas>
-        <div class="pika-bolt-flash absolute inset-0 ${isMax ? 'bg-yellow-300/30' : 'bg-amber-300/20'}"></div>
-        <div class="pika-banner-anim relative flex flex-col sm:flex-row items-center gap-5 px-8 py-6 rounded-3xl bg-slate-950/90 backdrop-blur-md border-2 ${isMax ? 'border-yellow-300 shadow-[0_0_70px_rgba(250,204,21,0.9)]' : 'border-amber-400 shadow-[0_0_45px_rgba(251,191,36,0.6)]'} text-white max-w-[92vw]">
-          <img src="${imgSrc}" alt="Pikachu" class="pika-hero-zoom w-40 h-40 sm:w-48 sm:h-48 object-contain drop-shadow-[0_0_26px_rgba(250,204,21,0.95)]" />
-          <div class="text-center sm:text-left space-y-1.5">
-            <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-yellow-400 text-slate-950">SUPER EFFECTIVE · ${Math.round(charge)}% VOLT</div>
-            <div class="text-lg sm:text-2xl font-extrabold text-yellow-300 leading-snug">${moveName}</div>
-            <div class="text-xs sm:text-sm text-slate-300">能量全開釋放！繼續連擊累積下一發大招！</div>
-          </div>
-        </div>
-      `;
-      overlay.classList.remove('hidden');
-      runPikachuLightningCanvas('thunder', isMax ? 2 : 1);
-      if (typeof confetti === 'function') {
-        try {
-          confetti({ particleCount: isMax ? 95 : 50, spread: 95, colors: ['#fde047', '#facc15', '#f97316', '#38bdf8', '#f472b6'], origin: { y: 0.6 }, disableForReducedMotion: true });
-        } catch (e) {}
-      }
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-        overlay.innerHTML = '';
-      }, 2200);
-    }
-
-    function triggerPikachuPunish() {
-      pikaGlobalCharge = 0;
-      state.pikaInPokeball = true;
-      saveState();
-      playPikachuSound('punish');
-      const appEl = document.getElementById('app-container');
-      if (appEl) {
-        appEl.classList.remove('pika-punish-shake');
-        void appEl.offsetWidth;
-        appEl.classList.add('pika-punish-shake');
-      }
-      const overlay = document.getElementById('pika-fx-overlay');
-      if (!overlay) return;
-      overlay.innerHTML = `
-        <canvas id="pika-fx-canvas" class="absolute inset-0 w-full h-full"></canvas>
-        <div class="pika-bolt-flash absolute inset-0 bg-rose-600/35"></div>
-        <div class="pika-banner-anim relative flex flex-col sm:flex-row items-center gap-5 px-8 py-6 rounded-3xl bg-rose-950/95 backdrop-blur-md border-2 border-rose-400 shadow-[0_0_65px_rgba(244,63,94,0.85)] text-white max-w-[92vw]">
-          <div class="relative shrink-0 flex items-center justify-center w-36 h-36">
-            <img src="${PIKA_NORMAL_GIF}" alt="Pikachu" class="w-28 h-28 object-contain grayscale opacity-40 scale-75" />
-            <img src="${POKEBALL_IMG}" alt="Pokeball" class="pokeball-wobble absolute bottom-2 right-2 w-16 h-16 object-contain drop-shadow-[0_0_16px_rgba(244,63,94,0.9)]" />
-          </div>
-          <div class="text-center sm:text-left space-y-1.5">
-            <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-500 text-white">CAPTURED · POKÉMON CENTER</div>
-            <div class="text-lg sm:text-2xl font-extrabold text-rose-200 leading-snug">🔴 答錯懲罰！皮卡丘已被收進精靈球！</div>
-            <div class="text-xs sm:text-sm text-rose-200/90">已送往寶可夢中心恢復檯治療 · 答對一題即可康復出球！</div>
-          </div>
-        </div>
-      `;
-      overlay.classList.remove('hidden');
-      runPikachuLightningCanvas('punish', 1);
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-        overlay.innerHTML = '';
-        render();
-      }, 1750);
+      if (charge >= 100) return { label: '⚡⚡⚡ 滿電！答對釋放大招', sub: 'G-MAX VOLT CRASH READY', color: 'from-amber-300 via-yellow-400 to-rose-500' };
+      if (charge >= 50) return { label: '⚡⚡ 十萬伏特蓄力中', sub: 'SHINY THUNDERBOLT CHARGING', color: 'from-yellow-400 to-amber-500' };
+      return { label: '⚡ 靜電蓄能中', sub: 'CHARGING...', color: 'from-yellow-300 to-yellow-500' };
     }
 
     function playHealJingle() {
@@ -2263,95 +2055,7 @@
 
     function triggerPokeballHealRelease() {
       playHealJingle();
-      const overlay = document.getElementById('pika-fx-overlay');
-      if (!overlay) return;
-      overlay.innerHTML = `
-        <canvas id="pika-fx-canvas" class="absolute inset-0 w-full h-full"></canvas>
-        <div class="pika-bolt-flash absolute inset-0 bg-emerald-400/25"></div>
-        <div class="pika-banner-anim relative flex flex-col sm:flex-row items-center gap-5 px-8 py-6 rounded-3xl bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-950 backdrop-blur-md border-2 border-emerald-400 shadow-[0_0_70px_rgba(16,185,129,0.85)] text-white max-w-[92vw]">
-          <div class="relative shrink-0">
-            <img src="${PIKA_NORMAL_GIF}" alt="Pikachu Healed" class="pika-hero-zoom w-40 h-40 object-contain drop-shadow-[0_0_26px_rgba(52,211,153,0.95)]" />
-            <img src="${POKEBALL_IMG}" alt="Pokeball" class="absolute -bottom-1 -right-1 w-10 h-10 object-contain opacity-85" />
-          </div>
-          <div class="text-center sm:text-left space-y-1.5">
-            <div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500 text-slate-950">POKÉMON CENTER · RECOVERED</div>
-            <div class="text-xl sm:text-2xl font-black text-emerald-300 leading-snug">✨ 叮叮叮咚！皮卡丘完全康復出球！</div>
-            <div class="text-xs sm:text-sm text-emerald-100/90">答對問題治癒成功 · 皮卡丘已回到身邊陪你繼續充電！</div>
-          </div>
-        </div>
-      `;
-      overlay.classList.remove('hidden');
-      runPikachuLightningCanvas('mid', 65);
-      try {
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 55, spread: 80, origin: { y: 0.55 }, colors: ['#34d399', '#facc15', '#ffffff'] });
-        }
-      } catch (e) {}
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-        overlay.innerHTML = '';
-      }, 2100);
-    }
-
-    function renderPokemonCenterDesk(q, rec) {
-      const isHealing = state.pikaInPokeball || (rec && (rec.phase === 'cooldown' || (rec.phase === 'awaiting_retry' && !rec.aiDrillPassed)));
-      if (isHealing) {
-        return `
-          <div class="mb-5 rounded-2xl border-2 border-rose-300 bg-gradient-to-r from-rose-50 via-white to-pink-50 p-4 shadow-sm">
-            <div class="flex flex-col sm:flex-row items-center gap-4">
-              <!-- Pokémon Center Healing Machine / Desk -->
-              <div class="relative shrink-0 w-36 h-24 rounded-2xl bg-gradient-to-b from-slate-100 to-slate-200 border-2 border-rose-300 shadow-inner flex flex-col items-center justify-center px-3 py-2">
-                <div class="flex items-center gap-1.5 mb-1.5">
-                  <span class="heal-lamp-pulse w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
-                  <span class="text-[10px] font-black tracking-widest text-rose-600 uppercase">POKÉ CENTER</span>
-                  <span class="heal-lamp-pulse w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
-                </div>
-                <div class="flex items-center justify-center gap-2 bg-slate-800/90 rounded-xl px-3 py-1.5 border border-slate-600 shadow-inner">
-                  <img src="${POKEBALL_IMG}" alt="Pikachu in Pokeball" class="pokeball-wobble w-9 h-9 object-contain drop-shadow-[0_0_8px_rgba(244,63,94,0.85)]" />
-                  <span class="w-6 h-6 rounded-full border border-slate-600 bg-slate-700/60"></span>
-                  <span class="w-6 h-6 rounded-full border border-slate-600 bg-slate-700/60"></span>
-                </div>
-              </div>
-              <div class="flex-1 min-w-0 text-center sm:text-left space-y-1">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">
-                  🏥 寶可夢中心恢復檯 · 治療中
-                </div>
-                <p class="text-sm font-bold text-slate-800">
-                  皮卡丘因答錯已收進精靈球並在恢復檯上休養中
-                </p>
-                <p class="text-xs text-slate-600">
-                  完成下方的 <span class="font-bold text-rose-700">AI 類似考點挑戰</span> 或 <span class="font-bold text-emerald-700">答對下一題</span>，即可治癒皮卡丘讓牠跳出精靈球！
-                </p>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      if (state.typingMode && !rec?.solved) return '';
-      const isShiny = state.streak >= 3 || pikaGlobalCharge >= 50;
-      const buddyImg = isShiny ? PIKA_SHINY_GIF : PIKA_NORMAL_GIF;
-      return `
-        <div class="mb-5 rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50/90 via-yellow-50/60 to-white px-4 py-3 shadow-xs">
-          <div class="flex items-center gap-4">
-            <div class="relative shrink-0 w-16 h-16 rounded-2xl bg-slate-900/90 border border-amber-400/60 flex items-center justify-center shadow-inner overflow-hidden">
-              <div class="absolute inset-0 bg-yellow-400/15 animate-pulse"></div>
-              <img src="${buddyImg}" alt="Pikachu Buddy" class="relative w-14 h-14 object-contain drop-shadow-[0_0_10px_rgba(250,204,21,0.85)]" />
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold ${isShiny ? 'bg-amber-400 text-slate-950' : 'bg-yellow-100 text-amber-800 border border-amber-300'}">
-                  ${isShiny ? '⚡⚡ 閃光皮卡丘 · 連勝覺醒' : '⚡ 皮卡丘 · 備戰中'}
-                </span>
-                <span class="text-xs font-bold text-slate-600">連勝 ${state.streak}</span>
-              </div>
-              <p class="text-xs text-slate-600 mt-1">
-                答對觸發華麗雷電必殺技；若答錯將被收進精靈球送往寶可夢中心恢復檯！
-              </p>
-            </div>
-          </div>
-        </div>
-      `;
+      Buddy.play('Pose');
     }
 
     function renderTypingTextSpans(rt) {
@@ -2435,7 +2139,7 @@
         return `
           <div class="unlock-glow mb-4 rounded-2xl bg-[#2c2e31] border-2 border-[#e2b714]/70 px-5 py-4 flex items-center justify-between flex-wrap gap-3 shadow-lg">
             <div class="flex items-center gap-4">
-              <img src="${tier.img}" alt="Pikachu" class="pika-float-idle w-20 h-20 object-contain drop-shadow-[0_0_16px_rgba(250,204,21,0.85)]" />
+
               <div class="flex items-center gap-5 flex-wrap font-mono">
                 <div>
                   <div class="text-[10px] uppercase tracking-wider text-[#646669]">wpm</div>
@@ -2475,7 +2179,7 @@
           <div class="flex items-center gap-4 bg-[#2c2e31] rounded-2xl px-4 py-2.5 border border-[#3c3e42] shadow-inner">
             <div class="relative shrink-0">
               <div class="absolute inset-0 rounded-full bg-yellow-400/20 blur-md"></div>
-              <img id="pika-sprite-${q.id}" src="${tier.img}" alt="Pikachu" class="pika-float-idle relative w-20 h-20 object-contain drop-shadow-[0_0_14px_rgba(250,204,21,0.75)]" />
+
             </div>
             <div class="flex-1 min-w-0 space-y-1.5">
               <div class="flex items-center justify-between text-xs font-mono">
@@ -2485,7 +2189,7 @@
               <div class="w-full bg-[#1e2022] h-2.5 rounded-full overflow-hidden border border-[#3c3e42]">
                 <div id="pika-charge-bar-${q.id}" class="bg-gradient-to-r ${tier.color} h-2.5 transition-all duration-150" style="width: ${Math.min(100, Math.round(pikaGlobalCharge))}%"></div>
               </div>
-              <div class="text-[10px] text-[#646669] font-mono">WPM 越高充電越快 · 90%+ 覺醒超極巨化皮卡丘</div>
+              <div class="text-[10px] text-[#646669] font-mono">正確 +1 · 錯字 −2 · 100% 答對釋放大招</div>
             </div>
           </div>
           `}
@@ -2585,18 +2289,9 @@
       }
       // Update Pikachu Charge UI
       const tier = getPikaTier(pikaGlobalCharge);
-      const spriteEl = document.getElementById(`pika-sprite-${q.id}`);
       const tierEl = document.getElementById(`pika-tier-label-${q.id}`);
       const pctEl = document.getElementById(`pika-charge-pct-${q.id}`);
       const pikaBarEl = document.getElementById(`pika-charge-bar-${q.id}`);
-      if (spriteEl) {
-        if (spriteEl.src !== tier.img) spriteEl.src = tier.img;
-        if (!isError) {
-          spriteEl.classList.remove('pika-hop');
-          void spriteEl.offsetWidth;
-          spriteEl.classList.add('pika-hop');
-        }
-      }
       if (tierEl) tierEl.textContent = tier.label;
       if (pctEl) pctEl.textContent = `${Math.round(pikaGlobalCharge)}%`;
       if (pikaBarEl) {
@@ -2655,16 +2350,16 @@
         if (rt.combo > rt.maxCombo) rt.maxCombo = rt.combo;
         if (rt.combo > state.maxCombo) state.maxCombo = rt.combo;
         if (!state.pikaInPokeball) {
-          const speedBonus = rt.wpm >= 50 ? 2.8 : (rt.wpm >= 35 ? 2.0 : 1.3);
-          pikaGlobalCharge = Math.min(100, pikaGlobalCharge + speedBonus);
+          pikaGlobalCharge = Math.min(100, pikaGlobalCharge + 1);
         }
       } else {
         rt.errors.add(pos);
         rt.wrongCount++;
         rt.combo = 0;
-        pikaGlobalCharge = Math.max(0, pikaGlobalCharge - 3);
+        if (pikaGlobalCharge < 100) pikaGlobalCharge = Math.max(0, pikaGlobalCharge - 2);
       }
 
+      Battle.type(q,rt,isMatch);
       const elapsedMin = Math.max((Date.now() - rt.startMs) / 60000, 1 / 60);
       rt.wpm = Math.round((rt.cursor / 5) / elapsedMin);
       rt.accuracy = Math.max(0, Math.round(((rt.keystrokes - rt.wrongCount) / rt.keystrokes) * 100));
@@ -2673,7 +2368,7 @@
         rt.endMs = Date.now();
         rt.unlocked = true;
         if (rt.wpm > state.bestWpm) state.bestWpm = rt.wpm;
-        pikaGlobalCharge = Math.min(100, Math.max(pikaGlobalCharge, rt.wpm >= 45 ? 95 : 65));
+
         playTypingSound('unlock');
         if (typeof confetti === 'function') {
           try {
@@ -2784,7 +2479,8 @@
             </div>
           </div>
           <p class="text-base sm:text-lg text-slate-900 font-medium leading-relaxed mb-5 ${state.typingMode && !rec.solved && !isLockedForCooldownOrDefer && !isTypingUnlocked(q.id) ? 'hidden' : ''}">${formatStem(q)}</p>
-          ${renderPokemonCenterDesk(q, rec)}
+          ${Battle.card(q,rec)}
+          ${state.pikaInPokeball && (!state.typingMode || rec.solved || isLockedForCooldownOrDefer) ? '<div class="mb-3 text-sm text-rose-600">🔴 皮卡丘治療中 · 答對即可恢復</div>' : ''}
           ${renderTypingArena(q, rec)}
           ${renderDiagnosticGate(q, rec)}
           <div class="grid grid-cols-1 ${q.part === 7 ? '' : 'sm:grid-cols-2'} gap-2.5">${optionsHtml}</div>
@@ -2961,14 +2657,15 @@
         });
         const wasInBall = state.pikaInPokeball;
         state.pikaInPokeball = false;
+        const full = Battle.win(q);
         saveState();
         render();
-        if (wasInBall) {
-          triggerPokeballHealRelease();
-        } else {
-          triggerPikachuAttack(state.typingMode ? Math.max(pikaGlobalCharge, 45) : 50);
+        if (wasInBall) triggerPokeballHealRelease();
+        else {
+          Buddy.strike(q,full);
+          playPikachuSound('thunder');
         }
-        pikaGlobalCharge = 0;
+
 
         const doneNow = QUESTIONS.filter(item => getRecord(item.id).solved).length;
         if (doneNow === QUESTIONS.length) {
@@ -2988,6 +2685,9 @@
         }
       } else {
         state.streak = 0;
+        state.pikaInPokeball = true;
+        pikaGlobalCharge = 0;
+        Battle.learn();
         const wrongAttempts = rec.wrongAttempts.includes(origOpt)
           ? rec.wrongAttempts
           : [...rec.wrongAttempts, origOpt];
@@ -3019,7 +2719,8 @@
         saveState();
         render();
         startCooldown(qid);
-        triggerPikachuPunish();
+        Buddy.play('Hurt',500);
+        playPikachuSound('punish');
       }
     }
 
@@ -3554,6 +3255,8 @@
       state.filter = 'all';
       state.currentId = 101;
       state.reportAutoShown = false;
+      state.pikaInPokeball = false;
+      Battle.restore();
       recordActivity('reset_test', null, { testId: activeTestId });
       saveState();
       authFetch('/api/progress?testId=' + encodeURIComponent(activeTestId), { method: 'DELETE' }).catch(() => {});

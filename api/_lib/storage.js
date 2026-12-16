@@ -207,6 +207,9 @@ export async function saveProgress(profileId, testId, payload) {
         typingSound: payload.uiState.typingSound !== false,
         bestWpm: Math.max(0, Number(payload.uiState.bestWpm) || 0),
         maxCombo: Math.max(0, Number(payload.uiState.maxCombo) || 0),
+        battle: Object.fromEntries(Object.entries({
+          charge:100, xp:1e9, wins:1e8, best:1e8, flags:255, day:1e6, days:1e6
+        }).map(([key,limit]) => [key, Math.min(limit, Math.max(0, Math.floor(Number(payload.uiState.battle?.[key]) || 0)))])),
         pikaInPokeball: Boolean(payload.uiState.pikaInPokeball),
         uiZoom: Math.min(160, Math.max(75, Number(payload.uiState.uiZoom) || 100))
       }
