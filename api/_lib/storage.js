@@ -193,6 +193,17 @@ export async function getProgress(profileId, testId) {
   };
 }
 
+function sanitizeDraft(draft) {
+  if (!draft || typeof draft !== 'object') return null;
+  const clean = {};
+  for (const key of ['qid','cursor','wrongCount','keystrokes','combo','maxCombo','wpm','elapsed']) {
+    clean[key] = Math.min(key==='elapsed' ? 86400000 : 100000,Math.max(0,Math.floor(Number(draft[key])||0)));
+  }
+  clean.errors = Array.isArray(draft.errors)
+    ? draft.errors.slice(0,4096).filter(i=>Number.isInteger(i) && i>=0 && i<clean.cursor) : [];
+  return clean;
+}
+
 export async function saveProgress(profileId, testId, payload) {
   const pId = sanitizeId(profileId);
   const tId = sanitizeId(testId);
@@ -203,6 +214,8 @@ export async function saveProgress(profileId, testId, payload) {
         filter: String(payload.uiState.filter || 'all').slice(0, 20),
         mode: String(payload.uiState.mode || 'focus').slice(0, 20),
         currentId: Number(payload.uiState.currentId) || 101,
+        savedAt: Math.min(Date.now()+60000,Math.max(0,Number(payload.uiState.savedAt)||0)),
+        draft: sanitizeDraft(payload.uiState.draft),
         typingMode: Boolean(payload.uiState.typingMode),
         typingSound: payload.uiState.typingSound !== false,
         bestWpm: Math.max(0, Number(payload.uiState.bestWpm) || 0),

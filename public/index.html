@@ -715,6 +715,15 @@
     .word-fight{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#181933;color:#f5f1ff;padding:10px 14px;border-radius:12px;margin-bottom:14px;font:600 12px/1.55 monospace;box-shadow:inset 0 -3px #090d23}
     .word-fight .foe{color:#f8ce66;text-align:center;letter-spacing:1px;overflow-wrap:anywhere}
     .word-fight .foe{background:linear-gradient(#955be6 0 46%,#392267 46%);padding:1px 11px 3px;box-shadow:4px 0 #59388c,-4px 0 #59388c,0 3px #100d23;text-shadow:1px 1px #190e3d}
+    .rival{width:88px;height:88px;display:block;image-rendering:pixelated;pointer-events:none;flex:none}
+    .challenger{position:absolute;bottom:5px;right:3%;z-index:1;color:#fcd34d;font:bold 13px monospace;display:flex;align-items:center;flex-direction:column-reverse}
+    .challenger .rival{width:118px;height:118px;scale:-1 1}
+    .challenger.left-side{left:3%;right:auto}
+    .challenger.left-side .rival{scale:1 1}
+    @media(max-width:549px),(max-height:349px){.challenger .rival{width:70px;height:70px}}
+    .word-fight .foe{display:flex;align-items:center;gap:8px;background:none;box-shadow:none;padding:0;position:relative}
+    .word-fight .foe span{overflow-wrap:anywhere;max-width:145px}
+    @media(max-width:640px){.word-fight .rival{width:70px;height:70px}.word-fight .foe span{max-width:98px}}
     .word-fight progress{width:100%;height:9px;accent-color:#5be7bc}
     .word-fight summary{color:#c2beff;cursor:pointer}
     .word-fight details[open]{flex-basis:100%}
@@ -734,9 +743,11 @@
     #word-result{position:fixed;bottom:12%;left:50%;translate:-50% 0;z-index:45;pointer-events:none;background:#191835;color:#ffde78;padding:12px 18px;border:2px solid #ffce65;border-radius:12px;width:max-content;max-width:90vw;font-weight:800}
     .strike{pointer-events:none;position:fixed;z-index:32;background:#ffcd35;transform-origin:0 50%;clip-path:polygon(0 50%,36% 10%,32% 44%,71% 0,66% 39%,100% 50%,60% 70%,61% 43%,24% 98%,28% 57%)}
   </style>
-  <footer style="text-align:center;font-size:11px;color:#64748b;padding:12px">Sprite © CHUNSOFT · <a href="https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0025">PMDCollab SpriteCollab</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
+  <footer style="text-align:center;font-size:11px;color:#64748b;padding:12px"><a href="/opponents/credits.txt">敵方素材署名</a> · Sprite © CHUNSOFT · <a href="https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0025">PMDCollab SpriteCollab</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
   <canvas hidden id="pixel-buddy" width="80" height="80" aria-label="皮卡丘，拖曳可移動"></canvas>
   <div hidden role="status" id="word-result"></div>
+  <script src="/opponents/clips.js"></script>
+  <script src="/rivals.js"></script>
   <script src="/battle.js"></script>
   <script>
     let pikaGlobalCharge = 0;
@@ -757,6 +768,15 @@
     let backendStorageMode = 'checking';
     let lastSyncedAt = null;
     let syncDebounceTimer = null;
+    let pendingSave = null;
+    let savedAt = 0;
+    function flushProgress() {
+      if (pendingSave) return pendingSave(true);
+    }
+    window.addEventListener('pagehide', flushProgress);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushProgress();
+    });
     let logsFlushTimer = null;
     let pendingLogs = [];
     let profileId = 'KEN';
@@ -771,6 +791,11 @@
     }
     function setActiveUser(username) {
       profileId = String(username || 'KEN').toUpperCase();
+      try {
+        const selected = localStorage.getItem('toeic_active_'+profileId);
+        if (TEST_BANKS[selected]) activeTestId = selected;
+        else if (profileId!=='KEN') activeTestId='test3';
+      } catch {}
       const badge = document.getElementById('header-user-badge');
       if (badge) {
         if (profileId === 'TEST') {
@@ -985,10 +1010,10 @@
       }
     }
 
-    function startCooldown(qid) {
+    function startCooldown(qid, seconds=COOLDOWN_SECONDS) {
       clearCooldownTimer();
       state.cooldownQid = qid;
-      state.cooldownRemaining = COOLDOWN_SECONDS;
+      state.cooldownRemaining = seconds;
       cooldownInterval = setInterval(() => {
         state.cooldownRemaining = Math.max(0, state.cooldownRemaining - 1);
         updateCooldownUI();
@@ -1046,6 +1071,9 @@
     }
 
     function loadTestState(testId) {
+      savedAt = 0;
+      clearCooldownTimer();
+      restoreTyping();
       Battle.restore();
       state.records = {};
       state.retryQueue = [];
@@ -1072,6 +1100,7 @@
             bestParsed = parsed;
             bestCount = cnt;
             migratedFromLegacy = k !== primaryKey && cnt > 0;
+            if (k === primaryKey && parsed.uiState?.savedAt) break;
           }
         }
 
@@ -1089,12 +1118,14 @@
             if (typeof bestParsed.uiState.bestWpm === 'number') state.bestWpm = bestParsed.uiState.bestWpm;
             if (typeof bestParsed.uiState.maxCombo === 'number') state.maxCombo = bestParsed.uiState.maxCombo;
             if (typeof bestParsed.uiState.pikaInPokeball === 'boolean') state.pikaInPokeball = bestParsed.uiState.pikaInPokeball;
+            savedAt = Number(bestParsed.uiState.savedAt)||0;
+            restoreTyping(bestParsed.uiState.draft);
             Battle.restore(bestParsed.uiState.battle);
               if (typeof bestParsed.uiState.uiZoom === 'number') applyUiZoom(bestParsed.uiState.uiZoom, false);
           }
           if (migratedFromLegacy) {
             localStorage.setItem(primaryKey, JSON.stringify(bestParsed));
-            scheduleCloudSync(testId, bestParsed);
+            // Wait for the server snapshot before migrating legacy progress.
           }
         }
       } catch (e) {}
@@ -1118,7 +1149,68 @@
       }
     }
 
-    function saveState() {
+    function typingDraft() {
+      const rt = typingRuntime[state.currentId];
+      if (!rt || !rt.keystrokes || getRecord(state.currentId).solved) return null;
+      const {cursor,wrongCount,keystrokes,combo,maxCombo,wpm} = rt;
+      return {qid:state.currentId,cursor,wrongCount,keystrokes,combo,maxCombo,wpm,
+        errors:[...rt.errors],elapsed:rt.startMs ? (rt.endMs||Date.now())-rt.startMs : rt.elapsed||0};
+    }
+
+    function restoreTyping(draft) {
+      for (const id of Object.keys(typingRuntime)) delete typingRuntime[id];
+      if (!draft || draft.qid !== state.currentId || getRecord(draft.qid).solved) return;
+      const q=QUESTIONS.find(q=>q.id===draft.qid);
+      if (!q) return;
+      const rt=getTypingRuntime(q);
+      for (const k of ['cursor','wrongCount','keystrokes','combo','maxCombo','wpm','elapsed'])
+        rt[k]=Math.max(0,Math.floor(Number(draft[k])||0));
+      rt.cursor=Math.min(rt.cursor,rt.chars.length);
+      rt.errors=new Set((Array.isArray(draft.errors)?draft.errors:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<rt.cursor));
+      rt.accuracy=Math.max(0,Math.round(100*(1-rt.wrongCount/Math.max(1,rt.keystrokes))));
+      rt.unlocked=rt.cursor===rt.chars.length && !rt.errors.size;
+    }
+
+    function listPositionKey() {
+      return getTestStorageKey(activeTestId)+'_list_'+state.filter;
+    }
+    function rememberListPosition() {
+      if (state.mode!=='list' || !document.querySelector('.word-fight') ||
+          !document.getElementById('login-overlay').classList.contains('hidden')) return;
+      try { localStorage.setItem(listPositionKey(),String(scrollY)); } catch {}
+    }
+    window.addEventListener('scroll',rememberListPosition,{passive:true});
+    window.addEventListener('pagehide',rememberListPosition);
+
+    function resumePractice() {
+      const id=state.currentId;
+      const rec=state.records[id];
+      if (rec?.phase==='cooldown') {
+        const remaining=Math.ceil(((rec.cooldownUntil||0)-Date.now())/1000);
+        if (remaining>0) startCooldown(id,remaining);
+        else rec.phase='awaiting_retry';
+      }
+      render();
+      if (state.mode==='list') {
+        try {
+          const top=Number(localStorage.getItem(listPositionKey()))||0;
+          requestAnimationFrame(()=>window.scrollTo({top,behavior:'instant'}));
+        } catch {}
+      }
+      const rt=typingRuntime[id];
+      if (state.mode==='focus' && (rt?.keystrokes || savedAt)) {
+        requestAnimationFrame(()=>{
+          if (state.currentId!==id) return;
+          const node=document.querySelector('#typing-text-'+id+' [data-char-idx="'+(rt?.cursor||0)+'"]')
+            || document.querySelector('.opt-btn[data-qid="'+id+'"]');
+          node?.scrollIntoView({block:'center'});
+          refreshBuddyTarget();
+        });
+      }
+    }
+
+    function saveState(typing=false) {
+      savedAt=Math.max(Date.now(),savedAt+1);
       const payload = {
         records: state.records,
         retryQueue: state.retryQueue,
@@ -1134,22 +1226,30 @@
           maxCombo: state.maxCombo,
           pikaInPokeball: state.pikaInPokeball,
           battle: Battle.snapshot(),
+          savedAt,
+          draft:typingDraft(),
           uiZoom: state.uiZoom
         }
       };
       try {
         const key = getTestStorageKey(activeTestId);
         localStorage.setItem(key, JSON.stringify(payload));
+        localStorage.setItem('toeic_active_'+profileId,activeTestId);
       } catch (e) {}
-      scheduleCloudSync(activeTestId, payload);
+      scheduleCloudSync(activeTestId, payload, typing ? 900 : 250);
     }
 
-    function scheduleCloudSync(testId, payload) {
+    function scheduleCloudSync(testId, payload, delay=250) {
       setSyncBadge('syncing', '存檔中...');
       if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
-      syncDebounceTimer = setTimeout(async () => {
+      const owner=profileId;
+      pendingSave = async (keepalive=false) => {
+        clearTimeout(syncDebounceTimer);
+        pendingSave=null;
+        if (owner!==profileId) return;
         try {
           const res = await authFetch('/api/progress', {
+            keepalive,
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -1165,7 +1265,8 @@
         } catch (err) {
           setSyncBadge('offline', '⚠️ 僅存本機');
         }
-      }, 250);
+      };
+      syncDebounceTimer=setTimeout(pendingSave,delay);
     }
 
     async function loadProgressFromCloud(testId) {
@@ -1175,11 +1276,18 @@
         if (!res.ok) throw new Error('Load failed');
         const json = await res.json();
         backendStorageMode = json.storage || backendStorageMode;
+        if (testId!==activeTestId) return;
+        if (savedAt && savedAt > (Number(json.data?.uiState?.savedAt)||0)) {
+          const current=JSON.parse(localStorage.getItem(getTestStorageKey(testId)));
+          if (current?.uiState?.savedAt===savedAt) scheduleCloudSync(testId,current);
+          else setSyncBadge('offline','⚠️ 本機存檔已變更');
+          return;
+        }
         if (json.data) {
           const cloudData = json.data;
           const localCount = Object.keys(state.records || {}).length;
           const cloudCount = Object.keys(cloudData.records || {}).length;
-          if (cloudCount >= localCount || localCount === 0) {
+          if (cloudData.uiState?.savedAt || cloudCount >= localCount || localCount === 0) {
             state.records = cloudData.records || {};
             state.retryQueue = Array.isArray(cloudData.retryQueue) ? cloudData.retryQueue : [];
             state.streak = Number(cloudData.streak) || 0;
@@ -1193,6 +1301,8 @@
               if (typeof cloudData.uiState.bestWpm === 'number') state.bestWpm = cloudData.uiState.bestWpm;
               if (typeof cloudData.uiState.maxCombo === 'number') state.maxCombo = cloudData.uiState.maxCombo;
               if (typeof cloudData.uiState.pikaInPokeball === 'boolean') state.pikaInPokeball = cloudData.uiState.pikaInPokeball;
+              savedAt=Number(cloudData.uiState.savedAt)||0;
+              restoreTyping(cloudData.uiState.draft);
               Battle.restore(cloudData.uiState.battle);
               if (typeof cloudData.uiState.uiZoom === 'number') applyUiZoom(cloudData.uiState.uiZoom, false);
             }
@@ -1239,10 +1349,11 @@
       if (!TEST_BANKS[testId] || testId === activeTestId) return;
       const fromTestId = activeTestId;
       saveState();
+      flushProgress();
       clearCooldownTimer();
       activeTestId = testId;
       try {
-        localStorage.setItem('toeic_practice_active_test', activeTestId);
+        localStorage.setItem('toeic_active_'+profileId,activeTestId);
       } catch (e) {}
       recordActivity('switch_test', null, { from: fromTestId, to: testId });
       updateTestSwitcherUI();
@@ -1260,14 +1371,12 @@
         state.cooldownRemaining = 0;
         state.cooldownQid = null;
         state.reportAutoShown = false;
-        render();
+        resumePractice();
       } catch (err) {
         document.getElementById('app-container').innerHTML = '<div class="bg-rose-50 rounded-2xl p-6 text-center text-sm text-rose-700 border border-rose-200">載入題庫失敗：' + err.message + '</div>';
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!savedAt && state.mode==='focus') window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    loadTestState(activeTestId);
 
     function getRecord(qid) {
       const r = state.records[qid];
@@ -2144,6 +2253,8 @@
       const rect = node.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const avoid = (typing || node.parentElement).getBoundingClientRect();
+      const rival=typing?.previousElementSibling?.querySelector('.challenger');
+      if (rival) rival.classList.toggle('left-side',rect.x>avoid.left+avoid.width/2);
       const key = [activeTestId, qid, option, !!typing, window.visualViewport?.height, innerWidth, rect.x, rect.y, rect.width, rect.height, avoid.width, avoid.height].join('/');
       if (kind === 'focus' && key === buddyLastPosition) return;
       buddyLastPosition = key;
@@ -2168,6 +2279,7 @@
         if (btn) {
           if (event === 'pointerover' && btn.contains(e.relatedTarget)) return;
           const id = Number(btn.dataset.qid);
+          if (event==='pointerover') Rivals.react(id,'Charge');
           const same = buddyTarget?.qid === id && buddyTarget.option === btn.dataset.opt;
           trackBuddy(id, same && event !== 'pointerover' ? 'focus' : 'hover', btn.dataset.opt);
         } else if (event !== 'pointerover') {
@@ -2245,10 +2357,6 @@
           </div>
           ` : `
           <div class="flex items-center gap-4 bg-[#2c2e31] rounded-2xl px-4 py-2.5 border border-[#3c3e42] shadow-inner">
-            <div class="relative shrink-0">
-              <div class="absolute inset-0 rounded-full bg-yellow-400/20 blur-md"></div>
-
-            </div>
             <div class="flex-1 min-w-0 space-y-1.5">
               <div class="flex items-center justify-between text-xs font-mono">
                 <span id="pika-tier-label-${q.id}" class="font-extrabold text-[#e2b714]">${tier.label}</span>
@@ -2278,7 +2386,7 @@
             <div id="typing-bar-${q.id}" class="bg-[#e2b714] h-1 transition-all duration-150" style="width: ${pct}%"></div>
           </div>
 
-          ${state.pikaInPokeball || state.mode !== 'focus' ? '' : '<div class="buddy-track" aria-hidden="true"></div>'}
+          ${state.pikaInPokeball || state.mode !== 'focus' ? '' : '<div class="buddy-track" aria-hidden="true"><div class="challenger">'+Rivals.avatar(q.id)+'<small>HP '+Battle.hp(rt)+'</small></div></div>'}
           <div id="typing-text-${q.id}" class="mt-words-box py-1 break-words">
             ${renderTypingTextSpans(rt)}
           </div>
@@ -2398,13 +2506,15 @@
       }
       playTypingSound('hit');
       updateTypingArenaDOM(q, false);
+      Battle.refreshHp(q,rt);
+      saveState(true);
       trackBuddy(q.id, 'backspace');
     }
 
     function handleTypingChar(q, ch) {
       const rt = getTypingRuntime(q);
       if (rt.unlocked || rt.cursor >= rt.chars.length) return;
-      if (!rt.startMs) rt.startMs = Date.now();
+      if (!rt.startMs) rt.startMs = Date.now()-(rt.elapsed||0);
 
       const pos = rt.cursor;
       const expected = rt.chars[pos];
@@ -2469,6 +2579,7 @@
         playTypingSound('error');
         updateTypingArenaDOM(q, true);
       }
+      saveState(true);
       trackBuddy(q.id, isMatch ? 'type' : 'error');
     }
 
@@ -2562,6 +2673,7 @@
     }
 
     function render() {
+      queueMicrotask(Rivals.register);
       updateStats();
       if (!document.getElementById('ai-tutor-drawer')?.classList.contains('hidden')) {
         aiFocusQid = state.currentId;
@@ -2707,6 +2819,7 @@
       if (rec.phase === 'retry_active' && (q.part === 5 || q.part === 6) && !rec.diagPassed) return;
 
 
+      if (state.mode==='list') state.currentId=qid;
       if (origOpt === q.answer) {
         const wasComeback = rec.wrongAttempts.length > 0;
         state.records[qid] = {
@@ -2735,6 +2848,7 @@
         saveState();
         render();
         trackBuddy(qid, 'select', origOpt);
+        Rivals.react(qid,'Faint');
         if (wasInBall) triggerPokeballHealRelease();
         else {
           Buddy.strike(q,full);
@@ -2773,6 +2887,7 @@
           lastWrong: origOpt,
           solved: false,
           phase: 'cooldown',
+          cooldownUntil:Date.now()+COOLDOWN_SECONDS*1000,
           aiDrill: null,
           aiDrillPassed: false
         };
@@ -2795,6 +2910,7 @@
         render();
         startCooldown(qid);
         trackBuddy(qid, 'select', origOpt);
+        Rivals.react(qid,'Attack');
         Buddy.play('Hurt',500);
         playPikachuSound('punish');
       }
@@ -3335,7 +3451,7 @@
       Battle.restore();
       recordActivity('reset_test', null, { testId: activeTestId });
       saveState();
-      authFetch('/api/progress?testId=' + encodeURIComponent(activeTestId), { method: 'DELETE' }).catch(() => {});
+      flushProgress();
       document.getElementById('reset-modal').classList.add('hidden');
       render();
     });
@@ -3630,6 +3746,7 @@
     });
 
     document.getElementById('btn-logout').addEventListener('click', async () => {
+      await flushProgress();
       await flushActivityLogs();
       appendCachedLog({ profile_id: profileId, action: 'logout', test_id: activeTestId, details: { message: `使用者 ${profileId} 登出系統` }, created_at: new Date().toISOString() });
       try {
@@ -4024,7 +4141,7 @@
         DIAGNOSTICS = bank.diagnostics;
         loadTestState(activeTestId);
         await loadProgressFromCloud(activeTestId);
-        render();
+        resumePractice();
         const curRec = getRecord(state.currentId);
         if (curRec.phase === 'awaiting_retry' && !curRec.aiDrillPassed && !curRec.aiDrill) {
           triggerAiDrill(state.currentId);

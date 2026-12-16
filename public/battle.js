@@ -130,7 +130,7 @@ const Battle = (() => {
     const health = rec.solved ? 0 : hp(typingRuntime[q.id]);
     const badges = titles.map((t,i) => (stats.flags & (1<<i) ? '★ ' : '☆ ') + t).join('　');
     return `<div class="word-fight" id="fight-${q.id}">
-      <div class="foe">${rec.solved?'✓': '◥ ◣ ◢ ◤'}<br>${w.toUpperCase()}</div>
+      <div class="foe">${Rivals.avatar(q.id,rec.solved)}<span>${rec.solved?'✓ ':''}${w.toUpperCase()}</span></div>
       <div style="flex:1;min-width:78px"><progress max="100" value="${health}"></progress>
       <div>HP <b>${health}</b> · ⚡<span class="energy">${pikaGlobalCharge}</span>%</div></div>
       <details><summary>Lv.${level()} · ${stats.xp} EXP</summary>
@@ -145,12 +145,19 @@ const Battle = (() => {
       if (stats.days>=7) stats.flags |= 64;
     }
   }
+  function refreshHp(q,rt){
+    const el=document.getElementById('fight-'+q.id);
+    const label=document.querySelector('#typing-arena-'+q.id+' .challenger small');
+    if(label)label.textContent='HP '+hp(rt);
+    if(el)el.querySelector('progress').value=el.querySelector('b').textContent=hp(rt);
+  }
   function type(q,rt,ok) {
+    Rivals.react(q.id,ok ? (rt.combo%8===0?'Hop':'Hurt') : 'Attack');
     learn();
     if (rt.cursor===rt.chars.length && !rt.wrongCount) stats.flags |= 32;
     const el = document.getElementById('fight-'+q.id);
     if (!el) return;
-    el.querySelector('progress').value = el.querySelector('b').textContent = hp(rt);
+    refreshHp(q,rt);
     document.querySelectorAll('.word-fight .energy').forEach(n=>n.textContent=pikaGlobalCharge);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if(ok){
@@ -184,7 +191,7 @@ const Battle = (() => {
     timer = setTimeout(()=>toast.hidden=true,2000);
     return full;
   }
-  return {restore,card,type,win,learn,snapshot:()=>({...stats,charge:pikaGlobalCharge})};
+  return {restore,card,type,win,learn,hp,refreshHp,snapshot:()=>({...stats,charge:pikaGlobalCharge})};
 })();
 const Buddy = (() => {
   const pet = document.getElementById('pixel-buddy');
