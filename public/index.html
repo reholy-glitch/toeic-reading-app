@@ -656,7 +656,7 @@
         <span id="ai-server-key-status" class="font-bold text-slate-800">檢查中...</span>
       </div>
       <div>
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">自訂 Gemini API Key（若 Vercel 已設 <code class="font-mono">GEMINI_API_KEY</code> 可留空）</label>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">自訂 Gemini API Key（聊天、類題共用，留空使用伺服器金鑰）</label>
         <input id="ai-custom-key" type="password" placeholder="AIzaSy..." class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 font-mono" />
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1450,7 +1450,7 @@
         if(job) authFetch('/api/ai',{
           method:'POST', keepalive:true, headers:{'Content-Type':'application/json'},
           body:JSON.stringify({mode:'drill',discard:true,model:runtime?.model||activeModel,job,
-            customApiKey:localStorage.getItem(AI_CUSTOM_KEY_STORAGE)||'',
+            customApiKey:geminiKey(),
             questionContext:{id:Number(qid),testId:activeTestId}})
         }).catch(()=>{});
       } catch {}
@@ -1468,7 +1468,7 @@
       saveState();
     }
 
-    async function triggerAiDrill(qid) {
+    async function triggerAiDrill(qid, direct=false) {
       const q = QUESTIONS.find(x => x.id === qid);
       if (!q) return;
       const rec = getRecord(qid);
@@ -1479,8 +1479,7 @@
       const request=aiDrillRuntime[qid]={loading:true,error:null,model};
       const test=activeTestId;
       render();
-      let customApiKey='';
-      try { customApiKey=localStorage.getItem(AI_CUSTOM_KEY_STORAGE)||''; } catch {}
+      const customApiKey=geminiKey();
 
       const jobKey=getTestStorageKey(test)+'_drill_'+qid+'_'+model;
       const current=()=>test===activeTestId && aiDrillRuntime[qid]===request;
@@ -1496,7 +1495,8 @@
         if (saved && Date.now()-saved.started<540000) job=saved;
       } catch {}
       const deadline=Date.now()+90000;
-      let attempts=0, duplicates=0;
+      if(direct){ clearJob(); job=null; }
+      let attempts=0, duplicates=0, restarted=false;
       try {
         let data;
         while(current()){
@@ -1508,13 +1508,26 @@
           try {
             const res=await authFetch('/api/ai',{
               method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-              body:JSON.stringify({mode:'drill',testId:test,model,thinkingLevel,customApiKey,questionContext:context,job})
+              body:JSON.stringify({mode:'drill',testId:test,model,thinkingLevel,customApiKey,questionContext:context,job,direct})
             });
             if(!current())return;
             data=await res.json().catch(()=>({error:'伺服器回應異常 ('+res.status+')'}));
             if(!current())return;
             if(!res.ok){
-              if(job && [502,503,504].includes(res.status) && attempts<2)retry=true;
+              if(res.status===401){
+                showLoginOverlay();
+                throw new Error('網站登入已過期，請重新登入。');
+              }
+              if(data.code==='GEMINI_AUTH' || data.code==='MISSING_API_KEY'){
+                clearJob();
+                request.keyError=true;
+                throw new Error(data.error);
+              }
+              if(job && (data.code==='STALE_JOB'||res.status===410) && !restarted){
+                clearJob();job=null;restarted=true;continue;
+              }
+              if(data.direct)clearJob();
+              if(job && !data.direct && [502,503,504].includes(res.status) && attempts<2)retry=true;
               else {
                 if([400,404,410,502].includes(res.status))clearJob();
                 throw new Error(data.error||'AI 類題生成失敗');
@@ -1562,7 +1575,7 @@
           ? '背景服務連線逾時，請點擊「重新出題」重試'
           : (err?.message || 'AI 類題生成失敗');
         if (test!==activeTestId || aiDrillRuntime[qid]!==request) return;
-        aiDrillRuntime[qid] = { loading: false, error: msg, model };
+        aiDrillRuntime[qid] = { loading: false, error: msg, model, keyError:request.keyError };
         render();
       }
     }
@@ -1883,9 +1896,12 @@
           <div class="mt-3 rounded-xl bg-rose-50 border border-rose-200 p-4 space-y-2.5">
             <div class="text-xs font-bold text-rose-800">⚠️ 無法生成 AI 類題 · ${escapeHtml(rt.model)}</div>
             <p class="text-xs text-rose-700">${escapeHtml(rt.error)}</p>
+            ${rt.keyError ? '<p class="text-xs text-rose-700">請在「設定模型與 API Key」確認金鑰後儲存，系統會自動重試。請勿把金鑰貼進對話。</p>' : ''}
+            ${rt.model!==activeModel ? `<p class="text-xs">上次出題失敗。下一次將使用 ${escapeHtml(activeModel)}。</p>` : ''}
             ${review}
             <div class="flex flex-wrap gap-2">
               <button type="button" data-retry-ai-drill="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition">🔄 重新出題 / Retry</button>
+              ${rt.model!==defaultAiModel ? `<button type="button" data-flash-drill="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white">改用 3.5 Flash-Lite 重新出題</button>` : ''}
               <button type="button" data-open-ai-settings="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">⚙️ 設定模型與 API Key</button>
             </div>
           </div>
@@ -3303,6 +3319,12 @@
         return;
       }
 
+      const flashBtn=e.target.closest('[data-flash-drill]');
+      if(flashBtn){
+        chooseModel(defaultAiModel);
+        triggerAiDrill(Number(flashBtn.dataset.flashDrill),true);
+        return;
+      }
       const retryDrillBtn = e.target.closest('[data-retry-ai-drill]');
       if (retryDrillBtn) {
         triggerAiDrill(Number(retryDrillBtn.dataset.retryAiDrill));
@@ -3833,6 +3855,12 @@
     // ==========================================
     const AI_CHAT_STORAGE_KEY = 'toeic_ken_ai_threads_v1';
     const AI_CUSTOM_KEY_STORAGE = 'toeic_ken_gemini_key';
+    function geminiKey() {
+      const field=document.getElementById('ai-custom-key');
+      if (field.dataset.edited || field.value.trim()) return field.value.trim();
+      try { return localStorage.getItem(AI_CUSTOM_KEY_STORAGE)?.trim() || ''; } catch { return ''; }
+    }
+    document.getElementById('ai-custom-key').addEventListener('input',e=>e.target.dataset.edited='true');
     const AI_MODEL_STORAGE = 'toeic_ken_gemini_model';
     let aiFocusQid = null;
     const defaultAiModel = 'gemini-3.5-flash-lite';
@@ -3860,6 +3888,7 @@
       activeModel=id;
       try { localStorage.setItem(AI_MODEL_STORAGE,id); } catch {}
       showModel();
+      if(aiDrillRuntime[aiFocusQid]?.error)render();
       return true;
     }
     showModel();
@@ -3989,7 +4018,7 @@
       }
       try {
         const savedKey = localStorage.getItem(AI_CUSTOM_KEY_STORAGE);
-        if (keyEl && savedKey) keyEl.value = savedKey;
+        if (keyEl && savedKey && !keyEl.dataset.edited) keyEl.value = savedKey;
         const levelEl = document.getElementById('ai-thinking-level');
         const savedLevel = localStorage.getItem('toeic_ken_thinking_level');
         if (levelEl) levelEl.value = savedLevel || 'low';
@@ -4071,11 +4100,10 @@
         created_at: new Date().toISOString()
       });
 
-      let customApiKey = '';
+      const customApiKey = geminiKey();
       const model = activeModel;
       let thinkingLevel = 'low';
       try {
-        customApiKey = localStorage.getItem(AI_CUSTOM_KEY_STORAGE) || document.getElementById('ai-custom-key')?.value.trim() || '';
         thinkingLevel = localStorage.getItem('toeic_ken_thinking_level') || document.getElementById('ai-thinking-level')?.value || 'low';
       } catch (e) {}
 

@@ -17,6 +17,7 @@ function buildSystemInstruction(questionContext) {
     'You are an expert TOEIC Reading AI Tutor helping your student, KEN.',
     'LANGUAGE RULE: Respond in clear, natural ENGLISH ONLY by default (concise bullet points, ~100-180 words unless KEN asks for more). Only include Chinese if KEN explicitly asks for a Chinese translation.',
     'NO-SPOILER RULE: NEVER directly reveal, state, or confirm the correct answer letter (A/B/C/D or 1/2/3/4) or pick the winning option for KEN while the question is unsolved. Even if KEN asks for the answer directly, refuse politely and guide him with grammar/context clues so he can deduce it himself.',
+    'OPTION RULE: Check each label against the supplied option text before referring to it. Never list all incorrect choices or eliminate the correct option. If asked to do that, explain just one trap and give a clue.',
     'FOCUS RULE: Focus strictly and exclusively on the current question provided below. Do not reference or mix in any other questions.'
   ];
 
@@ -116,7 +117,7 @@ export default async function handler(req, res) {
   try {
     const body = await readJsonBody(req);
     const customKey = typeof body.customApiKey === 'string' ? body.customApiKey.trim() : '';
-    const apiKey = envKey || customKey;
+    const apiKey = customKey || envKey;
     if (!apiKey) {
       return res.status(400).json({
         error: '尚未設定 Gemini API Key。請於 Vercel 環境變數設定 GEMINI_API_KEY，或在「⚙️ API 設定」填入您的 Key。',
@@ -150,7 +151,7 @@ export default async function handler(req, res) {
       const job=body.job;
       if (job && (typeof job.id!=='string' || !/^[a-zA-Z0-9_.=-]{1,2048}$/.test(job.id) ||
           !Number.isSafeInteger(job.started) || job.signature!==signature(job.id,job.started))) {
-        return res.status(400).json({error:'出題任務無效，請重新出題。'});
+        return res.status(400).json({code:'STALE_JOB',error:'出題任務已失效，請重新出題。'});
       }
       if (job && startMs-job.started>600000) return res.status(410).json({error:'出題任務已過期，請重新出題。'});
       if (body.discard && job) {
@@ -159,7 +160,7 @@ export default async function handler(req, res) {
         }).catch(()=>{});
         return res.status(200).json({discarded:true});
       }
-      const callDrillModel = async (targetModel, thinkingCfg, timeoutMs) => {
+      const callDrillModel = async (targetModel, thinkingCfg, timeoutMs, direct=false) => {
         const fields = ['stem','pointZh','pointEn','explanationZh','explanationEn'];
         const letters = ['A','B','C','D'];
         const strings = names => Object.fromEntries(names.map(name=>[name,{type:'string'}]));
@@ -183,7 +184,17 @@ export default async function handler(req, res) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          const gRes = await fetch(job ? endpoint+'/'+encodeURIComponent(job.id) : endpoint, {
+          // If background interactions reject authentication, use the same
+          // model and credential with the standard content generation API.
+          const gRes = direct ? await fetch(
+            'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(targetModel)+':generateContent',{
+              method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
+              signal:controller.signal,
+              body:JSON.stringify({
+                contents:[{role:'user',parts:[{text:payload.input}]}],
+                generationConfig:{responseMimeType:'application/json',maxOutputTokens:3072}
+              })
+            }) : await fetch(job ? endpoint+'/'+encodeURIComponent(job.id) : endpoint, {
             method:job?'GET':'POST', headers, signal:controller.signal,
             body:job ? undefined : JSON.stringify(payload)
           });
@@ -202,7 +213,7 @@ export default async function handler(req, res) {
               rawError: gText
             };
           }
-          const id=job?.id || gJson.id;
+          const id=direct ? null : (job?.id || gJson.id);
           if (['in_progress','queued','pending'].includes(gJson.status) && id) {
             const started=job?.started || startMs;
             return {ok:true,pending:true,job:{id,started,signature:signature(id,started)}};
@@ -216,10 +227,10 @@ export default async function handler(req, res) {
           if (gJson.status && gJson.status!=='completed') {
             return {ok:false,status:502,error:gJson.error?.message || 'Gemini 任務未完成 ('+gJson.status+')'};
           }
-          const rawText = (gJson?.steps || [])
-            .filter(step => step.type === 'model_output')
-            .flatMap(step => step.content || [])
-            .filter(p => p.type === 'text' && typeof p.text === 'string')
+          const parts=direct ? (gJson?.candidates?.[0]?.content?.parts || []) :
+            (gJson?.steps || []).filter(step=>step.type==='model_output').flatMap(step=>step.content||[]);
+          const rawText = parts
+            .filter(p => !p.thought && (!p.type || p.type==='text') && typeof p.text === 'string')
             .map((p) => p.text)
             .join('')
             .trim()
@@ -255,13 +266,25 @@ export default async function handler(req, res) {
       // Keep every attempt on the selected model, with time left for logging.
       const remaining = () => 7900 - (Date.now()-startMs);
       const thinking = supportsThinkingLevel ? {thinkingLevel:requestedLevel} : null;
-      let finalResult = await callDrillModel(safeModel, thinking, Math.max(1, remaining()));
-      if (!job && !finalResult.ok && thinking && finalResult.status===400 &&
+      let direct = !job && body.direct===true;
+      let finalResult = await callDrillModel(safeModel, thinking, Math.max(1, remaining()), direct);
+      if (!direct && !job && !finalResult.ok && thinking && finalResult.status===400 &&
           /thinking/i.test(finalResult.rawError || finalResult.error) && remaining()>800) {
         finalResult = await callDrillModel(safeModel, null, remaining());
       }
+      if (!direct && finalResult.status===401 && remaining()>800) {
+        direct=true;
+        finalResult=await callDrillModel(safeModel,null,remaining(),true);
+      }
       if (!finalResult.ok) {
-        return res.status(finalResult.status || 502).json({error:finalResult.error,model:safeModel});
+        const status=finalResult.status||502;
+        const rejected=status===401 || status===403 || /API_KEY_INVALID|API key (not valid|expired)/i.test(finalResult.rawError||'');
+        // Keep provider authentication errors distinct from an expired app session.
+        if(rejected) return res.status(502).json({
+          code:'GEMINI_AUTH',model:safeModel,providerStatus:status,
+          error:'Gemini 拒絕了'+(customKey?'自訂':'伺服器')+' API Key 的請求（'+status+'）。請確認金鑰有效，且專案可使用所選模型。'
+        });
+        return res.status(status).json({error:finalResult.error,model:safeModel,direct});
       }
 
       if (finalResult.pending) {
@@ -278,7 +301,7 @@ export default async function handler(req, res) {
         new Promise((r) => setTimeout(r, 400))
       ]);
 
-      return res.status(200).json({ ok: true, drill: finalResult.drill, model: finalResult.model, latencyMs });
+      return res.status(200).json({ ok: true, drill: finalResult.drill, model: finalResult.model, direct, latencyMs });
     }
 
     const messages = Array.isArray(body.messages) ? body.messages : [];
@@ -436,7 +459,7 @@ export default async function handler(req, res) {
       reply: replyText,
       model: safeModel,
       latencyMs,
-      keySource: envKey ? 'server-env' : 'client-custom'
+      keySource: customKey ? 'client-custom' : 'server-env'
     });
   } catch (err) {
     console.error('/api/ai error:', err);
