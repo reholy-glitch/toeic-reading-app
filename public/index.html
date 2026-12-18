@@ -401,7 +401,7 @@
       <!-- Stats & Reset -->
       <div class="flex items-center gap-2 flex-wrap">
         <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700">
-          <span>完成 Done</span>
+          <span>已作答 Attempted</span>
           <span id="stat-progress" class="font-bold text-slate-900">0/100</span>
         </div>
         <div class="flex items-center gap-1.5 bg-emerald-50 px-2.5 py-1.5 rounded-lg text-xs font-medium text-emerald-700">
@@ -413,7 +413,7 @@
           <span id="stat-streak" class="font-bold">0</span>
         </div>
         <div class="flex items-center gap-1.5 bg-rose-50 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-700">
-          <span>曾答錯 Mistakes</span>
+          <span>首次答錯 Missed</span>
           <span id="stat-wrong" class="font-bold">0</span>
         </div>
         <button id="btn-retry-queue" type="button" class="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1.5 rounded-lg text-xs font-medium text-amber-800 transition">
@@ -559,10 +559,10 @@
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 flex-wrap">
-            <span>📊 TOEIC 閱讀預測分數報告 ｜ Reading Score Report</span>
+            <span>TOEIC 閱讀成績報告</span>
             <span id="score-modal-test-badge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">TEST 3</span>
           </h2>
-          <p class="text-xs text-slate-500">依據一次答對題數估算多益閱讀分數（5–495 分） / Estimated from first-try accuracy</p>
+          <p class="text-xs text-slate-500">以每題第一次作答計分，重測與 AI 類題不計分。</p>
         </div>
         <button id="btn-close-score-x" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition font-bold">✕</button>
       </div>
@@ -957,7 +957,6 @@
       showNav: false,
       cooldownRemaining: 0,
       cooldownQid: null,
-      reportAutoShown: false,
       typingMode: false,
       typingSound: true,
       bestWpm: 0,
@@ -1385,7 +1384,6 @@
         }
         state.cooldownRemaining = 0;
         state.cooldownQid = null;
-        state.reportAutoShown = false;
         resumePractice();
       } catch (err) {
         document.getElementById('app-container').innerHTML = '<div class="bg-rose-50 rounded-2xl p-6 text-center text-sm text-rose-700 border border-rose-200">載入題庫失敗：' + err.message + '</div>';
@@ -1409,6 +1407,9 @@
         };
       }
       return {
+        // Infer the first result for attempts saved before this field existed.
+        firstCorrect: typeof r.firstCorrect==='boolean' ? r.firstCorrect :
+          r.wrongAttempts?.length ? false : r.solved ? true : undefined,
         wrongAttempts: Array.isArray(r.wrongAttempts) ? r.wrongAttempts : [],
         lastWrong: r.lastWrong || null,
         solved: Boolean(r.solved),
@@ -1611,10 +1612,6 @@
       }
     }
 
-    function isDone(rec) {
-      return rec.solved;
-    }
-
     function hasMistake(rec) {
       return rec.wrongAttempts.length > 0;
     }
@@ -1636,13 +1633,16 @@
 
       QUESTIONS.forEach(q => {
         const rec = getRecord(q.id);
-        if (isDone(rec)) doneCount++;
-        if (rec.solved && rec.wrongAttempts.length === 0) firstTryCorrect++;
-        if (hasMistake(rec)) mistakeCount++;
+        if (typeof rec.firstCorrect === "boolean") doneCount++;
+        if (rec.firstCorrect === true) firstTryCorrect++;
+        if (rec.firstCorrect === false) mistakeCount++;
       });
 
       document.getElementById('stat-progress').textContent = `${doneCount}/${QUESTIONS.length}`;
       document.getElementById('stat-correct').textContent = firstTryCorrect;
+      document.getElementById('btn-score-report').textContent = doneCount===100
+        ? `📊 閱讀估分 ${readingEstimate(firstTryCorrect).score} / 495`
+        : '📊 成績報告 / Score';
       document.getElementById('stat-wrong').textContent = mistakeCount;
       const streakEl = document.getElementById('stat-streak');
       const streakPill = document.getElementById('stat-streak-pill');
@@ -2733,7 +2733,7 @@
             </div>
             <div class="flex items-center gap-2.5">
               <button type="button" data-ask-ai="${q.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition">💬 問隨堂老師</button>
-              ${hasAnyActivity ? `<button type="button" data-clear="${q.id}" class="text-xs text-slate-400 hover:text-slate-700 underline">重做此題 / Reset</button>` : ''}
+              ${hasAnyActivity ? `<button type="button" data-clear="${q.id}" class="text-xs text-slate-400 hover:text-slate-700 underline">重做此題（保留首次成績）</button>` : ''}
             </div>
           </div>
           <p class="text-base sm:text-lg text-slate-900 font-medium leading-relaxed mb-5 ${state.typingMode && !rec.solved && !isLockedForCooldownOrDefer && !isTypingUnlocked(q.id) ? 'hidden' : ''}">${formatStem(q)}</p>
@@ -2910,6 +2910,8 @@
         return;
       }
       if (state.mode==='list') state.currentId=qid;
+      const firstAttempt=typeof rec.firstCorrect!=='boolean';
+      if (firstAttempt) rec.firstCorrect=origOpt===q.answer;
       if (origOpt === q.answer) {
         const wasComeback = rec.wrongAttempts.length > 0;
         state.records[qid] = {
@@ -2957,11 +2959,6 @@
           showCheerToast('🔥', `連對 ${state.streak} 題！手感發燙中，勢不可擋！`, `${state.streak} in a row! You are on fire — unstoppable!`, true);
         }
 
-        const allDone = doneNow === QUESTIONS.length;
-        if (allDone && !state.reportAutoShown) {
-          state.reportAutoShown = true;
-          setTimeout(() => openScoreModal(), 450);
-        }
       } else {
         state.streak = 0;
         state.pikaInPokeball = true;
@@ -3006,34 +3003,32 @@
         Buddy.play('Hurt',500);
         playPikachuSound('punish');
       }
-    }
-
-    // Standard TOEIC Reading score curve (0–100 raw first-try correct -> 5–495 in 5-pt steps)
-    function rawToToeicReading(rawCorrect) {
-      const r = Math.max(0, Math.min(100, Math.round(rawCorrect)));
-      if (r <= 15) return 5;
-      if (r >= 97) return 495;
-      // Smooth piecewise linear approximation matching standard ETS Reading conversion tables
-      let score;
-      if (r <= 30) {
-        score = 5 + ((r - 15) / 15) * 65; // 15->5, 30->70
-      } else if (r <= 60) {
-        score = 70 + ((r - 30) / 30) * 185; // 30->70, 60->255
-      } else if (r <= 85) {
-        score = 255 + ((r - 60) / 25) * 165; // 60->255, 85->420
-      } else {
-        score = 420 + ((r - 85) / 12) * 75; // 85->420, 97->495
+      if (firstAttempt && QUESTIONS.length===100 &&
+          QUESTIONS.every(item=>typeof getRecord(item.id).firstCorrect==='boolean')) {
+        openScoreModal();
       }
-      const rounded = Math.round(score / 5) * 5;
-      return Math.max(5, Math.min(495, rounded));
     }
 
-    function getLevelInfo(score) {
-      if (score >= 455) return { cefr: 'C1', zh: '精通級（金色證書水準）', en: 'Advanced (Gold-level Reading)', color: 'text-amber-700 bg-amber-100 border-amber-300' };
-      if (score >= 385) return { cefr: 'B2+', zh: '高階級（藍色／金色證書水準）', en: 'Upper-Intermediate+ (Blue/Gold)', color: 'text-blue-700 bg-blue-100 border-blue-300' };
-      if (score >= 275) return { cefr: 'B1–B2', zh: '中高級（綠色／藍色證書水準）', en: 'Intermediate to Upper-Int.', color: 'text-emerald-700 bg-emerald-100 border-emerald-300' };
-      if (score >= 115) return { cefr: 'A2', zh: '基礎進階（棕色證書水準）', en: 'Elementary (Brown-level)', color: 'text-orange-700 bg-orange-100 border-orange-300' };
-      return { cefr: 'A1', zh: '入門級（橘色證書水準）', en: 'Beginner (Orange-level)', color: 'text-slate-700 bg-slate-100 border-slate-300' };
+    // Reading bands from IIBC's practice test conversion chart, p. 3.
+    // Index 0 is raw 0, then groups of five. Interpolate band midpoints
+    // at raw 3, 8, ..., 98. Anchor the endpoints at 5 and 495.
+    const readingBands = [
+      [5,15],[5,30],[10,40],[30,55],[45,75],[60,95],[75,120],
+      [95,150],[115,180],[140,215],[170,245],[200,275],[230,310],
+      [255,340],[285,370],[310,390],[340,415],[375,440],[400,465],
+      [425,490],[460,495]
+    ];
+    function readingEstimate(raw) {
+      const n=Math.min(100,Math.max(0,Math.round(raw)));
+      const [low,high]=readingBands[Math.ceil(n/5)];
+      const midpoint=i=>(readingBands[i][0]+readingBands[i][1])/2;
+      const left=Math.floor((n+2)/5);
+      const x0=left===0?0:left*5-2;
+      const x1=left===20?100:x0===0?3:x0+5;
+      const y0=left===0?5:midpoint(left);
+      const y1=left===20?495:midpoint(left+1);
+      const estimate=y0+(n-x0)*(y1-y0)/(x1-x0);
+      return {score:Math.max(low,Math.min(high,5*Math.round(estimate/5))),low,high};
     }
 
     function renderScoreReport() {
@@ -3041,7 +3036,6 @@
       const reviewBtn = document.getElementById('btn-score-review-wrong');
       if (!body) return;
 
-      let totalDone = 0;
       let totalAttempted = 0;
       let firstTryCorrect = 0;
       let totalMistakes = 0;
@@ -3059,19 +3053,16 @@
         const rec = getRecord(q.id);
         const ps = partStats[q.part];
         ps.total++;
-        const attempted = rec.phase !== 'fresh';
+        const attempted = typeof rec.firstCorrect==='boolean';
         if (attempted) {
           totalAttempted++;
           ps.attempted++;
         }
-        if (rec.solved) {
-          totalDone++;
-        }
-        if (rec.solved && rec.wrongAttempts.length === 0) {
+        if (rec.firstCorrect === true) {
           firstTryCorrect++;
           ps.firstCorrect++;
         }
-        if (rec.wrongAttempts.length > 0) {
+        if (rec.firstCorrect === false) {
           totalMistakes++;
           if (rec.solved) {
             retryMastered++;
@@ -3082,15 +3073,12 @@
         }
       });
 
-      const isComplete = totalDone === QUESTIONS.length;
+      const isComplete = totalAttempted === 100;
       const firstTryPct = totalAttempted > 0 ? Math.round((firstTryCorrect / totalAttempted) * 100) : 0;
-      const masteryPct = totalMistakes > 0 ? Math.round((retryMastered / totalMistakes) * 100) : 100;
 
-      const currentScore = rawToToeicReading(firstTryCorrect);
-      const projectedRaw = totalAttempted > 0 ? (firstTryCorrect / totalAttempted) * 100 : 0;
-      const projectedScore = totalAttempted > 0 ? rawToToeicReading(projectedRaw) : 5;
-      const displayScore = isComplete ? currentScore : projectedScore;
-      const level = getLevelInfo(displayScore);
+
+      const {score,low,high}=readingEstimate(firstTryPct);
+      const testId=activeTestId;
 
       const partRows = [5, 6, 7].map(pNum => {
         const ps = partStats[pNum];
@@ -3142,84 +3130,33 @@
              🎉 目前沒有錯題紀錄！繼續保持！ / No mistakes recorded yet—keep it up!
            </div>`;
 
-      const statusNote = isComplete
-        ? `<div class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
-             🎉 恭喜完成全部 100 題測驗！以上為正式完賽預測分數。 / Congratulations on completing all 100 questions!
-           </div>`
-        : totalAttempted === 0
-        ? `<div class="text-xs text-slate-600 bg-slate-100 border border-slate-200 rounded-lg px-3 py-2">
-             尚未作答任何題目，開始作答後系統會即時推估你的多益閱讀分數。 / Start answering questions to see your projected TOEIC Reading score.
-           </div>`
-        : `<div class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-             目前已完成 ${totalDone}/100 題（已作答 ${totalAttempted} 題）：上方顯示「依目前一次答對率推估之完賽預測分」，目前實得累積分約為 <strong>${currentScore} 分</strong>。
-             <div class="text-[11px] text-amber-800 mt-0.5">In progress (${totalDone}/100 done): Projected score at your current first-try accuracy; current raw score so far is ~${currentScore}.</div>
-           </div>`;
-
       body.innerHTML = `
-          ${statusNote}
-          <div class="rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 border border-amber-200 p-4 flex items-start gap-3">
-            <span class="text-2xl shrink-0">💌</span>
-            <div class="space-y-1">
-              <div class="text-xs font-bold text-amber-900">
-                給你的暖心加油小語 ｜ Coach's Note ${state.bestStreak >= 2 ? `· 最高連對 Best Streak: 🔥 ${state.bestStreak}` : ''}
-              </div>
-              <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
-                ${totalAttempted === 0
-                  ? '萬事起頭難，只要先做第一題就已經贏過昨天的自己！不用急，一題一題穩穩推進吧 💪'
-                  : retryMastered > 0 && projectedScore >= 400
-                  ? `你的實力超強，而且還成功把 ${retryMastered} 題錯題親手翻盤掌握！這種實力加上韌性，正式考試絕對穩拿高分！`
-                  : projectedScore >= 400
-                  ? '非常出色的水準！你的語感與細節掌握度已經在金色證書區間，保持自信與穩定配速就對了！'
-                  : retryMastered > 0
-                  ? `你已經把 ${retryMastered} 題原本答錯的題目重新攻克了！每一題弄懂的錯題都是實打實的進步，繼續累積就會看到分數大幅跳升！`
-                  : '每一題認真讀提示、不靠猜題的練習都在幫大腦建立真正的反射能力，你比想像中進步得更快，繼續加油！'}
-              </p>
-              <p class="text-[11px] text-slate-600 leading-relaxed">
-                ${totalAttempted === 0
-                  ? 'The hardest step is starting — tackle Question 101 at your own pace and build steady momentum!'
-                  : retryMastered > 0 && projectedScore >= 400
-                  ? `Outstanding accuracy plus ${retryMastered} missed question(s) turned into mastery — that combination guarantees strong test-day results!`
-                  : projectedScore >= 400
-                  ? 'Impressive command of TOEIC Reading! Keep your steady pace and confidence — you are right in the top tier.'
-                  : retryMastered > 0
-                  ? `You already turned ${retryMastered} past mistake(s) into mastery! Every conquered weak spot directly lifts your real score.`
-                  : 'Every thoughtful rep without guessing builds lasting reading intuition. You are making real progress — keep going!'}
-              </p>
-            </div>
+        <section class="rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-800 text-white p-5">
+          <div class="text-sm font-semibold text-blue-100">${isComplete?'100 題已作答 · TOEIC 閱讀預估分數':'練習中 · 依目前正確率試算'}</div>
+          <div class="flex items-baseline gap-2 flex-wrap mt-2">
+            <strong id="reading-estimate" class="text-5xl font-extrabold tracking-tight">${totalAttempted?score:'—'}</strong>
+            <span class="text-blue-100">/ 495 分</span>
           </div>
-
-        <div class="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 shadow-md">
-          <div class="flex items-start justify-between gap-4 flex-wrap">
-            <div>
-              <div class="text-xs uppercase tracking-wider text-blue-100 font-semibold">
-                ${isComplete ? 'TOEIC 閱讀預測分數 ｜ Predicted Reading Score' : '依目前正確率推估分數 ｜ Projected Reading Score'}
-              </div>
-              <div class="mt-1 flex items-baseline gap-2">
-                <span class="text-4xl sm:text-5xl font-extrabold tracking-tight">${totalAttempted > 0 ? displayScore : '—'}</span>
-                <span class="text-sm text-blue-200 font-semibold">/ 495</span>
-              </div>
-            </div>
-            <div class="px-3 py-1.5 rounded-xl border text-xs font-bold ${level.color}">
-              <div>CEFR ${level.cefr} · ${level.zh}</div>
-              <div class="text-[11px] font-medium opacity-85">${level.en}</div>
-            </div>
+          <p class="mt-2 text-sm font-semibold">${isComplete?'閱讀參考區間 '+low+'–'+high+' 分':'還有 '+(100-totalAttempted)+' 題未作答。完成後會自動結算。'}</p>
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/25 text-center">
+            <div><b>${firstTryCorrect} / ${totalAttempted}</b><div class="text-xs text-blue-100">首次答對</div></div>
+            <div><b>${totalAttempted?firstTryPct+'%':'—'}</b><div class="text-xs text-blue-100">首次正確率</div></div>
+            <div><b>${totalMistakes}</b><div class="text-xs text-blue-100">首次答錯</div></div>
           </div>
-
-          <div class="grid grid-cols-3 gap-2.5 mt-4 pt-4 border-t border-white/20 text-center">
-            <div class="bg-white/10 rounded-xl p-2.5">
-              <div class="text-lg sm:text-xl font-bold">${firstTryCorrect}/${QUESTIONS.length}</div>
-              <div class="text-[11px] text-blue-100">一次答對 / First-Try</div>
-            </div>
-            <div class="bg-white/10 rounded-xl p-2.5">
-              <div class="text-lg sm:text-xl font-bold">${totalAttempted > 0 ? firstTryPct + '%' : '—'}</div>
-              <div class="text-[11px] text-blue-100">一次正確率 / Accuracy</div>
-            </div>
-            <div class="bg-white/10 rounded-xl p-2.5">
-              <div class="text-lg sm:text-xl font-bold">${totalMistakes > 0 ? masteryPct + '%' : '—'}</div>
-              <div class="text-[11px] text-blue-100">重測掌握率 / Retry Mastery</div>
-            </div>
+        </section>
+        ${isComplete?`
+        <section class="rounded-xl p-4 border border-slate-200 bg-slate-50">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label for="listening-input" class="text-sm font-bold text-slate-800">聽力成績（選填）</label>
+            <input id="listening-input" type="number" min="5" max="495" step="5" inputmode="numeric" placeholder="5–495"
+              class="w-28 bg-white text-slate-900 border border-slate-300 rounded-lg px-3 py-2 text-base">
           </div>
-        </div>
+          <output id="combined-estimate" for="listening-input" aria-live="polite" class="block mt-2 text-sm font-semibold whitespace-pre-line text-slate-700"></output>
+        </section>`:''}
+        <p class="text-xs text-slate-600 leading-relaxed">
+          ${isComplete?(totalMistakes?'首次答錯的 '+totalMistakes+' 題中，已重測答對 '+retryMastered+' 題。':'100 題首次作答全對！'):'未完成時按首答正確率推算，題數少時波動較大。'}
+          本站參考 <a class="underline" target="_blank" rel="noopener" href="https://www.iibc-global.org/hubfs/library/default/toeic/special/job/u-trial202303/pdf/utrial_score.pdf#page=3">IIBC 模擬考閱讀換算表</a>，依區間中點估算並取最接近的 5 分。各試卷難度不同，正式成績以 ETS 為準。
+        </p>
 
         <div class="space-y-2.5">
           <h3 class="text-xs sm:text-sm font-bold text-slate-800">各大題表現分析 ｜ Section Breakdown</h3>
@@ -3232,12 +3169,32 @@
         </div>
       `;
 
+      body.scrollTop=0;
+      const input=document.getElementById('listening-input');
+      if(input){
+        const out=document.getElementById('combined-estimate');
+        const key=getTestStorageKey(testId)+'_listening';
+        try{input.value=localStorage.getItem(key)||''}catch{}
+        const calculate=()=>{
+          const value=input.valueAsNumber;
+          const valid=Number.isInteger(value)&&value>=5&&value<=495&&value%5===0;
+          out.textContent=valid
+            ? `預估總分 ${score+value} / 990 分\n參考區間 ${low+value}–${high+value} 分`
+            : input.value || input.validity.badInput ? '請輸入 5 到 495 之間、以 5 分為單位的聽力成績。'
+            : '輸入你的聽力分數，即可合計 990 分制預估總分。';
+          try{if(valid)localStorage.setItem(key,input.value);else localStorage.removeItem(key)}catch{}
+        };
+        input.addEventListener('input',calculate);
+        calculate();
+      }
       if (reviewBtn) {
-        reviewBtn.classList.toggle('hidden', totalMistakes === 0);
+        reviewBtn.classList.toggle('hidden', !QUESTIONS.some(q=>hasMistake(getRecord(q.id))) || isDrillBlockingQuestion(state.currentId));
       }
     }
 
     function openScoreModal() {
+      if (!QUESTIONS.length) return;
+      document.getElementById('cheer-toast').classList.add('hidden');
       renderScoreReport();
       document.getElementById('score-modal').classList.remove('hidden');
       recordActivity('open_score_report', state.currentId, {});
@@ -3297,7 +3254,9 @@
         const qid = Number(clearBtn.dataset.clear);
         if (state.cooldownQid === qid) clearCooldownTimer();
         discardDrill(qid);
-        delete state.records[qid];
+        const firstCorrect=getRecord(qid).firstCorrect;
+        if (typeof firstCorrect==='boolean') state.records[qid]={firstCorrect,phase:'fresh'};
+        else delete state.records[qid];
         delete typingRuntime[qid];
         state.retryQueue = state.retryQueue.filter(item => item.qid !== qid);
         recordActivity('clear_question', qid, {});
@@ -3534,10 +3493,10 @@
       state.bestStreak = 0;
       state.filter = 'all';
       state.currentId = 101;
-      state.reportAutoShown = false;
       state.pikaInPokeball = false;
       Battle.restore();
       Object.keys(aiDrillRuntime).forEach(discardDrill);
+      try {localStorage.removeItem(getTestStorageKey(activeTestId)+'_listening')}catch{}
       recordActivity('reset_test', null, { testId: activeTestId });
       saveState();
       flushProgress();
