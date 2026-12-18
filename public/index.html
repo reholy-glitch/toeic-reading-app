@@ -566,6 +566,7 @@
         </div>
         <button id="btn-close-score-x" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition font-bold">✕</button>
       </div>
+      <div id="saved-scores" class="grid grid-cols-3 gap-2 px-4 pt-3 text-center text-xs" aria-label="各試卷存檔成績"></div>
       <div id="score-modal-body" class="p-5 overflow-y-auto space-y-5"></div>
       <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2 flex-wrap">
         <button id="btn-score-review-wrong" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
@@ -1205,6 +1206,7 @@
         else rec.phase='awaiting_retry';
       }
       render();
+      showSavedResult();
       if (state.mode==='list') {
         try {
           const top=Number(localStorage.getItem(listPositionKey()))||0;
@@ -1391,6 +1393,27 @@
       if (!savedAt && state.mode==='focus') window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function firstResult(record) {
+      if (!record) return undefined;
+      if (typeof record.firstCorrect==='boolean') return record.firstCorrect;
+      if (record.wrongAttempts?.length || record.lastWrong ||
+          ['cooldown','awaiting_retry','retry_active'].includes(record.phase)) return false;
+      if (record.solved || record.phase==='solved') return true;
+      return undefined;
+    }
+
+    function scoreSummary(records) {
+      const missing=[];
+      let correct=0;
+      for(let id=101;id<=200;id++){
+        const result=firstResult(records?.[id]);
+        if (result===true) correct++;
+        if (result===undefined) missing.push(id);
+      }
+      const count=100-missing.length;
+      return {count,correct,missing,estimate:count ? readingEstimate(100*correct/count) : null};
+    }
+
     function getRecord(qid) {
       const r = state.records[qid];
       if (!r) {
@@ -1408,8 +1431,7 @@
       }
       return {
         // Infer the first result for attempts saved before this field existed.
-        firstCorrect: typeof r.firstCorrect==='boolean' ? r.firstCorrect :
-          r.wrongAttempts?.length ? false : r.solved ? true : undefined,
+        firstCorrect: firstResult(r),
         wrongAttempts: Array.isArray(r.wrongAttempts) ? r.wrongAttempts : [],
         lastWrong: r.lastWrong || null,
         solved: Boolean(r.solved),
@@ -1640,9 +1662,10 @@
 
       document.getElementById('stat-progress').textContent = `${doneCount}/${QUESTIONS.length}`;
       document.getElementById('stat-correct').textContent = firstTryCorrect;
-      document.getElementById('btn-score-report').textContent = doneCount===100
-        ? `📊 閱讀估分 ${readingEstimate(firstTryCorrect).score} / 495`
-        : '📊 成績報告 / Score';
+      const summary=scoreSummary(state.records);
+      document.getElementById('btn-score-report').textContent = summary.estimate
+        ? `📊 ${summary.count===100?'閱讀估分':'暫估'} ${summary.estimate.score} / 495`
+        : '📊 查看各卷成績';
       document.getElementById('stat-wrong').textContent = mistakeCount;
       const streakEl = document.getElementById('stat-streak');
       const streakPill = document.getElementById('stat-streak-pill');
@@ -3132,12 +3155,14 @@
 
       body.innerHTML = `
         <section class="rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-800 text-white p-5">
+          <div class="text-xs text-blue-100 mb-1">${escapeHtml(profileId)} · ${TEST_BANKS[activeTestId].label}</div>
           <div class="text-sm font-semibold text-blue-100">${isComplete?'100 題已作答 · TOEIC 閱讀預估分數':'練習中 · 依目前正確率試算'}</div>
           <div class="flex items-baseline gap-2 flex-wrap mt-2">
             <strong id="reading-estimate" class="text-5xl font-extrabold tracking-tight">${totalAttempted?score:'—'}</strong>
             <span class="text-blue-100">/ 495 分</span>
           </div>
           <p class="mt-2 text-sm font-semibold">${isComplete?'閱讀參考區間 '+low+'–'+high+' 分':'還有 '+(100-totalAttempted)+' 題未作答。完成後會自動結算。'}</p>
+          ${!isComplete && totalAttempted>=80 ? `<p class="text-xs mt-2">尚缺首答紀錄的題號：${scoreSummary(state.records).missing.join('、')}</p>` : ''}
           <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/25 text-center">
             <div><b>${firstTryCorrect} / ${totalAttempted}</b><div class="text-xs text-blue-100">首次答對</div></div>
             <div><b>${totalAttempted?firstTryPct+'%':'—'}</b><div class="text-xs text-blue-100">首次正確率</div></div>
@@ -3192,10 +3217,74 @@
       }
     }
 
+    function reportSeenKey() {
+      return getTestStorageKey(activeTestId)+'_score_seen';
+    }
+
+    function showSavedResult() {
+      if (QUESTIONS.length!==100) return;
+      const summary=scoreSummary(state.records);
+      if (summary.count!==100) return;
+      try {
+        if (localStorage.getItem(reportSeenKey())===String(summary.correct)) return;
+      } catch {}
+      openScoreModal();
+    }
+
+    function localScoreSave(id) {
+      let best=null;
+      for(const key of [getTestStorageKey(id),...getLegacyStorageKeys(id)]){
+        try{
+          const save=JSON.parse(localStorage.getItem(key));
+          if(!save?.records)continue;
+          if(save.uiState?.savedAt)return save;
+          if(!best || scoreSummary(save.records).count>scoreSummary(best.records).count)best=save;
+        }catch{}
+      }
+      return best;
+    }
+
+    async function renderSavedScores() {
+      const user=profileId;
+      const current=activeTestId;
+      const panel=document.getElementById('saved-scores');
+      panel.replaceChildren();
+      await Promise.all(Object.keys(TEST_BANKS).map(async id=>{
+        const cell=document.createElement('div');
+        cell.className='rounded-lg border px-1 py-2 '+(id===current?
+          'bg-indigo-600 text-white border-indigo-600':'bg-slate-50 text-slate-800 border-slate-200');
+        panel.append(cell);
+        function draw(records,suffix=''){
+          const {count,correct,estimate}=scoreSummary(records);
+          const result=count===100 ? estimate.score+' 分' : count ? '暫估 '+estimate.score+' 分' : '尚無成績';
+          cell.innerHTML=`<b>${TEST_BANKS[id].label}</b><div class="font-bold my-1">${result}</div><div>${count===100?'錯 '+(100-correct)+' 題':count+'/100 題'}${suffix}</div>`;
+        }
+        if(id===current){draw(state.records);return}
+        const local=localScoreSave(id);
+        draw(local?.records,' · …');
+        try{
+          const res=await authFetch('/api/progress?testId='+encodeURIComponent(id),{cache:'no-store'});
+          if(!res.ok)throw new Error();
+          const remote=(await res.json()).data;
+          if(user!==profileId || current!==activeTestId || !cell.isConnected)return;
+          const localTime=Number(local?.uiState?.savedAt)||0;
+          const remoteTime=Number(remote?.uiState?.savedAt)||0;
+          const useRemote=remote && (remoteTime!==localTime ? remoteTime>localTime :
+            scoreSummary(remote.records).count>=scoreSummary(local?.records).count);
+          draw(useRemote?remote.records:local?.records);
+        }catch{draw(local?.records,' · 本機')}
+      }));
+    }
+
     function openScoreModal() {
       if (!QUESTIONS.length) return;
       document.getElementById('cheer-toast').classList.add('hidden');
       renderScoreReport();
+      renderSavedScores();
+      const summary=scoreSummary(state.records);
+      if(summary.count===100){
+        try{localStorage.setItem(reportSeenKey(),String(summary.correct))}catch{}
+      }
       document.getElementById('score-modal').classList.remove('hidden');
       recordActivity('open_score_report', state.currentId, {});
     }
@@ -3496,7 +3585,7 @@
       state.pikaInPokeball = false;
       Battle.restore();
       Object.keys(aiDrillRuntime).forEach(discardDrill);
-      try {localStorage.removeItem(getTestStorageKey(activeTestId)+'_listening')}catch{}
+      try {localStorage.removeItem(reportSeenKey());localStorage.removeItem(getTestStorageKey(activeTestId)+'_listening')}catch{}
       recordActivity('reset_test', null, { testId: activeTestId });
       saveState();
       flushProgress();
@@ -3636,6 +3725,11 @@
       await loadProgressFromCloud(activeTestId);
       updateSyncModalInfo();
       render();
+      if(scoreSummary(state.records).count===100){
+        document.getElementById('sync-modal').classList.add('hidden');
+        openScoreModal();
+        return;
+      }
       showCheerToast('🔄', '已從雲端重新拉取 KEN 的存檔！', 'Synced from backend');
     });
 
@@ -4218,7 +4312,7 @@
         try {
           shouldOpenAi = localStorage.getItem('toeic_ken_ai_drawer_open') !== 'false';
         } catch (e) {}
-        if (shouldOpenAi) {
+        if (shouldOpenAi && document.getElementById('score-modal').classList.contains('hidden')) {
           openAiTutorDrawer(state.currentId, false);
         }
       } catch (err) {
