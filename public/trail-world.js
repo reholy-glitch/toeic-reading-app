@@ -109,7 +109,7 @@ const TrailWorld = (() => {
     box(3,2,2,5,'#ffe764');box(1,2,1,4,white);box(2,1,2,1,white);
     return {planes,sun,coin};
   }
-  function draw(canvas,stage,progress){
+  function draw(canvas,stage,progress,distance,playerX){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     if(canvas.width!==w)canvas.width=w;
@@ -122,13 +122,13 @@ const TrailWorld = (() => {
     planes.forEach(({c,speed},i)=>{
       const floor=i===planes.length-1;
       const y=floor?h-25:h-25-136;
-      for(let x=-Math.round(p*speed);x<w;x+=period*2)
+      for(let x=-Math.round(distance*speed/236)%(period*2);x<w;x+=period*2)
         ctx.drawImage(c,x,y,period*2,136);
-      if(i===0)ctx.drawImage(sun,Math.round(w*.31-p*5)-32,id===1?16:0,64,64);
+      if(i===0)ctx.drawImage(sun,Math.round(w*.31)-32,id===1?16:0,64,64);
     });
     for(let n=1;n<=5;n++){
       const at=n/6;
-      const x=Math.round(40+at*(w-104));
+      const x=Math.round(playerX+(at-p)*w*1.6);
       if(p<at) ctx.drawImage(coin,x-7,h-76-6*(n%2),16,24);
     }
   }

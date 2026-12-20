@@ -1,7 +1,7 @@
 /* The combatants share the track's origin. Reserve a firing lane even when
    the reading column is narrow. All distances are measured from the turf. */
 #trail.boss .track {
-  --lane:clamp(195px,46cqw,350px);
+  --lane:max(195px,65cqw);
   --enemy:calc(100% + var(--lane) - 94px);
   --strike:calc(var(--enemy) + 25px);
   right:var(--lane);

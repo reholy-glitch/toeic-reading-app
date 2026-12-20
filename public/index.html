@@ -2762,6 +2762,7 @@
           const mobile=document.activeElement?.id==='typing-mobile-input';
           state.readPassages.add(q.passageId);
           delete typingRuntime[q.id];
+          if(rt.motion) getTypingRuntime(q).motion={...rt.motion,position:0,target:0,paused:false};
           playTypingSound('unlock');
           saveState();
           render();

@@ -24,7 +24,7 @@ const Campaign=(()=>{
 
   // The arena is drawn in half-resolution pixel units. Keep its floor
   // aligned with the same 25px baseline as the outdoor levels.
-  function castle(canvas,n,p){
+  function castle(canvas,n,distance){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h) return;
     if(canvas.width!==w) canvas.width=w;
@@ -42,14 +42,14 @@ const Campaign=(()=>{
       const r=Math.round(Math.sqrt(125-y*y));
       box(moon-r,20+y,r*2,1,y<4?'#fff4ce':spark);
     }
-    for(let i=-1;i<W/18+2;i++){
-      const x=i*18-Math.floor(8*p),y=34+(i*7+19)%17;
+    for(let i=-1;i<W/18+19;i++){
+      const x=i*18-Math.floor(distance*.075)%306,y=34+(i*7+19)%17;
       box(x,y,14,26,rock);
       for(let j=0;j<3;j++){box(x+j*5,y-3,4,4,rock);box(x+2+j*4,y+4,1,3,spark)}
     }
     box(0,55,W,12,fire);
     for(let j=0;j<W;j+=5) box(j,55+j%7,3+j%5,1,spark);
-    for(let x=-18-Math.floor(23*p);x<W+48;x+=64){
+    for(let x=-18-Math.floor(distance*.24)%64;x<W+48;x+=64){
       for(let j=0;j<8;j++) box(x-4,j*8,12,7,sky);
       for(let j=0;j<4;j++) box(x-25+j*5,j*4,54-j*10,4,sky);
       box(x-6,16,16,3,light);box(x-4,19,2,42,rock);box(x-6,60,16,8,rock);
@@ -57,7 +57,7 @@ const Campaign=(()=>{
       for(let j=0;j<6;j++)box(x-1+j%2,30-j*2,6-Math.floor(j*.8),2,j<2?spark:fire);
     }
     box(0,67.5,W,13,'#111326');box(0,67.5,W,1.5,spark);
-    for(let y=69;y<80;y+=6) for(let x=y===69?0:-8;x<W;x+=16){
+    for(let y=69;y<80;y+=6) for(let x=(y===69?0:-8)-Math.floor(distance/2)%16;x<W;x+=16){
       box(x,y,15,5,rock);box(x,y,15,1,light);box(x+1,y+1,1,2,light);
     }
     g.resetTransform();

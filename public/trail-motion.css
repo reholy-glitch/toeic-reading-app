@@ -1,16 +1,18 @@
-/* The ground line is shared with TrailWorld. Reserve the final 96px for the encounter. */
-#trail .track{position:absolute;bottom:25px;left:8px;right:96px;height:0;pointer-events:none}
-#trail .runner,#trail .track::before{position:absolute;bottom:0;left:calc(100% * var(--progress));transition:left .12s linear;transform-origin:50% 100%}
+#trail.travelling .track{--remaining:100cqw}
+#trail .track{--remaining:0px}
+#trail .track :is(.goal,.flag,.boss-enemy){margin-left:var(--remaining)}
+/* The ground line is shared with TrailWorld. Keep the runner in the left third as the world scrolls. */
+#trail .track{position:absolute;bottom:25px;left:8px;right:65%;height:0;pointer-events:none}
+#trail .runner,#trail .track::before{position:absolute;bottom:0;left:100%;transform-origin:50% 100%}
 #trail .track::before{content:"";width:46px;margin-left:10px;height:6px;background:#18284463;border-radius:50%;bottom:-3px}
 #trail .runner{z-index:1;width:64px;height:64px}
 #trail .runner span,#trail.slime .goal,#trail.mushroom .goal{display:block;background:url(/trail.png) no-repeat;background-size:576px 64px;image-rendering:pixelated}
+#trail.miss .runner span{animation:none}
 #trail .runner span{width:100%;height:100%;transform-origin:bottom;animation:trail-idle 1.5s steps(2) infinite;filter:drop-shadow(0 2px 0 #10264940)}
-#trail.moving .runner span{animation:trail-stride calc(var(--step,120ms)*2.5) steps(3) infinite,trail-bob var(--step,120ms) steps(2) infinite}
-#trail.moving .runner::before{content:"";position:absolute;left:9px;bottom:6px;width:5px;height:5px;background:#fff6d0;box-shadow:6px 4px #ffdc86,-6px -4px #fff9db;animation:trail-dust .28s steps(5) infinite}
+#trail.moving .runner span{animation:none}
+#trail.sprinting .runner::before{content:"";position:absolute;left:9px;bottom:6px;width:5px;height:5px;background:#fff6d0;box-shadow:6px 4px #ffdc86,-6px -4px #fff9db;animation:trail-dust .28s steps(5) infinite}
 #trail.miss .runner{animation:trail-slip .24s steps(4)}
 @keyframes trail-idle{0%,42%,100%{transform:scaleY(1)}62%,82%{transform:scaleY(.965)}}
-@keyframes trail-stride{from{background-position:-64px 0}to{background-position:-256px 0}}
-@keyframes trail-bob{50%{transform:translateY(-2px)}}
 @keyframes trail-dust{to{transform:translate(-16px,-10px) scale(.4);opacity:0}}
 @keyframes trail-slip{30%{translate:-4px 0;filter:sepia(1) saturate(3)}75%{translate:2px 0}}
 

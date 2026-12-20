@@ -57,24 +57,88 @@ const Runner = (() => {
   }
 
   const events=['block','slime','star','mushroom'];
-  const observer=new ResizeObserver(()=>paint());
-  let frame, timer;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let frame,view;
   function paint(){
-    const canvas=document.querySelector('#trail canvas');
-    if(!canvas || !canvas.clientWidth) return;
-    const trail=canvas.parentElement;
-    const stage=Number(trail.dataset.stage);
-    const p=Number(trail.style.getPropertyValue('--progress'));
-    if(trail.classList.contains('boss')) Campaign.castle(canvas,Math.ceil(stage/10),p);
-    else TrailWorld.draw(canvas,stage,p);
+    if(!view) return;
+    const {canvas,stage,boss,motion,track}=view;
+    const p=motion.position;
+    if(boss) Campaign.castle(canvas,Math.ceil(stage/10),motion.distance);
+    else TrailWorld.draw(canvas,stage,p,motion.distance,track.offsetLeft+track.offsetWidth+32);
+    // The camera follows the runner. Only the last stretch reveals the encounter.
+    const approach=Math.max(0,Math.min(1,(p-.84)/.16));
+    const remaining=boss ? (1-approach)*118+'px' : (1-approach)*canvas.clientWidth+'px';
+    if(track.style.getPropertyValue('--remaining')!==remaining)
+      track.style.setProperty('--remaining',remaining);
   }
+
+  function tick(now){
+    if(!view || !view.trail.isConnected || reduced.matches) return;
+    const {motion:m,trail,sprite}=view;
+    if(m.paused || !view.active) return;
+    const dt=Math.min(.05,Math.max(0,(now-m.time)/1000));
+    m.time=now;
+    // Decay to walking speed between bursts; pauses never stop the scenery.
+    const running=now-m.lastKey<520 && m.interval<230;
+    const blend=1-Math.exp(-dt*7);
+    m.speed+=((running?69:31)-m.speed)*blend;
+    m.distance+=dt*m.speed;
+    m.phase+=dt*m.speed/19;
+    m.position+=(m.target-m.position)*(1-Math.exp(-dt*12));
+    const phase=m.phase%1;
+    sprite.style.backgroundPositionX=(-64*[0,1,2,1][Math.floor(phase*4)])+'px';
+    sprite.style.transform='translateY('+(-Math.abs(Math.sin(phase*2*Math.PI))*m.speed/25).toFixed(2)+'px)';
+    trail.classList.toggle('sprinting',m.speed>50);
+    paint();
+    frame=requestAnimationFrame(tick);
+  }
+
+  const observer=new ResizeObserver(paint);
+  function start(){
+    cancelAnimationFrame(frame);
+    if(!view) return;
+    const {motion:m,active,trail}=view;
+    const animate=active && !m.paused && !reduced.matches;
+    trail.classList.toggle('moving',animate);
+    trail.classList.toggle('miss',active && m.paused);
+    if(!animate){
+      trail.classList.remove('sprinting');
+      view.sprite.removeAttribute('style');
+      if(reduced.matches) m.position=m.target;
+    }else{
+      m.time=performance.now();
+      frame=requestAnimationFrame(tick);
+    }
+    paint();
+  }
+  reduced.addEventListener('change',start);
 
   function mount(){
     observer.disconnect();
+    cancelAnimationFrame(frame);
+    view=null;
     const canvas=document.querySelector('#trail canvas');
     if(!canvas) return;
+    const trail=canvas.parentElement;
+    const rt=typingRuntime[state.currentId];
+    const active=trail.classList.contains('travelling');
+    const progress=Number(trail.style.getPropertyValue('--progress'));
+    const motion=rt.motion??={distance:0,speed:31,phase:0,interval:350,lastKey:-Infinity,
+      paused:false,position:progress,target:progress};
+    if(active) motion.target=progress;
+    // Finish the last few pixels after the question card is replaced.
+    if(!active && state.typingMode && !motion.arrived && motion.position<1 && !reduced.matches){
+      const target=trail.querySelector('.goal,.boss-enemy');
+      const span=trail.classList.contains('boss')?118:canvas.clientWidth;
+      const gap=Math.min(1,(1-motion.position)/.16)*span;
+      target?.animate([{marginLeft:gap+'px'},{marginLeft:'0px'}],{duration:230,easing:'ease-out'});
+      motion.arrived=true;
+    }
+    view={canvas,trail,stage:Number(trail.dataset.stage),track:trail.querySelector('.track'),
+      sprite:trail.querySelector('.runner span'),boss:trail.classList.contains('boss'),active,
+      motion:active?motion:{...motion,position:1,target:1}};
     observer.observe(canvas);
-    paint();
+    start();
   }
 
   function scene(q,rec){
@@ -93,10 +157,10 @@ const Runner = (() => {
       ready?(c.boss?'答對發射火球':'答對就'+['撞方塊','踩小怪','摘星星','吃蘑菇'][i]):
       rt.article?'閱讀接力 · 表格免打':c.boss?'打字蓄力 · 答對攻擊':'打完題幹解鎖挑戰';
     const classes=[c.boss?'boss':events[i],hurt?'hurt':'',win?'win':'',revived?'revived':'',
-      c.boss&&!c.hp?'defeated':'',state.typingMode?'':'direct'].join(' ');
-    const target=c.boss
+      c.boss&&!c.hp?'defeated':'',state.typingMode?'':'direct',done?'':'travelling'].join(' ');
+    const target=rt.article&&!done?'':c.boss
       ? '<div class="boss-enemy">'+BossArt.html(c.n)+'</div><i class="boss-shot"></i><i class="boss-impact"></i>'
-      : rt.article&&!done ? '<i class="flag">⚑</i>' : '<i class="goal">'+['?','','★',''][i]+'</i>';
+      : '<i class="goal">'+['?','','★',''][i]+'</i>';
     return `<section id="trail" class="${classes}" data-stage="${stage}" style="--progress:${progress}">
       <header class="trail-hud">
         <b>${c.boss?'BOSS':'STAGE'} <strong>${String(stage).padStart(2,'0')}</strong></b>
@@ -117,10 +181,14 @@ const Runner = (() => {
   function move(rt,error){
     const trail=document.getElementById('trail');
     if(!trail) return;
+    const m=rt.motion;
+    if(!m || !view || view.trail!==trail) return;
     const now=performance.now();
-    trail.style.setProperty('--step',Math.min(280,Math.max(75,now-(rt.lastStep||0)))+'ms');
-    rt.lastStep=now;
+    const gap=now-m.lastKey;
+    m.interval=gap>600?350:m.interval*.48+gap*.52;
+    m.lastKey=now;
     const progress=rt.cursor/rt.chars.length;
+    m.target=progress;
     trail.style.setProperty('--progress',progress);
     trail.querySelector('output').textContent=Math.floor(progress*100)+'%';
     const coins=trail.querySelector('.trail-coins');
@@ -130,12 +198,11 @@ const Runner = (() => {
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
         coins.animate([{transform:'translateY(-3px)',color:'#fff'},{transform:'none'}],230);
     }
-    trail.classList.toggle('miss',error);
-    trail.classList.add('moving');
-    cancelAnimationFrame(frame);
-    frame=requestAnimationFrame(paint);
-    clearTimeout(timer);
-    timer=setTimeout(()=>trail.classList.remove('moving','miss'),330);
+    if(m.paused!==error || reduced.matches){
+      m.paused=error;
+      if(error){m.interval=350;m.speed=31;}
+      start();
+    }
   }
   return {restore,plan,toolbar,select,scene,move,mount};
 })();
