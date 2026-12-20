@@ -199,6 +199,10 @@ function sanitizeDraft(draft) {
   for (const key of ['qid','cursor','wrongCount','keystrokes','combo','maxCombo','wpm','elapsed']) {
     clean[key] = Math.min(key==='elapsed' ? 86400000 : 100000,Math.max(0,Math.floor(Number(draft[key])||0)));
   }
+  if(Array.isArray(draft.wordLengths)){
+    clean.wordLengths=draft.wordLengths.slice(0,4096).map(n=>Number.isInteger(n)?Math.max(0,Math.min(256,n)):0);
+    clean.finished=draft.finished===true;
+  }
   clean.errors = Array.isArray(draft.errors)
     ? draft.errors.slice(0,4096).filter(i=>Number.isInteger(i) && i>=0 && i<clean.cursor) : [];
   return clean;

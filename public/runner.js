@@ -5,10 +5,8 @@ const Runner = (() => {
     const legacyStem=!ui.gameMode && !ui.runner && ui.draft;
     state.otherDraft=legacyStem || ui.otherDraft || null;
     state.readPassages=new Set(ui.readPassages || []);
-    if(state.runner) {
-      state.mode='focus';
-      state.typingMode=true;
-    }
+    if(state.runner) state.typingMode=true;
+    if(state.typingMode) state.mode='focus';
     restoreTyping(legacyStem ? null : ui.draft);
   }
 
@@ -37,7 +35,7 @@ const Runner = (() => {
     const btn=document.getElementById('run-mode');
     btn.setAttribute('aria-pressed',String(state.runner));
     document.getElementById('pokemon-mode').setAttribute('aria-pressed',String(!state.runner));
-    document.getElementById('btn-toggle-mode').disabled=state.runner;
+    document.getElementById('btn-toggle-mode').hidden=state.typingMode;
     document.getElementById('btn-toggle-typing').hidden=state.runner;
   }
 
@@ -61,32 +59,72 @@ const Runner = (() => {
   }
 
   const events=['block','slime','star','mushroom'];
+  const observer=new ResizeObserver(()=>paint());
+  let frame, timer;
+  function paint(){
+    const canvas=document.querySelector('#trail canvas');
+    if(!canvas || !canvas.clientWidth) return;
+    const trail=canvas.parentElement;
+    TrailWorld.draw(canvas,Number(trail.dataset.stage),Number(trail.style.getPropertyValue('--progress')));
+  }
+
+  function mount(){
+    observer.disconnect();
+    const canvas=document.querySelector('#trail canvas');
+    if(!canvas) return;
+    observer.observe(canvas);
+    paint();
+  }
+
   function scene(q,rec){
     const rt=getTypingRuntime(q);
     const hurt=isDrillBlockingQuestion(q.id);
-    const win=rec.solved || (rec.phase==='awaiting_retry' && rec.aiDrillPassed);
+    const revived=rec.phase==='awaiting_retry' && rec.aiDrillPassed;
+    const win=rec.solved || revived;
     const done=win || hurt || rt.unlocked;
-    const i=(q.id-101)%4;
-    const label=hurt?'需要復活 · 答對 AI 類題':win?(rec.solved?'過關！':'復活成功！'):rt.article?'閱讀接力 · 表格免打':rt.unlocked?'選答案 · '+['撞方塊','踩小怪','摘星星','吃蘑菇'][i]:'打完題幹 · 解鎖挑戰';
-    return '<section id="trail" class="'+events[i]+(hurt?' hurt':win?' win':'')+'" style="--progress:'+
-      (done?1:rt.cursor/rt.chars.length)+'"><header><b>STAGE '+(q.id-100)+'</b><span>'+label+'</span><b>'+(hurt?'♡':'♥')+'</b></header>'+
-      '<div class="hills"></div><div class="track"><div class="runner"><span aria-hidden="true"></span></div>'+
-      (rt.article&&!done?'<i class="flag">⚑</i>':'<i class="goal">'+['?','','★',''][i]+'</i>')+'</div></section>';
+    const stage=q.id-100;
+    const i=(stage-1)%4;
+    const progress=done ? 1 : rt.cursor/rt.chars.length;
+    const label=hurt?'答對 AI 類題復活':revived?'復活成功':win?'過關！':rt.article?'閱讀接力 · 表格免打':rt.unlocked?'答對就'+['撞方塊','踩小怪','摘星星','吃蘑菇'][i]:'打完題幹解鎖挑戰';
+    const classes=[events[i],hurt?'hurt':'',win?'win':'',revived?'revived':''].join(' ');
+    return `<section id="trail" class="${classes}" data-stage="${stage}" style="--progress:${progress}">
+      <header class="trail-hud">
+        <b>STAGE <strong>${String(stage).padStart(2,'0')}</strong></b>
+        <span>${label}</span>
+        <div><small class="trail-coins">×${Math.min(5,Math.floor(progress*6))}</small><output>${Math.floor(progress*100)}%</output>
+          <svg viewBox="0 0 11 10" width="20" height="18" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="${hurt?'#62718a':'#ff5359'}" d="M1 1h1V0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1Z"/>
+            <path fill="#fff" d="M2 2h2v1H3v1H2Z"/>
+          </svg>
+        </div>
+      </header>
+      <canvas aria-hidden="true"></canvas>
+      <div class="track"><div class="runner"><span aria-hidden="true"></span></div>
+      ${rt.article&&!done?'<i class="flag">⚑</i>':'<i class="goal">'+['?','','★',''][i]+'</i>'}</div></section>`;
   }
 
-  let timer;
   function move(rt,error){
     const trail=document.getElementById('trail');
     if(!trail) return;
     const now=performance.now();
     trail.style.setProperty('--step',Math.min(280,Math.max(75,now-(rt.lastStep||0)))+'ms');
     rt.lastStep=now;
-    trail.style.setProperty('--progress',rt.cursor/rt.chars.length);
-    trail.classList.toggle('moving',!error);
+    const progress=rt.cursor/rt.chars.length;
+    trail.style.setProperty('--progress',progress);
+    trail.querySelector('output').textContent=Math.floor(progress*100)+'%';
+    const coins=trail.querySelector('.trail-coins');
+    const count='×'+Math.min(5,Math.floor(progress*6));
+    if(coins.textContent!==count){
+      coins.textContent=count;
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        coins.animate([{transform:'translateY(-3px)',color:'#fff'},{transform:'none'}],230);
+    }
+    trail.classList.toggle('miss',error);
+    trail.classList.add('moving');
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(paint);
     clearTimeout(timer);
-    timer=setTimeout(()=>trail.classList.remove('moving'),330);
-    const hint=document.querySelector('#typing-hint-'+rt.qid+' span');
-    if(hint) hint.textContent=error?'按錯了！請直接重打這個字元。':'依序打字 · 錯字停下 · 空格線自動跳過';
+    timer=setTimeout(()=>trail.classList.remove('moving','miss'),330);
   }
-  return {restore,plan,toolbar,select,scene,move};
+  return {restore,plan,toolbar,select,scene,move,mount};
 })();

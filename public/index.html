@@ -84,26 +84,22 @@
     }
     .mt-word {
       display: inline-block;
-      white-space: nowrap;
-      margin-right: 0.48em;
+      white-space:normal;max-width:100%;overflow-wrap:anywhere;margin-right:.6em;
     }
     .mt-char {
       display: inline-block;
       transition: color 0.08s ease;
     }
-    .mt-char-pending {
-      color: #646669;
-    }
     .mt-char-correct {
       color: #d1d0c5;
     }
-    .mt-char-err {
-      color: #ca4754 !important;
-      text-decoration: underline;
-      text-decoration-color: #ca4754;
-      background: rgba(202, 71, 84, 0.18);
-      border-radius: 3px;
-    }
+    .mt-char-err {color:#ed5967}
+    .mt-extra {color:#bd394b}
+    .mt-end {display:inline-block;width:0;height:1em;vertical-align:baseline}
+    .mt-missed {box-shadow:inset 0 -2px #ed5967}
+    .mt-gap {color:#e2b714;margin-right:.6em}
+    .mt-words-box {max-height:10.5rem;overflow:auto;overflow-anchor:none;scrollbar-width:thin}
+    .mt-char-pending {color:#969ba6}
     @keyframes mtCaretPulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.25; }
@@ -314,6 +310,7 @@
   </style>
   <link rel="stylesheet" href="/reading.css" />
   <link rel="stylesheet" href="/runner.css">
+  <link rel="stylesheet" href="/trail-motion.css">
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- KEN Exclusive Login Overlay -->
@@ -770,6 +767,7 @@
   <script src="/reading.js"></script>
   <script src="/rivals.js"></script>
   <script src="/battle.js"></script>
+  <script src="/trail-world.js"></script>
   <script src="/runner.js"></script>
   <script>
     let pikaGlobalCharge = 0;
@@ -1181,6 +1179,7 @@
       if (!rt || !rt.keystrokes || getRecord(state.currentId).solved) return null;
       const {cursor,wrongCount,keystrokes,combo,maxCombo,wpm} = rt;
       return {qid:state.currentId,cursor,wrongCount,keystrokes,combo,maxCombo,wpm,
+        wordLengths:rt.words.slice(0,rt.activeWord+1).map(w=>w.input.length),finished:rt.unlocked,
         errors:[...rt.errors],elapsed:rt.startMs ? (rt.endMs||Date.now())-rt.startMs : rt.elapsed||0};
     }
 
@@ -1195,7 +1194,7 @@
       rt.cursor=Math.min(rt.cursor,rt.chars.length);
       rt.errors=new Set((Array.isArray(draft.errors)?draft.errors:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<rt.cursor));
       rt.accuracy=Math.max(0,Math.round(100*(1-rt.wrongCount/Math.max(1,rt.keystrokes))));
-      rt.unlocked=rt.cursor===rt.chars.length && !rt.errors.size;
+      initializeWords(rt,draft);
     }
 
     function listPositionKey() {
@@ -2216,6 +2215,7 @@
           accuracy: 100,
           unlocked: plan.chars.length === 0
         };
+        initializeWords(typingRuntime[q.id]);
       }
       return typingRuntime[q.id];
     }
@@ -2308,66 +2308,87 @@
       Buddy.play('Pose');
     }
 
+    // One word model for both games. The cursor stays in target coordinates,
+    // even when the user omits a letter or types beyond the end of a word.
+    function initializeWords(rt,draft) {
+      let start=0;
+      const saved=draft?.wordLengths;
+      rt.words=rt.chars.split(' ').map((target,index)=>{
+        const offset=start;
+        start+=target.length+1;
+        // Preserve the location of typos without saving what the user actually typed.
+        const count=Array.isArray(saved) ? Math.min(target.length+20,Number(saved[index])||0)
+          : Math.min(target.length,Math.max(0,rt.cursor-offset));
+        const input=Array.from({length:count},(_,j)=>j>=target.length?'·':
+          rt.errors.has(offset+j)?'�':target[j]).join('');
+        return {target,offset,input};
+      });
+      rt.activeWord=Array.isArray(saved)
+        ? Math.max(0,Math.min(saved.length-1,rt.words.length-1))
+        : rt.words.filter(w=>w.offset<=rt.cursor).length-1;
+      const last=rt.words.at(-1);
+      rt.unlocked=!rt.chars || (rt.activeWord===rt.words.length-1 &&
+        (last.input===last.target || (draft?.finished===true && !!last.input)));
+      syncWords(rt,rt.unlocked);
+    }
+
+    function syncWords(rt,finished=false) {
+      rt.errors.clear();
+      let valid=0;
+      for(let i=0;i<=rt.activeWord;i++){
+        const {target,input,offset}=rt.words[i];
+        const committed=i<rt.activeWord;
+        for(let j=0;j<(committed?target.length:Math.min(input.length,target.length));j++){
+          if(input[j]!==target[j]) rt.errors.add(offset+j);
+        }
+        if(input.length>target.length) rt.errors.add(offset+target.length);
+        if(input===target) valid+=target.length+Number(committed);
+        else if(!finished && !committed && target.startsWith(input)) valid+=input.length;
+      }
+      const word=rt.words[rt.activeWord];
+      rt.cursor=finished ? rt.chars.length : word.offset+Math.min(word.input.length,word.target.length);
+      if(rt.startMs) rt.wpm=Math.round(valid*12000/Math.max(1000,Date.now()-rt.startMs));
+    }
+
+    function typingHint(rt){
+      const w=rt.words[rt.activeWord];
+      if(rt.activeWord===rt.words.length-1 && w.input && !w.target.startsWith(w.input))
+        return '最後一詞有誤 · 退格修正或按空白鍵完成';
+      return '區分大小寫 · 空白鍵換詞 · Backspace 修正 · Ctrl + Backspace 刪除整詞';
+    }
+
+    function renderWord(rt,i){
+      const {target,input,offset}=rt.words[i];
+      let html='';
+      for(let j=0;j<target.length;j++){
+        const cls=j>=input.length?'pending':input[j]===target[j]?'correct':'err';
+        html+='<span class="mt-char mt-char-'+cls+'" data-char-idx="'+(offset+j)+'">'+escapeHtml(target[j])+'</span>';
+      }
+      if(input.length>target.length) html+='<span class="mt-extra">'+escapeHtml(input.slice(target.length))+'</span>';
+      return html+'<span class="mt-end" data-char-idx="'+(offset+target.length)+'"></span>';
+    }
+
     function renderTypingTextSpans(rt) {
-      const { chars, blankBreaks, cursor, errors } = rt;
-      let html = `<span id="mt-caret-${rt.qid || ''}" class="mt-caret ${rt.startMs ? '' : 'idle'}"></span>`;
-      let wordHtml = '';
-      const flushWord = () => {
-        if (wordHtml) {
-          html += `<span class="mt-word">${wordHtml}</span>`;
-          wordHtml = '';
-        }
-      };
-
-      for (let i = 0; i < chars.length; i++) {
-        if (blankBreaks.has(i)) {
-          flushWord();
-          const passedBlank = cursor >= i;
-          html += `<span class="inline-block mr-[0.48em] px-2 py-0 rounded text-xs font-bold border align-middle ${passedBlank ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-[#e2b714]/15 border-[#e2b714]/50 text-[#e2b714]'}">____</span>`;
-        }
-        const ch = chars[i];
-        const isErr = i < cursor && errors && errors.has(i);
-        const cls = i < cursor ? (isErr ? 'mt-char-err' : 'mt-char-correct') : 'mt-char-pending';
-        if (ch === ' ') {
-          wordHtml += `<span class="mt-char ${cls}" data-char-idx="${i}">&nbsp;</span>`;
-          flushWord();
-        } else {
-          wordHtml += `<span class="mt-char ${cls}" data-char-idx="${i}">${escapeHtml(ch)}</span>`;
-        }
-      }
-      flushWord();
-
-      if (blankBreaks.has(chars.length)) {
-        html += `<span class="inline-block mr-[0.48em] px-2 py-0 rounded text-xs font-bold border align-middle bg-[#e2b714]/15 border-[#e2b714]/50 text-[#e2b714]">____</span>`;
-      }
-      return html;
+      const gap='<span class="mt-gap">____</span>';
+      let html='<span id="mt-caret-'+rt.qid+'" class="mt-caret idle"></span>';
+      rt.words.forEach((w,i)=>{
+        if(rt.blankBreaks.has(w.offset)) html+=gap;
+        const wrong=i<rt.activeWord && w.input!==w.target;
+        html+='<span class="mt-word'+(wrong?' mt-missed':'')+'">'+renderWord(rt,i)+'</span>';
+      });
+      return html+(rt.blankBreaks.has(rt.chars.length)?gap:'');
     }
 
     function positionMonkeyCaret(qid) {
-      const textEl = document.getElementById(`typing-text-${qid}`);
-      const caretEl = document.getElementById(`mt-caret-${qid}`);
-      const q = QUESTIONS.find(x => x.id === qid);
-      if (!textEl || !caretEl || !q) return;
-      const rt = getTypingRuntime(q);
-      const targetSpan = textEl.querySelector(`[data-char-idx="${rt.cursor}"]`);
-      if (targetSpan) {
-        const wordEl = targetSpan.offsetParent;
-        const left = (wordEl && wordEl !== textEl ? wordEl.offsetLeft : 0) + targetSpan.offsetLeft;
-        const top = (wordEl && wordEl !== textEl ? wordEl.offsetTop : 0) + targetSpan.offsetTop + 3;
-        caretEl.style.left = `${left}px`;
-        caretEl.style.top = `${top}px`;
-        if(state.runner) textEl.scrollTop=Math.max(0,top-textEl.clientHeight/3);
-      } else {
-        const lastSpan = textEl.querySelector(`[data-char-idx="${Math.max(0, rt.chars.length - 1)}"]`);
-        if (lastSpan) {
-          const wordEl = lastSpan.offsetParent;
-          const left = (wordEl && wordEl !== textEl ? wordEl.offsetLeft : 0) + lastSpan.offsetLeft + lastSpan.offsetWidth;
-          const top = (wordEl && wordEl !== textEl ? wordEl.offsetTop : 0) + lastSpan.offsetTop + 3;
-          caretEl.style.left = `${left}px`;
-          caretEl.style.top = `${top}px`;
-        if(state.runner) textEl.scrollTop=Math.max(0,top-textEl.clientHeight/3);
-        }
-      }
+      const el=document.getElementById('typing-text-'+qid);
+      const caret=document.getElementById('mt-caret-'+qid);
+      const rt=typingRuntime[qid];
+      if(!el || !caret || !rt) return;
+      const target=el.querySelector('[data-char-idx="'+rt.cursor+'"]');
+      if(!target) return;
+      caret.style.left=target.offsetLeft+'px';
+      caret.style.top=(target.offsetTop+3)+'px';
+      if(el.scrollHeight>el.clientHeight) el.scrollTop=Math.max(0,target.offsetTop-el.clientHeight/3);
     }
 
     // Keep a logical target, not a DOM node: render() replaces the entire card.
@@ -2522,12 +2543,12 @@
           </div>
 
           ${state.runner || state.pikaInPokeball || state.mode !== 'focus' ? '' : '<div class="buddy-track" aria-hidden="true"><div class="challenger">'+Rivals.avatar(q.id)+'<small>'+Rivals.opponent(q.id).zh+' · HP '+Battle.hp(rt)+'</small></div></div>'}
-          <div id="typing-text-${q.id}" data-cursor="${rt.cursor}" class="mt-words-box py-1 break-words">
+          <div id="typing-text-${q.id}" data-word="${rt.activeWord}" class="mt-words-box py-1 break-words">
             ${renderTypingTextSpans(rt)}
           </div>
 
           <div id="typing-hint-${q.id}" class="flex items-center justify-between text-[11px] text-[#646669]">
-            <span>${state.runner?'打錯直接重打 · ____ 自動跳過':'直接打字即可開始（打錯按 Backspace 刪除 · ____ 空格自動跳過）'}</span>
+            <span>${typingHint(rt)}</span>
             <input id="typing-mobile-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="w-24 px-2 py-0.5 text-[11px] border border-[#3c3e42] rounded bg-[#2c2e31] text-[#d1d0c5] text-center lg:hidden" placeholder="手機點此打字" />
           </div>
         </div>
@@ -2542,41 +2563,19 @@
       const wpmEl = document.getElementById(`typing-wpm-${q.id}`);
       const accEl = document.getElementById(`typing-acc-${q.id}`);
       const comboEl = document.getElementById(`typing-combo-${q.id}`);
-      const arenaEl = document.getElementById(`typing-arena-${q.id}`);
-
-      if (textEl) {
-        // 僅更新每個字元 class，保留 #mt-caret DOM 以讓 CSS transition 平滑滑動！
-        const spans=textEl.getElementsByClassName('mt-char');
-        const previous=Number(textEl.dataset.cursor ?? rt.chars.length);
-        textEl.dataset.cursor=rt.cursor;
-        for(let n=Math.min(previous,rt.cursor);n<Math.max(previous,rt.cursor);n++){
-          const span=spans[n];
-          if(!span) continue;
-          const i = Number(span.dataset.charIdx);
-          if (i < rt.cursor) {
-            span.className = rt.errors && rt.errors.has(i) ? 'mt-char mt-char-err' : 'mt-char mt-char-correct';
-          } else {
-            span.className = 'mt-char mt-char-pending';
-          }
+      if(textEl){
+        const spans=textEl.getElementsByClassName('mt-word');
+        for(const i of new Set([Number(textEl.dataset.word),rt.activeWord])){
+          const w=rt.words[i];
+          spans[i].classList.toggle('mt-missed',i<rt.activeWord && w.input!==w.target);
+          spans[i].innerHTML=renderWord(rt,i);
         }
-        const caretEl = document.getElementById(`mt-caret-${q.id}`);
-        if (caretEl) caretEl.classList.remove('idle');
+        textEl.dataset.word=rt.activeWord;
+        document.getElementById('mt-caret-'+q.id)?.classList.remove('idle');
         positionMonkeyCaret(q.id);
       }
-      const hintEl = document.getElementById(`typing-hint-${q.id}`);
-      if (hintEl) {
-        const errCount = rt.errors ? rt.errors.size : 0;
-        const msgSpan = hintEl.querySelector('span');
-        if (msgSpan) {
-          if (rt.cursor >= rt.chars.length && errCount > 0) {
-            msgSpan.innerHTML = `<span class="text-[#ca4754] font-bold">⚠️ 還有 ${errCount} 個紅字錯誤，請按 Backspace 刪除修正才能解鎖！</span>`;
-          } else if (errCount > 0) {
-            msgSpan.innerHTML = `<span class="text-amber-400">按 Backspace 可退回刪除紅字錯誤（目前 ${errCount} 處錯誤）</span>`;
-          } else {
-            msgSpan.textContent = '直接打字即可開始（打錯按 Backspace 刪除 · ____ 空格自動跳過）';
-          }
-        }
-      }
+      const hint=document.querySelector('#typing-hint-'+q.id+' span');
+      if(hint) hint.textContent=typingHint(rt);
       if (barEl) {
         const pct = rt.chars.length > 0 ? Math.round((rt.cursor / rt.chars.length) * 100) : 100;
         barEl.style.width = `${pct}%`;
@@ -2594,15 +2593,6 @@
         } else {
           comboEl.className = 'px-2 py-0.5 rounded bg-[#2c2e31] text-[#d1d0c5] font-bold text-xs';
         }
-      }
-      if (isError && arenaEl) {
-        arenaEl.classList.remove('typing-shake');
-        arenaEl.style.borderColor = '#ca4754';
-        void arenaEl.offsetWidth;
-        arenaEl.classList.add('typing-shake');
-        setTimeout(() => {
-          arenaEl.style.borderColor = '';
-        }, 200);
       }
       if(state.runner) return Runner.move(rt,isError);
       // Update Pikachu Charge UI
@@ -2630,21 +2620,15 @@
 
     function handleTypingBackspace(q, isCtrl = false) {
       const rt = getTypingRuntime(q);
-      if (rt.unlocked || rt.cursor <= 0) return;
-
-      if (isCtrl) {
-        // Ctrl+Backspace：刪除到上一個單字起點
-        let target = rt.cursor - 1;
-        while (target > 0 && rt.chars[target] === ' ') target--;
-        while (target > 0 && rt.chars[target - 1] !== ' ') target--;
-        for (let i = target; i < rt.cursor; i++) {
-          rt.errors.delete(i);
-        }
-        rt.cursor = target;
-      } else {
-        rt.cursor--;
-        rt.errors.delete(rt.cursor);
-      }
+      if(rt.unlocked) return;
+      let word=rt.words[rt.activeWord];
+      if(!word.input){
+        const prev=rt.words[rt.activeWord-1];
+        if(!prev || prev.target===prev.input) return;
+        word=rt.words[--rt.activeWord];
+        if(isCtrl) word.input='';
+      } else word.input=isCtrl?'':word.input.slice(0,-1);
+      syncWords(rt);
       playTypingSound('hit');
       updateTypingArenaDOM(q, false);
       if(!state.runner) Battle.refreshHp(q,rt);
@@ -2654,20 +2638,22 @@
 
     function handleTypingChar(q, ch) {
       const rt = getTypingRuntime(q);
-      if (rt.unlocked || rt.cursor >= rt.chars.length) return;
+      if(rt.unlocked) return;
+      const w=rt.words[rt.activeWord];
+      const typed=normalizeTypingText(ch);
+      const space=typed===' ';
+      if(space ? !w.input : w.input.length>=w.target.length+20) return;
       if (!rt.startMs) rt.startMs = Date.now()-(rt.elapsed||0);
-
-      playTypingSound(ch===' '?'space':'hit');
-      const pos = rt.cursor;
-      const expected = rt.chars[pos];
-      const typed = normalizeTypingText(ch);
+      playTypingSound(space?'space':'hit');
+      const last=rt.activeWord===rt.words.length-1;
+      const isMatch=space ? w.input.length===w.target.length : typed===w.target[w.input.length];
+      if(space){
+        if(!last) rt.activeWord++;
+      } else w.input+=typed;
+      const finished=last && (space || w.input===w.target);
+      syncWords(rt,finished);
       rt.keystrokes++;
-
-      const isMatch = typed === expected || (/^[a-zA-Z]$/.test(expected) && typed.toLowerCase() === expected.toLowerCase());
-      if(!state.runner || isMatch) rt.cursor++;
-
       if (isMatch) {
-        rt.errors.delete(pos);
         rt.combo++;
         if (rt.combo > rt.maxCombo) rt.maxCombo = rt.combo;
         if (rt.combo > state.maxCombo) state.maxCombo = rt.combo;
@@ -2675,18 +2661,15 @@
           pikaGlobalCharge = Math.min(100, pikaGlobalCharge + 1);
         }
       } else {
-        if(!state.runner) rt.errors.add(pos);
         rt.wrongCount++;
         rt.combo = 0;
         if (!state.runner && pikaGlobalCharge < 100) pikaGlobalCharge = Math.max(0, pikaGlobalCharge - 2);
       }
 
       if(!state.runner) Battle.type(q,rt,isMatch);
-      const elapsedMin = Math.max((Date.now() - rt.startMs) / 60000, 1 / 60);
-      rt.wpm = Math.round((rt.cursor / 5) / elapsedMin);
       rt.accuracy = Math.max(0, Math.round(((rt.keystrokes - rt.wrongCount) / rt.keystrokes) * 100));
 
-      if (rt.cursor >= rt.chars.length && rt.errors.size === 0) {
+      if (finished) {
         if(state.runner && rt.article){
           const mobile=document.activeElement?.id==='typing-mobile-input';
           state.readPassages.add(q.passageId);
@@ -2726,7 +2709,6 @@
         }
         updateTypingArenaDOM(q, false);
       } else {
-        playTypingSound('error');
         updateTypingArenaDOM(q, true);
       }
       saveState(true);
@@ -2824,6 +2806,7 @@
 
     function render() {
       Runner.toolbar();
+      queueMicrotask(Runner.mount);
       if(!state.runner) queueMicrotask(Rivals.register);
       queueMicrotask(()=>{
         const id=state.currentId;
@@ -3526,6 +3509,10 @@
       e.currentTarget.blur();
       if(state.runner) return;
       state.typingMode = !state.typingMode;
+      if(state.typingMode){
+        state.mode='focus';
+        document.getElementById('btn-toggle-mode').textContent='清單模式 / List View';
+      }
       updateTypingToolbarUI();
       recordActivity('toggle_typing_mode', state.currentId, { enabled: state.typingMode });
       saveState();
@@ -3544,8 +3531,16 @@
       saveState();
     });
 
+    document.getElementById('app-container').addEventListener('beforeinput',e=>{
+      if(e.target.id!=='typing-mobile-input') return;
+      if(['insertFromPaste','insertFromDrop'].includes(e.inputType)){e.preventDefault();return;}
+      if(!e.inputType?.startsWith('delete')) return;
+      e.preventDefault();
+      const q=QUESTIONS.find(x=>x.id===state.currentId);
+      if(q) handleTypingBackspace(q,e.inputType==='deleteWordBackward');
+    });
     document.getElementById('app-container').addEventListener('input', e => {
-      if (e.target.id === 'typing-mobile-input') {
+      if (e.target.id === 'typing-mobile-input' && !e.isComposing) {
         const val = e.target.value;
         e.target.value = '';
         if (!val || !state.typingMode) return;

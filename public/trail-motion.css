@@ -1,0 +1,64 @@
+/* The ground line is shared with TrailWorld. Reserve the final 96px for the encounter. */
+#trail .track{position:absolute;bottom:25px;left:8px;right:96px;height:0;pointer-events:none}
+#trail .runner,#trail .track::before{position:absolute;bottom:0;left:calc(100% * var(--progress));transition:left .12s linear;transform-origin:50% 100%}
+#trail .track::before{content:"";width:46px;margin-left:10px;height:6px;background:#18284463;border-radius:50%;bottom:-3px}
+#trail .runner{z-index:1;width:64px;height:64px}
+#trail .runner span,#trail.slime .goal,#trail.mushroom .goal{display:block;background:url(/trail.png) no-repeat;background-size:576px 64px;image-rendering:pixelated}
+#trail .runner span{width:100%;height:100%;transform-origin:bottom;animation:trail-idle 1.5s steps(2) infinite;filter:drop-shadow(0 2px 0 #10264940)}
+#trail.moving .runner span{animation:trail-stride calc(var(--step,120ms)*2.5) steps(3) infinite,trail-bob var(--step,120ms) steps(2) infinite}
+#trail.moving .runner::before{content:"";position:absolute;left:9px;bottom:6px;width:5px;height:5px;background:#fff6d0;box-shadow:6px 4px #ffdc86,-6px -4px #fff9db;animation:trail-dust .28s steps(5) infinite}
+#trail.miss .runner{animation:trail-slip .24s steps(4)}
+@keyframes trail-idle{0%,42%,100%{transform:scaleY(1)}62%,82%{transform:scaleY(.965)}}
+@keyframes trail-stride{from{background-position:-64px 0}to{background-position:-256px 0}}
+@keyframes trail-bob{50%{transform:translateY(-2px)}}
+@keyframes trail-dust{to{transform:translate(-16px,-10px) scale(.4);opacity:0}}
+@keyframes trail-slip{30%{translate:-4px 0;filter:sepia(1) saturate(3)}75%{translate:2px 0}}
+
+#trail .goal,#trail .flag{position:absolute;bottom:0;left:calc(100% + 16px);width:32px;height:32px;display:block;font-size:0;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #2b235347)}
+#trail .flag{left:calc(100% + 66px);height:102px;width:6px;background:linear-gradient(90deg,#1b5251 33%,#fefbcc 33% 66%,#47a799 66%);box-shadow:0 0 0 2px #19334e}
+#trail .flag::before{content:"";position:absolute;top:-9px;left:-3px;width:12px;height:12px;background:#ffc33f;box-shadow:inset 3px 3px #fff4a1,0 0 0 2px #6d351e}
+#trail .flag::after{content:"";position:absolute;right:100%;top:6px;height:24px;width:34px;background:linear-gradient(#ff937a 12%,#ed3848 12% 85%,#b91d48 85%);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,29% 50%);transform-origin:right;animation:trail-wave .7s steps(3) infinite alternate}
+@keyframes trail-wave{to{transform:skewY(7deg) scaleX(.86)}}
+
+#trail.block .goal{bottom:82px;background:#ffb52a;box-shadow:inset 3px 3px #fff49d,inset -3px -3px #d46916,0 0 0 2px #50232b;animation:trail-glint 2s steps(4) infinite}
+#trail.block .goal::after{content:"";display:block;width:3px;height:3px;position:absolute;top:4px;left:4px;background:#83371b;box-shadow:21px 0 #83371b,0 21px #83371b,21px 21px #83371b}
+#trail.block .goal::before{content:"";position:absolute;inset:6px 8px 5px;background:#602f20;clip-path:polygon(18% 0,82% 0,82% 10%,100% 10%,100% 43%,80% 43%,80% 55%,62% 55%,62% 68%,36% 68%,36% 44%,56% 44%,56% 34%,72% 34%,72% 20%,27% 20%,27% 35%,0 35%,0 10%,18% 10%,18% 0,36% 0,36% 80%,62% 80%,62% 100%,36% 100%,36% 0);filter:drop-shadow(2px 2px #692421)}
+#trail.block .goal{filter:drop-shadow(2px 2px #682819)}
+@keyframes trail-glint{0%,70%,100%{background-color:#ffa520}85%{background-color:#ffda4e}}
+#trail.star .goal{bottom:78px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23462924' d='M7 0h2v2h1v2h1v1h5v3h-2v2h-2v2h1v4h-2v-1H9v-1H7v1H5v1H3v-4h1v-2H2V8H0V5h5V4h1V2h1z'/%3E%3Cpath fill='%23ffac19' d='M7 2h2v3h1v1h5v1h-2v2h-2v3h1v2h-2v-1H6v1H4v-2h1V9H3V7H1V6h5V5h1z'/%3E%3Cpath fill='%23ffe648' d='M7 2h2v3h1v1h4v1h-2v1h-2v4H6v1H5V9H4V7H2V6h4V5h1z'/%3E%3Cpath d='M6 7h1v3H6zm3 0h1v3H9z'/%3E%3Cpath fill='white' d='M7 3h1v3H7zM3 6h3v1H3z'/%3E%3C/svg%3E");animation:trail-float .9s steps(5) infinite alternate}
+#trail.mushroom .goal{bottom:76px;left:100%;width:64px;height:64px;background-position:-512px 0;transform:scale(.625);transform-origin:bottom;animation:trail-float .9s steps(5) infinite alternate}
+#trail.slime .goal{left:calc(100% + 56px);background-position:-384px 0;transform-origin:bottom;animation:trail-waddle .45s steps(2) infinite,trail-pace 1.4s linear infinite alternate}
+@keyframes trail-waddle{to{background-position:-512px 0}}
+@keyframes trail-pace{from{translate:-4px 0}to{translate:6px 0}}
+@keyframes trail-float{to{translate:0 -7px}}
+
+/* The apex of the jump coincides with the target reaction. */
+#trail.win .runner{animation:trail-jump .62s}
+#trail.win .runner span{animation:trail-air .62s step-end}
+#trail.win .goal{animation:trail-collect .32s .22s forwards}
+#trail.win.block .goal{animation:trail-bump .34s .22s forwards}
+#trail.win.block .goal::before{opacity:0;transition:opacity .2s}
+#trail.win.slime .runner{animation:trail-stomp .76s forwards}
+#trail.win.slime .track::before{translate:40px}
+#trail.win.slime .goal{animation:trail-flat .24s .4s forwards}
+#trail.win .track::after,#trail.revived .track::after{content:"";position:absolute;left:calc(100% + 30px);bottom:80px;background:#fff;height:5px;width:5px;box-shadow:18px 3px #fff789,-22px 0 #fff789,-8px -16px white,8px 17px white,15px -15px #ffb613,-17px 12px #ffb613;opacity:0;animation:trail-burst .49s .23s steps(8)}
+#trail.win.slime .track::after{left:calc(100% + 69px);bottom:20px;animation-delay:.4s}
+@keyframes trail-air{0%,88%{background-position:-256px 0}89%{background-position:0 0}}
+@keyframes trail-jump{0%{animation-timing-function:ease-out}38%{translate:0 -29px;animation-timing-function:ease-in}84%{translate:0 0}90%{scale:1.05 .91}}
+@keyframes trail-stomp{0%{translate:0 0;animation-timing-function:ease-out}30%{translate:25px -58px;animation-timing-function:ease-in}54%{translate:40px -29px}68%{translate:40px -40px;animation-timing-function:ease-in}93%,100%{translate:40px 0}}
+@keyframes trail-flat{45%{opacity:1;scale:1.05 .24}100%{opacity:0;scale:1.12 .1}}
+@keyframes trail-collect{to{opacity:0;translate:0 -20px;scale:.3}}
+@keyframes trail-bump{32%{translate:0 -10px}100%{translate:0 0;background:#bf7840;box-shadow:inset 3px 3px #eaa864,inset -3px -3px #914228,0 0 0 2px #50232b}}
+@keyframes trail-burst{0%{opacity:1;scale:.2}45%{opacity:1}100%{opacity:0;scale:1.9}}
+#trail.hurt .runner{scale:.7;filter:saturate(.46);animation:trail-damage .64s steps(6)}
+#trail.hurt .runner span{background-position:-320px 0}
+#trail.revived .runner{animation:trail-recover .72s steps(6)}
+#trail.revived .runner span{animation:trail-idle 1.5s steps(2) infinite}
+#trail.revived .goal{visibility:hidden}
+#trail.revived .track::before{translate:0}
+@keyframes trail-damage{0%{scale:1;opacity:1}32%{translate:0 -20px;opacity:.4}55%{opacity:1}80%{opacity:.4}}
+@keyframes trail-recover{0%{scale:.65}35%{scale:1.16;filter:brightness(2)}70%{scale:.92;filter:brightness(1.35)}}
+@media(prefers-reduced-motion:reduce){
+  #trail .track *,#trail .track::before,#trail .track::after,#trail .track *::before,#trail .track *::after{animation:none!important;transition:none!important}
+  #trail.win .goal{visibility:hidden}
+}
