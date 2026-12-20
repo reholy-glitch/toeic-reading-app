@@ -98,12 +98,17 @@ export default async function handler(req, res) {
   const session = requireAuth(req, res);
   if (!session) return;
 
-  const envKey = (process.env.GEMINI_API_KEY || '').trim();
+  // Never spend owner credentials on the public demo.
+  const keys = session.sub === 'KEN' ? [...new Set([
+    process.env.GEMINI_API_KEY || '',
+    ...(process.env.GEMINI_API_KEYS || '').split(/[\s,;]+/)
+  ].map(k => k.trim()).filter(Boolean))] : [];
   const envModel = modelId(process.env.GEMINI_MODEL);
 
   if (req.method === 'GET') {
     return res.status(200).json({
-      hasServerKey: Boolean(envKey),
+      hasServerKey: keys.length > 0,
+      serverKeyCount: keys.length,
       defaultModel: envModel,
       supabaseEnabled: Boolean(getSupabaseConfig())
     });
@@ -117,7 +122,35 @@ export default async function handler(req, res) {
   try {
     const body = await readJsonBody(req);
     const customKey = typeof body.customApiKey === 'string' ? body.customApiKey.trim() : '';
-    const apiKey = customKey || envKey;
+    const useCustom = !keys.length && !!customKey;
+    if (useCustom) keys.push(customKey);
+    let apiKey = keys[0];
+
+    async function requestGemini(url, options) {
+      for (;;) {
+        const left = 7900 - (Date.now() - startMs);
+        if (left <= 0) throw new DOMException('Timeout', 'TimeoutError');
+        const response = await fetch(url, {
+          ...options,
+          signal: options.signal || AbortSignal.timeout(left),
+          headers: {...options.headers, 'x-goog-api-key': apiKey}
+        });
+        if (options.method === 'DELETE' || ![400,401,403].includes(response.status)) return response;
+        const detail = await response.clone().text();
+        const rejected = response.status === 401 ||
+          /API_KEY_(INVALID|EXPIRED|REVOKED|SERVICE_BLOCKED|HTTP_REFERRER_BLOCKED|IP_ADDRESS_BLOCKED)|api key (not valid|expired|has been)|reported as leaked/i.test(detail);
+        if (!rejected && response.status !== 403) return response;
+        // Polling must use the original signer. Never rotate on quota errors.
+        const next = keys[keys.indexOf(apiKey)+1];
+        if (rejected && next && !(body.mode === 'drill' && body.job) && Date.now()-startMs < 7100) {
+          apiKey = next;
+          continue;
+        }
+        const error = {message:'Gemini 拒絕了金鑰或模型權限，請檢查 API 設定。'};
+        if (body.mode !== 'drill') return Response.json({error}, {status:502});
+        return Response.json({error, reason: rejected ? 'API_KEY_INVALID' : ''}, {status:response.status});
+      }
+    }
     if (!apiKey) {
       return res.status(400).json({
         error: '尚未設定 Gemini API Key。請於 Vercel 環境變數設定 GEMINI_API_KEY，或在「⚙️ API 設定」填入您的 Key。',
@@ -145,17 +178,17 @@ export default async function handler(req, res) {
       const endpoint='https://generativelanguage.googleapis.com/v1beta/interactions';
       const headers={'Content-Type':'application/json','x-goog-api-key':apiKey,'Api-Revision':'2026-05-20'};
       // Bind result retrieval to this profile, exercise and selected model across invocations.
-      const signature=(id,started)=>createHmac('sha256',apiKey)
+      const signature=(id,started,key=apiKey)=>createHmac('sha256',key)
         .update(JSON.stringify(['toeic-drill',session.sub,qCtx.testId,qCtx.id,safeModel,id,started]))
         .digest('base64url');
       const job=body.job;
       if (job && (typeof job.id!=='string' || !/^[a-zA-Z0-9_.=-]{1,2048}$/.test(job.id) ||
-          !Number.isSafeInteger(job.started) || job.signature!==signature(job.id,job.started))) {
+          !Number.isSafeInteger(job.started) || !(apiKey=keys.find(key=>job.signature===signature(job.id,job.started,key))))) {
         return res.status(400).json({code:'STALE_JOB',error:'出題任務已失效，請重新出題。'});
       }
       if (job && startMs-job.started>600000) return res.status(410).json({error:'出題任務已過期，請重新出題。'});
       if (body.discard && job) {
-        await fetch(endpoint+'/'+encodeURIComponent(job.id),{
+        await requestGemini(endpoint+'/'+encodeURIComponent(job.id),{
           method:'DELETE',headers,signal:AbortSignal.timeout(2000)
         }).catch(()=>{});
         return res.status(200).json({discarded:true});
@@ -186,7 +219,7 @@ export default async function handler(req, res) {
         try {
           // If background interactions reject authentication, use the same
           // model and credential with the standard content generation API.
-          const gRes = direct ? await fetch(
+          const gRes = direct ? await requestGemini(
             'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(targetModel)+':generateContent',{
               method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
               signal:controller.signal,
@@ -194,7 +227,7 @@ export default async function handler(req, res) {
                 contents:[{role:'user',parts:[{text:payload.input}]}],
                 generationConfig:{responseMimeType:'application/json',maxOutputTokens:3072}
               })
-            }) : await fetch(job ? endpoint+'/'+encodeURIComponent(job.id) : endpoint, {
+            }) : await requestGemini(job ? endpoint+'/'+encodeURIComponent(job.id) : endpoint, {
             method:job?'GET':'POST', headers, signal:controller.signal,
             body:job ? undefined : JSON.stringify(payload)
           });
@@ -220,7 +253,7 @@ export default async function handler(req, res) {
           }
           if (id && /^[-a-zA-Z0-9_.=]+$/.test(id)) {
             // Best effort: an interrupted client or unavailable upstream may leave a stored interaction.
-            await fetch(endpoint+'/'+encodeURIComponent(id),{
+            await requestGemini(endpoint+'/'+encodeURIComponent(id),{
               method:'DELETE', headers, signal:AbortSignal.timeout(550)
             }).catch(()=>{});
           }
@@ -256,7 +289,7 @@ export default async function handler(req, res) {
           return {
             ok: false,
             status: isAbort ? 504 : 502,
-            error: isAbort ? `${targetModel} 背景服務連線逾時` : (err?.message || '網路錯誤')
+            error: isAbort ? `${targetModel} 背景服務連線逾時` : '網路錯誤'
           };
         } finally {
           clearTimeout(timer);
@@ -282,7 +315,7 @@ export default async function handler(req, res) {
         // Keep provider authentication errors distinct from an expired app session.
         if(rejected) return res.status(502).json({
           code:'GEMINI_AUTH',model:safeModel,providerStatus:status,
-          error:'Gemini 拒絕了'+(customKey?'自訂':'伺服器')+' API Key 的請求（'+status+'）。請確認金鑰有效，且專案可使用所選模型。'
+          error:'Gemini 拒絕了'+(useCustom?'自訂':'伺服器')+' API Key 的請求（'+status+'）。請確認金鑰有效，且專案可使用所選模型。'
         });
         return res.status(status).json({error:finalResult.error,model:safeModel,direct});
       }
@@ -322,8 +355,8 @@ export default async function handler(req, res) {
     const lastUserMsg = contents[contents.length - 1]?.parts?.[0]?.text || '';
 
     if (wantsStream) {
-      const streamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
-      let geminiRes = await fetch(streamUrl, {
+      const streamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:streamGenerateContent?alt=sse`;
+      let geminiRes = await requestGemini(streamUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(
@@ -334,7 +367,7 @@ export default async function handler(req, res) {
       if (!geminiRes.ok && supportsThinkingLevel) {
         const errText = await geminiRes.text();
         if (errText.toLowerCase().includes('thinking')) {
-          geminiRes = await fetch(streamUrl, {
+          geminiRes = await requestGemini(streamUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(buildGeminiPayload(systemText, contents, null))
@@ -410,8 +443,8 @@ export default async function handler(req, res) {
     }
 
     // Non-streaming fallback
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    let geminiRes = await fetch(endpoint, {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:generateContent`;
+    let geminiRes = await requestGemini(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(
@@ -421,7 +454,7 @@ export default async function handler(req, res) {
     let geminiJson = await geminiRes.json();
 
     if (!geminiRes.ok && supportsThinkingLevel && JSON.stringify(geminiJson).toLowerCase().includes('thinking')) {
-      geminiRes = await fetch(endpoint, {
+      geminiRes = await requestGemini(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(buildGeminiPayload(systemText, contents, null))
@@ -462,11 +495,11 @@ export default async function handler(req, res) {
       keySource: customKey ? 'client-custom' : 'server-env'
     });
   } catch (err) {
-    console.error('/api/ai error:', err);
+    console.error('/api/ai error:', err.name);
     if (!res.headersSent) {
-      return res.status(500).json({ error: err.message || 'AI 服務發生錯誤' });
+      return res.status(500).json({ error: err.name === 'TimeoutError' ? 'Gemini 回應逾時' : 'AI 服務發生錯誤' });
     }
-    res.write(`data: ${JSON.stringify({ error: err.message || 'AI 串流中斷' })}\n\n`);
+    res.write(`data: ${JSON.stringify({ error: 'AI 串流中斷' })}\n\n`);
     res.end();
   }
 }

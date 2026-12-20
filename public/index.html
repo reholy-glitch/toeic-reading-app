@@ -657,7 +657,7 @@
         <span id="ai-server-key-status" class="font-bold text-slate-800">檢查中...</span>
       </div>
       <div>
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">自訂 Gemini API Key（聊天、類題共用，留空使用伺服器金鑰）</label>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">自訂 Gemini API Key（未設定伺服器金鑰時才使用）</label>
         <input id="ai-custom-key" type="password" placeholder="AIzaSy..." class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 font-mono" />
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -3909,6 +3909,7 @@
     const AI_CHAT_STORAGE_KEY = 'toeic_ken_ai_threads_v1';
     const AI_CUSTOM_KEY_STORAGE = 'toeic_ken_gemini_key';
     function geminiKey() {
+      if (aiServerStatus.hasServerKey) return "";
       const field=document.getElementById('ai-custom-key');
       if (field.dataset.edited || field.value.trim()) return field.value.trim();
       try { return localStorage.getItem(AI_CUSTOM_KEY_STORAGE)?.trim() || ''; } catch { return ''; }
@@ -4066,7 +4067,7 @@
       const statusEl = document.getElementById('ai-server-key-status');
       const keyEl = document.getElementById('ai-custom-key');
       if (statusEl) {
-        statusEl.textContent = aiServerStatus.hasServerKey ? '✅ 已設定 GEMINI_API_KEY' : '⚠️ 未設定（可填下方暫用 Key）';
+        statusEl.textContent = aiServerStatus.hasServerKey ? '✅ 已設定 ' + (aiServerStatus.serverKeyCount || 1) + ' 組（優先使用）' : '⚠️ 未設定（可填下方暫用 Key）';
         statusEl.className = aiServerStatus.hasServerKey ? 'font-bold text-emerald-700' : 'font-bold text-amber-700';
       }
       try {
