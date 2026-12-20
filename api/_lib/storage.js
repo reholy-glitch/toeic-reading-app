@@ -223,6 +223,8 @@ export async function saveProgress(profileId, testId, payload) {
         gameMode: ['mario','pokemon'].includes(payload.uiState.gameMode) ? payload.uiState.gameMode : null,
         otherDraft: sanitizeDraft(payload.uiState.otherDraft),
         runner: Boolean(payload.uiState.runner),
+        readingPracticeMode: ['full','compact','stem'].includes(payload.uiState.readingPracticeMode)
+          ? payload.uiState.readingPracticeMode : 'full',
         readPassages: Array.isArray(payload.uiState.readPassages)
           ? payload.uiState.readPassages.filter(id=>typeof id==='string' && /^[a-zA-Z0-9_-]{1,64}$/.test(id)).slice(0,100) : [],
         typingMode: Boolean(payload.uiState.typingMode),

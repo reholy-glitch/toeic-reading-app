@@ -478,6 +478,11 @@
           <option value="error3">錯誤音 · Monkeytype 3</option>
           <option value="error4">錯誤音 · Monkeytype 4</option>
         </select>
+        <select id="reading-practice-mode" aria-label="長文練習模式" title="設定 Part 6/7 長文打字方式：完整、精簡重要句、或只打題幹" class="hidden border border-slate-200 rounded-lg bg-white text-xs py-1.5 px-2">
+          <option value="full">長文：完整（全文）</option>
+          <option value="compact">長文：精簡（重要句）</option>
+          <option value="stem">長文：題幹（只打題目）</option>
+        </select>
         <button id="btn-toggle-typing-sound" type="button" class="hidden px-2 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="切換打字與遊戲音效" aria-label="打字與遊戲音效">
           🔊
         </button>
@@ -977,7 +982,7 @@
       showNav: false,
       cooldownRemaining: 0,
       cooldownQid: null,
-      runner:true, otherDraft:null, readPassages:new Set(),
+      runner:true, otherDraft:null, readPassages:new Set(), readingPracticeMode:'full',
       typingMode: true,
       typingSound: true,
       bestWpm: 0,
@@ -1179,6 +1184,7 @@
       }
       document.getElementById('key-switch').classList.toggle('hidden',!state.typingMode);
       document.getElementById('error-sound')?.classList.toggle('hidden',!state.typingMode);
+      document.getElementById('reading-practice-mode')?.classList.toggle('hidden',!(state.runner && state.typingMode));
       if (sndBtn) {
         sndBtn.classList.remove('hidden');
         sndBtn.setAttribute('aria-pressed',String(state.typingSound));
@@ -1266,6 +1272,7 @@
           gameMode:state.runner?'mario':'pokemon',
           otherDraft:state.otherDraft,
           runner:state.runner, readPassages:[...state.readPassages],
+          readingPracticeMode:state.readingPracticeMode || 'full',
           typingMode: state.typingMode,
           typingSound: state.typingSound,
           bestWpm: state.bestWpm,
@@ -2207,6 +2214,11 @@
         playTypingSound('error');
       });
     }
+
+    document.getElementById('reading-practice-mode')?.addEventListener('change', (e) => {
+      e.target.blur();
+      Runner.setPracticeMode(e.target.value);
+    });
 
     function playTypingSound(type) {
       if (!state.typingSound) return;

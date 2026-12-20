@@ -1,33 +1,123 @@
 const Runner = (() => {
+  const PRACTICE_MODES = ['full','compact','stem'];
+  const PRACTICE_KEY = 'toeic.readingPracticeMode';
+  const STOPWORDS = new Set([
+    'what','when','where','which','whose','whom','this','that','these','those','with','from',
+    'into','about','after','before','over','under','between','through','during','without',
+    'within','along','following','across','behind','beyond','plus','except','upon','like',
+    'most','more','some','such','only','other','also','very','just','than','then','them',
+    'they','their','there','here','were','been','being','have','has','had','does','did',
+    'will','would','shall','should','could','might','must','make','made','many','much',
+    'each','both','does','according','passage','article','email','letter','notice','memo',
+    'following','likely','indicated','mentioned','suggested','true','false','best','statement',
+    'question','paragraph','section','document','line','word','words','mean','meant','refer'
+  ]);
+  const SIGNAL_RE = /\b(however|therefore|consequently|please|must|required|deadline|note|important|recommend|because|although|unless|confirm|schedule|reschedule|refund|discount|free|contact|apply|submit|register|change|delay|cancel|replace|located|offer|provide|announce|include|available|receive|policy|fee|charge|expired?|approved?|updated?|reminder)\b/i;
+
+  function normalizePracticeMode(m) {
+    return PRACTICE_MODES.includes(m) ? m : 'full';
+  }
+
   function restore(ui={}) {
     state.runner=ui.gameMode!=='pokemon';
     // Before the selector existed, regular typing drafts contained only the stem.
     const legacyStem=!ui.gameMode && !ui.runner && ui.draft;
     state.otherDraft=legacyStem || ui.otherDraft || null;
     state.readPassages=new Set(ui.readPassages || []);
+    let mode=ui.readingPracticeMode;
+    if(!PRACTICE_MODES.includes(mode)){
+      try{ mode=localStorage.getItem(PRACTICE_KEY); }catch{}
+    }
+    state.readingPracticeMode=normalizePracticeMode(mode);
     state.typingMode=ui.typingMode!==false;
     if(state.runner || state.typingMode) state.mode='focus';
     restoreTyping(legacyStem ? null : ui.draft);
   }
 
+  function splitSentences(text) {
+    const protectedText=String(text||'')
+      .replace(/\s+/g,' ')
+      .trim()
+      .replace(/\b(Mr|Ms|Mrs|Dr|Prof|Sr|Jr|Inc|Co|Ltd|Corp|vs|No|St|Ave|Dept|Jan|Feb|Mar|Apr|Aug|Sep|Sept|Oct|Nov|Dec|e\.g|i\.e|a\.m|p\.m|U\.S)\./gi,'$1\u0000');
+    if(!protectedText) return [];
+    return protectedText
+      .split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/)
+      .map(s=>s.replace(/\u0000/g,'.').trim())
+      .filter(s=>s.length>=25 && !/^(dear|to whom it may concern|sincerely|best regards|regards|thank you for your time|thanks)\b[,!.]?$/i.test(s));
+  }
+
+  function extractKeySentences(passageId, docTexts) {
+    const keywords=new Set();
+    if(typeof QUESTIONS!=='undefined' && Array.isArray(QUESTIONS)){
+      QUESTIONS.filter(item=>item.passageId===passageId).forEach(item=>{
+        String(item.stem||'').toLowerCase().match(/[a-z]{4,}/g)?.forEach(w=>{
+          if(!STOPWORDS.has(w)) keywords.add(w);
+        });
+      });
+    }
+    const items=[];
+    let order=0;
+    for(const raw of docTexts){
+      const sents=splitSentences(raw);
+      sents.forEach((sent, idx)=>{
+        let score=0;
+        if(sent.includes('____')) score+=6;
+        if(idx===0) score+=2.5;
+        if(SIGNAL_RE.test(sent)) score+=2;
+        if(/\d/.test(sent)) score+=1.5;
+        if(sent.length>=40 && sent.length<=170) score+=1;
+        const words=sent.toLowerCase().match(/[a-z]{4,}/g)||[];
+        const hits=new Set();
+        words.forEach(w=>{ if(keywords.has(w)) hits.add(w); });
+        score+=Math.min(5,hits.size*1.4);
+        items.push({sent,order:order++,score});
+      });
+    }
+    if(items.length===0) return docTexts.join(' ');
+    const targetCount=items.length<=2 ? items.length : Math.min(5,Math.max(2,Math.ceil(items.length*0.4)));
+    const picked=items
+      .slice()
+      .sort((a,b)=>b.score-a.score || a.order-b.order)
+      .slice(0,targetCount)
+      .sort((a,b)=>a.order-b.order);
+    let total=0;
+    const out=[];
+    for(const item of picked){
+      if(out.length>=2 && total+item.sent.length>420) continue;
+      out.push(item.sent);
+      total+=item.sent.length+1;
+    }
+    return out.join(' ');
+  }
+
   // Extract from a detached copy. Never change the reader or type table cells.
-  function passage(q) {
+  function passageDocs(q) {
     const p=PASSAGES[q.passageId];
-    if(!p || state.readPassages.has(q.passageId)) return '';
-    if(!p.docs) return p.body.join(' ').replace(/\{\{\d+\}\}/g,'____');
+    if(!p || state.readPassages.has(q.passageId)) return [];
+    if(!p.docs) return [p.body.join(' ').replace(/\{\{\d+\}\}/g,'____')];
     const sheet=document.createElement('div');
     return p.docs.map(doc=>{
       sheet.innerHTML=doc.body.map(Reading.block).join('');
       sheet.querySelectorAll('table,.rd-meta,.rd-fields').forEach(el=>el.remove());
       const prose=[...sheet.querySelectorAll('p,li,h4,strong')].map(el=>el.textContent).join(' ');
       return prose.trim() ? [doc.heading,prose].filter(Boolean).join(' ') : '';
-    }).join(' ');
+    }).filter(Boolean);
+  }
+
+  function passage(q) {
+    const mode=normalizePracticeMode(state.readingPracticeMode);
+    if(mode==='stem') return '';
+    const docs=passageDocs(q);
+    if(!docs.length) return '';
+    if(mode==='compact') return extractKeySentences(q.passageId,docs);
+    return docs.join(' ');
   }
 
   function plan(q) {
     const clean=s=>normalizeTypingText(s).normalize('NFKD').replace(/[^\x20-\x7E\s]/g,'');
+    const mode=normalizePracticeMode(state.readingPracticeMode);
     const article=buildTypingPlan(clean(passage(q)));
-    return article.chars ? {...article,article:true} : buildTypingPlan(clean(q.stem));
+    return article.chars ? {...article,article:true,practiceMode:mode} : {...buildTypingPlan(clean(q.stem)),practiceMode:mode};
   }
 
   function toolbar() {
@@ -36,6 +126,32 @@ const Runner = (() => {
     btn.setAttribute('aria-pressed',String(state.runner));
     document.getElementById('pokemon-mode').setAttribute('aria-pressed',String(!state.runner));
     document.getElementById('btn-toggle-mode').hidden=state.runner || state.typingMode;
+    const sel=document.getElementById('reading-practice-mode');
+    if(sel){
+      sel.value=normalizePracticeMode(state.readingPracticeMode);
+      sel.classList.toggle('hidden',!(state.runner && state.typingMode));
+    }
+  }
+
+  function setPracticeMode(mode) {
+    const next=normalizePracticeMode(mode);
+    if(state.readingPracticeMode===next) return;
+    state.readingPracticeMode=next;
+    try{ localStorage.setItem(PRACTICE_KEY,next); }catch{}
+    const q=QUESTIONS.find(x=>x.id===state.currentId);
+    const rec=q ? getRecord(q.id) : null;
+    if(q && rec && !rec.solved && !isDrillBlockingQuestion(q.id) && q.passageId && !state.readPassages.has(q.passageId)){
+      delete typingRuntime[q.id];
+    }
+    toolbar();
+    saveState();
+    render();
+    const labels={
+      full:['📚 完整模式','全文打字（表格免打）'],
+      compact:['✂️ 精簡模式','只打文章重要句子'],
+      stem:['🎯 題幹模式','略過長文，只打題目']
+    }[next];
+    showCheerToast(labels[0].split(' ')[0],`已切換為「${labels[0].split(' ')[1]}」：${labels[1]}`,'Reading practice mode updated');
   }
 
   function select(runner) {
@@ -155,7 +271,7 @@ const Runner = (() => {
     const label=hurt?'答對 AI 類題復活':revived?'復活成功':win?
       (c.boss?(c.hp?'命中！ HP −1':'魔王擊破！'):'過關！'):
       ready?(c.boss?'答對發射火球':'答對就'+['撞方塊','踩小怪','摘星星','吃蘑菇'][i]):
-      rt.article?'閱讀接力 · 表格免打':c.boss?'打字蓄力 · 答對攻擊':'打完題幹解鎖挑戰';
+      rt.article?(state.readingPracticeMode==='compact'?'閱讀接力 · 精簡重要句':'閱讀接力 · 全文打字（表格免打）'):c.boss?'打字蓄力 · 答對攻擊':'打完題幹解鎖挑戰';
     const classes=[c.boss?'boss':events[i],hurt?'hurt':'',win?'win':'',revived?'revived':'',
       c.boss&&!c.hp?'defeated':'',state.typingMode?'':'direct',done?'':'travelling'].join(' ');
     const target=rt.article&&!done?'':c.boss
@@ -204,5 +320,5 @@ const Runner = (() => {
       start();
     }
   }
-  return {restore,plan,toolbar,select,scene,move,mount};
+  return {restore,plan,toolbar,select,setPracticeMode,scene,move,mount};
 })();
