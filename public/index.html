@@ -313,6 +313,7 @@
     }
   </style>
   <link rel="stylesheet" href="/reading.css" />
+  <link rel="stylesheet" href="/runner.css">
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- KEN Exclusive Login Overlay -->
@@ -460,9 +461,16 @@
       </div>
 
       <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="run-mode" type="button">⚑ 馬力歐打字闖關</button>
         <button id="btn-toggle-typing" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-violet-200 bg-white text-violet-700 hover:bg-violet-50 transition" title="打字遊戲模式：打完題目才解鎖選項">
           ⌨️ 打字遊戲：關
         </button>
+        <select id="key-switch" aria-label="機械鍵盤軸體" title="選擇打字音色，切換時試聽" class="hidden border border-slate-200 rounded-lg bg-white text-xs py-1.5 px-2">
+          <option value="blue">青軸 · 清脆</option>
+          <option value="brown">茶軸 · 段落</option>
+          <option value="red">紅軸 · 低沉</option>
+          <option value="silent">靜音紅軸 · 輕柔</option>
+        </select>
         <button id="btn-toggle-typing-sound" type="button" class="hidden px-2 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="切換打字音效">
           🔊
         </button>
@@ -752,13 +760,14 @@
     #word-result{position:fixed;bottom:12%;left:50%;translate:-50% 0;z-index:45;pointer-events:none;background:#191835;color:#ffde78;padding:12px 18px;border:2px solid #ffce65;border-radius:12px;width:max-content;max-width:90vw;font-weight:800}
     .strike{pointer-events:none;position:fixed;z-index:32;background:#ffcd35;transform-origin:0 50%;clip-path:polygon(0 50%,36% 10%,32% 44%,71% 0,66% 39%,100% 50%,60% 70%,61% 43%,24% 98%,28% 57%)}
   </style>
-  <footer style="text-align:center;font-size:11px;color:#64748b;padding:12px"><a href="/opponents/credits.txt">敵方素材署名</a> · Sprite © CHUNSOFT · <a href="https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0025">PMDCollab SpriteCollab</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
+  <footer style="text-align:center;font-size:11px;color:#64748b;padding:12px"><a href="https://github.com/Level-Share-Square/SMC-released-sprites" target="_blank" rel="noopener">馬力歐闖關 · SMC / Smuglutena、NotAToon · © Nintendo</a> · <a href="/opponents/credits.txt">敵方素材署名</a> · Sprite © CHUNSOFT · <a href="https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0025">PMDCollab SpriteCollab</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
   <canvas hidden id="pixel-buddy" width="80" height="80" aria-label="皮卡丘，拖曳可移動"></canvas>
   <div hidden role="status" id="word-result"></div>
   <script src="/opponents/clips.js"></script>
   <script src="/reading.js"></script>
   <script src="/rivals.js"></script>
   <script src="/battle.js"></script>
+  <script src="/runner.js"></script>
   <script>
     let pikaGlobalCharge = 0;
     const TEST_BANKS = {
@@ -958,6 +967,7 @@
       showNav: false,
       cooldownRemaining: 0,
       cooldownQid: null,
+      runner:false, readPassages:new Set(),
       typingMode: false,
       typingSound: true,
       bestWpm: 0,
@@ -1083,10 +1093,13 @@
     function loadTestState(testId) {
       savedAt = 0;
       clearCooldownTimer();
+      if(state.runner) state.typingMode=false;
+      Runner.restore();
       restoreTyping();
       for (const id of Object.keys(aiDrillRuntime)) delete aiDrillRuntime[id];
       Battle.restore();
       state.records = {};
+      state.readPassages.clear();
       state.retryQueue = [];
       state.streak = 0;
       state.bestStreak = 0;
@@ -1130,7 +1143,7 @@
             if (typeof bestParsed.uiState.maxCombo === 'number') state.maxCombo = bestParsed.uiState.maxCombo;
             if (typeof bestParsed.uiState.pikaInPokeball === 'boolean') state.pikaInPokeball = bestParsed.uiState.pikaInPokeball;
             savedAt = Number(bestParsed.uiState.savedAt)||0;
-            restoreTyping(bestParsed.uiState.draft);
+            Runner.restore(bestParsed.uiState); restoreTyping(bestParsed.uiState.draft);
             Battle.restore(bestParsed.uiState.battle);
               if (typeof bestParsed.uiState.uiZoom === 'number') applyUiZoom(bestParsed.uiState.uiZoom, false);
           }
@@ -1154,6 +1167,7 @@
           ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-xs transition'
           : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-violet-200 bg-white text-violet-700 hover:bg-violet-50 transition';
       }
+      document.getElementById('key-switch').classList.toggle('hidden',!state.typingMode);
       if (sndBtn) {
         sndBtn.classList.toggle('hidden', !state.typingMode);
         sndBtn.textContent = state.typingSound ? '🔊' : '🔇';
@@ -1236,6 +1250,7 @@
           filter: state.filter,
           mode: state.mode,
           currentId: state.currentId,
+          runner:state.runner, readPassages:[...state.readPassages],
           typingMode: state.typingMode,
           typingSound: state.typingSound,
           bestWpm: state.bestWpm,
@@ -1318,7 +1333,7 @@
               if (typeof cloudData.uiState.maxCombo === 'number') state.maxCombo = cloudData.uiState.maxCombo;
               if (typeof cloudData.uiState.pikaInPokeball === 'boolean') state.pikaInPokeball = cloudData.uiState.pikaInPokeball;
               savedAt=Number(cloudData.uiState.savedAt)||0;
-              restoreTyping(cloudData.uiState.draft);
+              Runner.restore(cloudData.uiState); restoreTyping(cloudData.uiState.draft);
               Battle.restore(cloudData.uiState.battle);
               if (typeof cloudData.uiState.uiZoom === 'number') applyUiZoom(cloudData.uiState.uiZoom, false);
             }
@@ -1622,7 +1637,7 @@
         });
         saveState();
         render();
-        if (wasInBall) {
+        if (wasInBall && !state.runner) {
           triggerPokeballHealRelease();
         }
         showCheerToast('🎯', '太棒了！AI 類似考點挑戰通過，已解鎖繼續作答！', 'Similar-point drill passed — unlocked!', true);
@@ -2055,6 +2070,50 @@
     const typingRuntime = {}; // { [qid]: { chars, blankBreaks, cursor, wrongCount, keystrokes, combo, maxCombo, startMs, endMs, wpm, accuracy, unlocked } }
     let audioCtx = null;
 
+    // Short filtered impacts: tactile click, bottom-out, then switch return.
+    const keySwitch=document.getElementById('key-switch');
+    const keyProfiles={
+      blue: [[0,4100,.38,6],[11,1580,.27,15],[15,470,.17,29],[65,3200,.2,10]],
+      brown:[[0,2240,.16,8],[8,1120,.3,14],[10,390,.18,31],[63,1780,.14,12]],
+      red:  [[0,820,.28,17],[2,310,.21,36],[64,1260,.12,14]],
+      silent:[[0,560,.1,12],[1,245,.08,17],[60,780,.04,9]]
+    };
+    const keySamples=new Map();
+    try{
+      const saved=localStorage.getItem('toeic.switch');
+      if(Object.hasOwn(keyProfiles,saved)) keySwitch.value=saved;
+    }catch{}
+    keySwitch.addEventListener('change',()=>{
+      try{localStorage.setItem('toeic.switch',keySwitch.value)}catch{}
+      keySwitch.blur();
+      playTypingSound('hit');
+    });
+
+    function keyImpact(ctx,name,wide){
+      if(!keySamples.has(name)){
+        const rate=ctx.sampleRate;
+        const sample=ctx.createBuffer(1,Math.ceil(rate*.14),rate);
+        const out=sample.getChannelData(0);
+        for(const [delay,hz,level,length] of keyProfiles[name]){
+          const start=Math.round(rate*delay/1000);
+          let low=0,band=0;
+          const f=2*Math.sin(Math.PI*Math.min(.12,hz/rate));
+          for(let j=start;j<out.length;j++){
+            const t=(j-start)*1000/rate;
+            low+=f*band;
+            band+=f*(Math.random()*2-1-low-.55*band);
+            out[j]+=level*(band+.34*Math.sin(2*Math.PI*hz*t/1000))*Math.exp(-4*t/length);
+          }
+        }
+        keySamples.set(name,sample);
+      }
+      const source=ctx.createBufferSource();
+      source.buffer=keySamples.get(name);
+      source.playbackRate.value=(wide ? .8 : 1)*(.96+Math.random()*.08);
+      source.connect(ctx.destination);
+      source.start();
+    }
+
     function playTypingSound(type) {
       if (!state.typingSound) return;
       try {
@@ -2064,44 +2123,8 @@
         if (audioCtx.state === 'suspended') audioCtx.resume();
         const now = audioCtx.currentTime;
 
-        if (type === 'hit') {
-          const combo = typingRuntime[state.currentId]?.combo || 0;
-          // 機械青軸雙層音色：主音調隨連擊攀升 + 高頻清脆 click
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(780 + Math.min(480, combo * 14), now);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.045);
-
-          const clickOsc = audioCtx.createOscillator();
-          const clickGain = audioCtx.createGain();
-          clickOsc.type = 'sine';
-          clickOsc.frequency.setValueAtTime(2200, now);
-          clickOsc.frequency.exponentialRampToValueAtTime(900, now + 0.015);
-          clickGain.gain.setValueAtTime(0.12, now);
-          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
-          clickOsc.connect(clickGain);
-          clickGain.connect(audioCtx.destination);
-          clickOsc.start(now);
-          clickOsc.stop(now + 0.02);
-        } else if (type === 'milestone') {
-          [880, 1318.5].forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.045);
-            gain.gain.setValueAtTime(0.18, now + idx * 0.045);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.16);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now + idx * 0.045);
-            osc.stop(now + idx * 0.045 + 0.17);
-          });
+        if(type==='hit' || type==='space'){
+          keyImpact(audioCtx,keySwitch.value,type==='space');
         } else if (type === 'error') {
           [185, 130].forEach((freq, idx) => {
             const osc = audioCtx.createOscillator();
@@ -2166,8 +2189,9 @@
 
     function getTypingRuntime(q) {
       if (!typingRuntime[q.id]) {
-        const plan = buildTypingPlan(q.stem);
+        const plan = state.runner ? Runner.plan(q) : buildTypingPlan(q.stem);
         typingRuntime[q.id] = {
+          article: !!plan.article,
           chars: plan.chars,
           blankBreaks: plan.blankBreaks,
           errors: new Set(),
@@ -2322,6 +2346,7 @@
         const top = (wordEl && wordEl !== textEl ? wordEl.offsetTop : 0) + targetSpan.offsetTop + 3;
         caretEl.style.left = `${left}px`;
         caretEl.style.top = `${top}px`;
+        if(state.runner) textEl.scrollTop=Math.max(0,top-textEl.clientHeight/3);
       } else {
         const lastSpan = textEl.querySelector(`[data-char-idx="${Math.max(0, rt.chars.length - 1)}"]`);
         if (lastSpan) {
@@ -2330,6 +2355,7 @@
           const top = (wordEl && wordEl !== textEl ? wordEl.offsetTop : 0) + lastSpan.offsetTop + 3;
           caretEl.style.left = `${left}px`;
           caretEl.style.top = `${top}px`;
+        if(state.runner) textEl.scrollTop=Math.max(0,top-textEl.clientHeight/3);
         }
       }
     }
@@ -2339,6 +2365,7 @@
     let buddyFrame = 0;
     let buddyLastPosition = '';
     function trackBuddy(qid, kind, option = null) {
+      if(state.runner) return;
       buddyTarget = { qid, option, test: activeTestId };
       const typing = !option && document.getElementById(`typing-text-${qid}`);
       const rt = typing && typingRuntime[qid];
@@ -2411,6 +2438,7 @@
       rt.qid = q.id;
       const pct = rt.chars.length > 0 ? Math.round((rt.cursor / rt.chars.length) * 100) : 100;
 
+      if(state.runner && rt.unlocked) return '';
       if (rt.unlocked) {
         const tier = getPikaTier(pikaGlobalCharge);
         return `
@@ -2442,7 +2470,7 @@
         <div id="typing-arena-${q.id}" class="mt-stage relative mb-4 rounded-2xl border-2 p-5 space-y-3.5 shadow-lg cursor-text" onclick="if (window.innerWidth < 1024) document.getElementById('typing-mobile-input')?.focus()">
           <div id="typing-fx-${q.id}" class="pointer-events-none absolute right-4 top-2 z-10"></div>
           <!-- Pikachu Charge Companion Bar (Large HD 3D Render or Healing Status) -->
-          ${state.pikaInPokeball ? `
+          ${state.runner ? '' : state.pikaInPokeball ? `
           <div class="flex items-center gap-4 bg-[#2c2e31] rounded-2xl px-4 py-2.5 border border-rose-500/50 shadow-inner">
             <div class="relative shrink-0">
               <img src="${POKEBALL_IMG}" alt="Pokeball Healing" class="pokeball-wobble w-14 h-14 object-contain drop-shadow-[0_0_10px_rgba(244,63,94,0.75)]" />
@@ -2475,7 +2503,7 @@
             </div>
             <div class="flex items-center gap-2 text-[11px] text-[#646669]">
               ${state.bestWpm > 0 ? `<span class="text-[#e2b714]">PB ${state.bestWpm}</span>` : ''}
-              <span>monkeytype mode</span>
+              <span>${state.runner?'闖關':'monkeytype mode'}</span>
             </div>
           </div>
 
@@ -2483,13 +2511,13 @@
             <div id="typing-bar-${q.id}" class="bg-[#e2b714] h-1 transition-all duration-150" style="width: ${pct}%"></div>
           </div>
 
-          ${state.pikaInPokeball || state.mode !== 'focus' ? '' : '<div class="buddy-track" aria-hidden="true"><div class="challenger">'+Rivals.avatar(q.id)+'<small>'+Rivals.opponent(q.id).zh+' · HP '+Battle.hp(rt)+'</small></div></div>'}
-          <div id="typing-text-${q.id}" class="mt-words-box py-1 break-words">
+          ${state.runner || state.pikaInPokeball || state.mode !== 'focus' ? '' : '<div class="buddy-track" aria-hidden="true"><div class="challenger">'+Rivals.avatar(q.id)+'<small>'+Rivals.opponent(q.id).zh+' · HP '+Battle.hp(rt)+'</small></div></div>'}
+          <div id="typing-text-${q.id}" data-cursor="${rt.cursor}" class="mt-words-box py-1 break-words">
             ${renderTypingTextSpans(rt)}
           </div>
 
           <div id="typing-hint-${q.id}" class="flex items-center justify-between text-[11px] text-[#646669]">
-            <span>直接打字即可開始（打錯按 Backspace 刪除 · ____ 空格自動跳過）</span>
+            <span>${state.runner?'打錯直接重打 · ____ 自動跳過':'直接打字即可開始（打錯按 Backspace 刪除 · ____ 空格自動跳過）'}</span>
             <input id="typing-mobile-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="w-24 px-2 py-0.5 text-[11px] border border-[#3c3e42] rounded bg-[#2c2e31] text-[#d1d0c5] text-center lg:hidden" placeholder="手機點此打字" />
           </div>
         </div>
@@ -2508,14 +2536,19 @@
 
       if (textEl) {
         // 僅更新每個字元 class，保留 #mt-caret DOM 以讓 CSS transition 平滑滑動！
-        textEl.querySelectorAll('.mt-char').forEach(span => {
+        const spans=textEl.getElementsByClassName('mt-char');
+        const previous=Number(textEl.dataset.cursor ?? rt.chars.length);
+        textEl.dataset.cursor=rt.cursor;
+        for(let n=Math.min(previous,rt.cursor);n<Math.max(previous,rt.cursor);n++){
+          const span=spans[n];
+          if(!span) continue;
           const i = Number(span.dataset.charIdx);
           if (i < rt.cursor) {
             span.className = rt.errors && rt.errors.has(i) ? 'mt-char mt-char-err' : 'mt-char mt-char-correct';
           } else {
             span.className = 'mt-char mt-char-pending';
           }
-        });
+        }
         const caretEl = document.getElementById(`mt-caret-${q.id}`);
         if (caretEl) caretEl.classList.remove('idle');
         positionMonkeyCaret(q.id);
@@ -2561,6 +2594,7 @@
           arenaEl.style.borderColor = '';
         }, 200);
       }
+      if(state.runner) return Runner.move(rt,isError);
       // Update Pikachu Charge UI
       const tier = getPikaTier(pikaGlobalCharge);
       const tierEl = document.getElementById(`pika-tier-label-${q.id}`);
@@ -2603,7 +2637,7 @@
       }
       playTypingSound('hit');
       updateTypingArenaDOM(q, false);
-      Battle.refreshHp(q,rt);
+      if(!state.runner) Battle.refreshHp(q,rt);
       saveState(true);
       trackBuddy(q.id, 'backspace');
     }
@@ -2613,35 +2647,46 @@
       if (rt.unlocked || rt.cursor >= rt.chars.length) return;
       if (!rt.startMs) rt.startMs = Date.now()-(rt.elapsed||0);
 
+      playTypingSound(ch===' '?'space':'hit');
       const pos = rt.cursor;
       const expected = rt.chars[pos];
       const typed = normalizeTypingText(ch);
       rt.keystrokes++;
 
       const isMatch = typed === expected || (/^[a-zA-Z]$/.test(expected) && typed.toLowerCase() === expected.toLowerCase());
-      rt.cursor++;
+      if(!state.runner || isMatch) rt.cursor++;
 
       if (isMatch) {
         rt.errors.delete(pos);
         rt.combo++;
         if (rt.combo > rt.maxCombo) rt.maxCombo = rt.combo;
         if (rt.combo > state.maxCombo) state.maxCombo = rt.combo;
-        if (!state.pikaInPokeball) {
+        if (!state.runner && !state.pikaInPokeball) {
           pikaGlobalCharge = Math.min(100, pikaGlobalCharge + 1);
         }
       } else {
-        rt.errors.add(pos);
+        if(!state.runner) rt.errors.add(pos);
         rt.wrongCount++;
         rt.combo = 0;
-        if (pikaGlobalCharge < 100) pikaGlobalCharge = Math.max(0, pikaGlobalCharge - 2);
+        if (!state.runner && pikaGlobalCharge < 100) pikaGlobalCharge = Math.max(0, pikaGlobalCharge - 2);
       }
 
-      Battle.type(q,rt,isMatch);
+      if(!state.runner) Battle.type(q,rt,isMatch);
       const elapsedMin = Math.max((Date.now() - rt.startMs) / 60000, 1 / 60);
       rt.wpm = Math.round((rt.cursor / 5) / elapsedMin);
       rt.accuracy = Math.max(0, Math.round(((rt.keystrokes - rt.wrongCount) / rt.keystrokes) * 100));
 
       if (rt.cursor >= rt.chars.length && rt.errors.size === 0) {
+        if(state.runner && rt.article){
+          const mobile=document.activeElement?.id==='typing-mobile-input';
+          state.readPassages.add(q.passageId);
+          delete typingRuntime[q.id];
+          playTypingSound('unlock');
+          saveState();
+          render();
+          if(mobile) document.getElementById('typing-mobile-input')?.focus();
+          return;
+        }
         rt.endMs = Date.now();
         rt.unlocked = true;
         if (rt.wpm > state.bestWpm) state.bestWpm = rt.wpm;
@@ -2661,16 +2706,13 @@
         saveState();
         render();
         trackBuddy(q.id, 'unlock');
-        Rivals.react(q.id,'Combo');
+        if(!state.runner) Rivals.react(q.id,'Combo');
         return;
       }
 
       if (isMatch) {
         if (rt.combo > 0 && rt.combo % 5 === 0) {
-          playTypingSound('milestone');
           spawnComboFx(q.id, rt.combo);
-        } else {
-          playTypingSound('hit');
         }
         updateTypingArenaDOM(q, false);
       } else {
@@ -2756,12 +2798,12 @@
             </div>
             <div class="flex items-center gap-2.5">
               <button type="button" data-ask-ai="${q.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition">💬 問隨堂老師</button>
-              ${hasAnyActivity ? `<button type="button" data-clear="${q.id}" class="text-xs text-slate-400 hover:text-slate-700 underline">重做此題（保留首次成績）</button>` : ''}
+              ${hasAnyActivity && !isDrillBlockingQuestion(q.id) ? `<button type="button" data-clear="${q.id}" class="text-xs text-slate-400 hover:text-slate-700 underline">重做此題（保留首次成績）</button>` : ''}
             </div>
           </div>
           <p class="text-base sm:text-lg text-slate-900 font-medium leading-relaxed mb-5 ${state.typingMode && !rec.solved && !isLockedForCooldownOrDefer && !isTypingUnlocked(q.id) ? 'hidden' : ''}">${formatStem(q)}</p>
-          ${Battle.card(q,rec)}
-          ${state.pikaInPokeball && (!state.typingMode || rec.solved || isLockedForCooldownOrDefer) ? '<div class="buddy-answers mb-3 text-sm text-rose-600">🔴 皮卡丘治療中 · 答對即可恢復</div>' : ''}
+          ${state.runner ? Runner.scene(q,rec) : Battle.card(q,rec)}
+          ${!state.runner && state.pikaInPokeball && (!state.typingMode || rec.solved || isLockedForCooldownOrDefer) ? '<div class="buddy-answers mb-3 text-sm text-rose-600">🔴 皮卡丘治療中 · 答對即可恢復</div>' : ''}
           ${renderTypingArena(q, rec)}
           ${renderDiagnosticGate(q, rec)}
           <div class="buddy-answers grid grid-cols-1 ${q.part === 7 ? '' : 'sm:grid-cols-2'} gap-2.5">${optionsHtml}</div>
@@ -2771,7 +2813,8 @@
     }
 
     function render() {
-      queueMicrotask(Rivals.register);
+      Runner.toolbar();
+      if(!state.runner) queueMicrotask(Rivals.register);
       queueMicrotask(()=>{
         const id=state.currentId;
         const rec=getRecord(id);
@@ -2922,6 +2965,7 @@
       if (!q) return;
       const rec = getRecord(qid);
 
+      if(state.runner && (qid!==state.currentId || !isTypingUnlocked(qid))) return;
       // Block clicking if already solved, cooling down, awaiting retry, or waiting for diagnostic
       if (rec.solved || rec.phase === 'cooldown' || rec.phase === 'awaiting_retry') return;
       if (rec.phase === 'retry_active' && (q.part === 5 || q.part === 6) && !rec.diagPassed) return;
@@ -2959,12 +3003,13 @@
         });
         const wasInBall = state.pikaInPokeball;
         state.pikaInPokeball = false;
-        const full = Battle.win(q);
+        const full = !state.runner && Battle.win(q);
         saveState();
         render();
         trackBuddy(qid, 'select', origOpt);
-        Rivals.react(qid,'Faint');
-        if (wasInBall) triggerPokeballHealRelease();
+        if(!state.runner) Rivals.react(qid,'Faint');
+        if(state.runner) playTypingSound('unlock');
+        else if (wasInBall) triggerPokeballHealRelease();
         else {
           Buddy.strike(q,full);
           playPikachuSound('thunder');
@@ -2984,9 +3029,11 @@
 
       } else {
         state.streak = 0;
-        state.pikaInPokeball = true;
-        pikaGlobalCharge = 0;
-        Battle.learn();
+        if(!state.runner){
+          state.pikaInPokeball = true;
+          pikaGlobalCharge = 0;
+          Battle.learn();
+        }
         const wrongAttempts = rec.wrongAttempts.includes(origOpt)
           ? rec.wrongAttempts
           : [...rec.wrongAttempts, origOpt];
@@ -3022,9 +3069,12 @@
         render();
         startCooldown(qid);
         trackBuddy(qid, 'select', origOpt);
-        Rivals.react(qid,'Attack');
-        Buddy.play('Hurt',500);
-        playPikachuSound('punish');
+        if(state.runner) playTypingSound('error');
+        else {
+          Rivals.react(qid,'Attack');
+          Buddy.play('Hurt',500);
+          playPikachuSound('punish');
+        }
       }
       if (firstAttempt && QUESTIONS.length===100 &&
           QUESTIONS.every(item=>typeof getRecord(item.id).firstCorrect==='boolean')) {
@@ -3341,6 +3391,7 @@
       const clearBtn = e.target.closest('[data-clear]');
       if (clearBtn) {
         const qid = Number(clearBtn.dataset.clear);
+        if(isDrillBlockingQuestion(qid)) return;
         if (state.cooldownQid === qid) clearCooldownTimer();
         discardDrill(qid);
         const firstCorrect=getRecord(qid).firstCorrect;
@@ -3440,7 +3491,7 @@
     });
 
     document.getElementById('btn-retry-queue').addEventListener('click', () => {
-      if (state.retryQueue.length === 0 || isDrillBlockingQuestion(state.currentId)) return;
+      if (state.retryQueue.length === 0 || isDrillBlockingQuestion(state.currentId) || (state.runner && isNavigationBlocked(state.currentId))) return;
       clearCooldownTimer();
       const nextRetry = state.retryQueue[0];
       state.filter = 'all';
@@ -3454,8 +3505,13 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
+    document.getElementById('run-mode').addEventListener('click',e=>{
+      e.currentTarget.blur();
+      Runner.toggle();
+    });
     document.getElementById('btn-toggle-typing').addEventListener('click', (e) => {
       e.currentTarget.blur();
+      if(state.runner) return;
       state.typingMode = !state.typingMode;
       updateTypingToolbarUI();
       recordActivity('toggle_typing_mode', state.currentId, { enabled: state.typingMode });
@@ -3470,6 +3526,7 @@
 
     document.getElementById('btn-toggle-typing-sound').addEventListener('click', () => {
       state.typingSound = !state.typingSound;
+      if(state.typingSound) playTypingSound('hit');
       updateTypingToolbarUI();
       saveState();
     });
@@ -3576,6 +3633,7 @@
     document.getElementById('btn-confirm-reset').addEventListener('click', () => {
       clearCooldownTimer();
       state.records = {};
+      state.readPassages.clear();
       Object.keys(typingRuntime).forEach(k => delete typingRuntime[k]);
       state.retryQueue = [];
       state.streak = 0;
