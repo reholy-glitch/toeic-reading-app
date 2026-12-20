@@ -1,0 +1,102 @@
+/* The combatants share the track's origin. Reserve a firing lane even when
+   the reading column is narrow. All distances are measured from the turf. */
+#trail.boss .track {
+  --lane:clamp(195px,46cqw,350px);
+  --enemy:calc(100% + var(--lane) - 94px);
+  --strike:calc(var(--enemy) + 25px);
+  right:var(--lane);
+}
+#trail.boss .track {z-index:2}
+#trail.boss .boss-enemy {
+  position:absolute;left:var(--enemy);bottom:0;width:80px;height:80px;
+  transform-origin:50% 100%;image-rendering:pixelated;
+  filter:drop-shadow(0 3px 0 #0f102060);
+}
+#trail.boss .boss-enemy::before {
+  content:"";position:absolute;inset:-15px -10px -3px;border-radius:50%;z-index:-1;
+  background:radial-gradient(ellipse at 50% 68%,#ff582eab,#ffab283d 47%,transparent 70%);
+  animation:boss-heat 1.5s steps(6) infinite alternate;
+}
+#trail.boss .boss-enemy::after {
+  content:"";position:absolute;left:6px;bottom:-3px;width:68px;height:7px;border-radius:50%;background:#1f0d317a;z-index:-1;
+}
+@keyframes boss-heat {to{scale:1.15;opacity:.55}}
+#trail.boss .boss-shot,#trail.boss .boss-impact {
+  position:absolute;display:block;pointer-events:none;opacity:0;z-index:4;
+}
+#trail.boss .boss-shot {
+  left:calc(100% + 45px);bottom:40px;width:18px;height:18px;
+  background:#fffdda;border:3px solid #ffcf25;box-shadow:0 0 0 3px #e75012,0 0 14px 5px #ff7f18;
+}
+#trail.boss .boss-shot::before {
+  content:"";position:absolute;right:100%;bottom:2px;width:25px;height:8px;
+  background:linear-gradient(90deg,transparent,#fe4e21 35%,#ffcc00);
+  box-shadow:4px -6px 0 -2px #ff9440,9px 5px 0 -2px #ff6026;
+}
+#trail.boss .boss-shot::after {
+  content:"";position:absolute;inset:-3px;background:#fff9bf;transform:rotate(45deg);scale:.65;
+}
+#trail.boss .boss-impact {
+  left:var(--strike);bottom:34px;width:9px;height:9px;background:white;
+  box-shadow:0 0 0 7px #fff276,0 0 0 12px #ff991c,0 0 16px 12px #ff723e;
+}
+#trail.boss .boss-impact::before,#trail.boss .boss-impact::after {
+  content:"";position:absolute;inset:0;background:#fff8be;
+  box-shadow:0 -25px #fff8be,-24px 0 #ffe444,0 25px #ff9133,24px 0 #ffbf1c;
+}
+#trail.boss .boss-impact::after {rotate:45deg;scale:.72}
+#trail.boss.win:not(.revived) .boss-shot {animation:boss-fire .35s .09s linear}
+#trail.boss.win:not(.revived) .boss-enemy {animation:boss-knockback .5s .42s steps(8)}
+#trail.boss.win:not(.revived) .boss-impact {animation:boss-sparks .41s .4s steps(8)}
+#trail.boss.win:not(.revived) .track::after {left:var(--strike);bottom:40px;animation-delay:.48s}
+@keyframes boss-fire {
+  0%{opacity:1;scale:.4}
+  40%{scale:1;bottom:56px}
+  100%{left:var(--strike);bottom:32px;opacity:1}
+}
+@keyframes boss-knockback {
+  5%,40%{filter:brightness(4) saturate(0)}
+  22%{translate:11px -5px;rotate:7deg;filter:none}
+  70%{translate:-3px 0;scale:1.07 .87}
+}
+@keyframes boss-sparks {
+  0%{opacity:1;scale:.15}
+  38%{opacity:1;scale:1;rotate:12deg}
+  100%{opacity:0;scale:1.7;rotate:25deg}
+}
+/* The counterattack travels toward the player. */
+#trail.boss.hurt .boss-shot {
+  animation:boss-fire .3s linear reverse;transform:scaleX(-1);filter:hue-rotate(250deg);
+}
+#trail.boss.hurt .boss-impact {
+  left:calc(100% + 32px);bottom:27px;animation:boss-sparks .34s .28s steps(6);filter:hue-rotate(250deg);
+}
+#trail.boss.hurt .runner {animation-delay:.28s}
+#trail.boss.revived .boss-impact {
+  left:calc(100% + 29px);bottom:25px;animation:boss-sparks .6s steps(9);filter:hue-rotate(110deg);
+}
+/* Final blow: a white flash, fragments and a trophy star. */
+#trail.boss.defeated.win:not(.revived) .boss-enemy {animation:boss-fall .79s .42s steps(12) forwards}
+#trail.boss.defeated .track::after {
+  animation:boss-confetti 1.26s .53s steps(13);box-shadow:
+    -65px -17px #78ffcd,-48px -24px #ff664e,-26px 7px #ffcb25,-16px -12px white,
+    0 -26px #73efff,25px 7px #ff6685,35px -12px white,5px 5px #fffc39;
+}
+#trail.boss.defeated::after {
+  content:"";position:absolute;z-index:2;right:34px;bottom:55px;width:42px;height:42px;
+  background:linear-gradient(#fffbca 20%,#ffdb30 20% 70%,#f4981a 70%);
+  clip-path:polygon(50% 0,64% 34%,100% 36%,72% 60%,83% 100%,50% 77%,17% 100%,28% 60%,0 36%,36% 34%);
+  animation:boss-trophy .52s .83s backwards;
+}
+@keyframes boss-fall {
+  0%,35%{filter:brightness(5);opacity:1}
+  20%{translate:8px -14px;rotate:8deg;filter:none}
+  55%{translate:-6px 0;scale:1.12 .75}
+  100%{scale:0;opacity:0;rotate:-12deg}
+}
+@keyframes boss-confetti {0%{opacity:1;scale:.1}40%{translate:0 -42px;opacity:1}100%{scale:2.3;opacity:0}}
+@keyframes boss-trophy {0%{translate:0 14px;scale:0}60%{translate:0 -22px;scale:1.26}}
+@media(prefers-reduced-motion:reduce) {
+  #trail.boss.defeated::after{animation:none}
+  #trail.boss.defeated .boss-enemy{visibility:hidden}
+}

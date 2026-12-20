@@ -5,8 +5,8 @@ const Runner = (() => {
     const legacyStem=!ui.gameMode && !ui.runner && ui.draft;
     state.otherDraft=legacyStem || ui.otherDraft || null;
     state.readPassages=new Set(ui.readPassages || []);
-    if(state.runner) state.typingMode=true;
-    if(state.typingMode) state.mode='focus';
+    state.typingMode=ui.typingMode!==false;
+    if(state.runner || state.typingMode) state.mode='focus';
     restoreTyping(legacyStem ? null : ui.draft);
   }
 
@@ -35,8 +35,7 @@ const Runner = (() => {
     const btn=document.getElementById('run-mode');
     btn.setAttribute('aria-pressed',String(state.runner));
     document.getElementById('pokemon-mode').setAttribute('aria-pressed',String(!state.runner));
-    document.getElementById('btn-toggle-mode').hidden=state.typingMode;
-    document.getElementById('btn-toggle-typing').hidden=state.runner;
+    document.getElementById('btn-toggle-mode').hidden=state.runner || state.typingMode;
   }
 
   function select(runner) {
@@ -49,7 +48,6 @@ const Runner = (() => {
     const incoming=state.otherDraft;
     state.otherDraft=draft;
     state.runner=runner;
-    state.typingMode=true;
     state.mode='focus';
     document.getElementById('btn-toggle-mode').textContent='清單模式 / List View';
     restoreTyping(incoming);
@@ -65,7 +63,10 @@ const Runner = (() => {
     const canvas=document.querySelector('#trail canvas');
     if(!canvas || !canvas.clientWidth) return;
     const trail=canvas.parentElement;
-    TrailWorld.draw(canvas,Number(trail.dataset.stage),Number(trail.style.getPropertyValue('--progress')));
+    const stage=Number(trail.dataset.stage);
+    const p=Number(trail.style.getPropertyValue('--progress'));
+    if(trail.classList.contains('boss')) Campaign.castle(canvas,Math.ceil(stage/10),p);
+    else TrailWorld.draw(canvas,stage,p);
   }
 
   function mount(){
@@ -80,16 +81,25 @@ const Runner = (() => {
     const rt=getTypingRuntime(q);
     const hurt=isDrillBlockingQuestion(q.id);
     const revived=rec.phase==='awaiting_retry' && rec.aiDrillPassed;
-    const win=rec.solved || revived;
-    const done=win || hurt || rt.unlocked;
     const stage=q.id-100;
+    const c=Campaign.info(stage);
+    const ready=!state.typingMode || rt.unlocked;
+    const win=rec.solved || (revived && !c.boss);
+    const done=ready || hurt || revived || win;
     const i=(stage-1)%4;
     const progress=done ? 1 : rt.cursor/rt.chars.length;
-    const label=hurt?'答對 AI 類題復活':revived?'復活成功':win?'過關！':rt.article?'閱讀接力 · 表格免打':rt.unlocked?'答對就'+['撞方塊','踩小怪','摘星星','吃蘑菇'][i]:'打完題幹解鎖挑戰';
-    const classes=[events[i],hurt?'hurt':'',win?'win':'',revived?'revived':''].join(' ');
+    const label=hurt?'答對 AI 類題復活':revived?'復活成功':win?
+      (c.boss?(c.hp?'命中！ HP −1':'魔王擊破！'):'過關！'):
+      ready?(c.boss?'答對發射火球':'答對就'+['撞方塊','踩小怪','摘星星','吃蘑菇'][i]):
+      rt.article?'閱讀接力 · 表格免打':c.boss?'打字蓄力 · 答對攻擊':'打完題幹解鎖挑戰';
+    const classes=[c.boss?'boss':events[i],hurt?'hurt':'',win?'win':'',revived?'revived':'',
+      c.boss&&!c.hp?'defeated':'',state.typingMode?'':'direct'].join(' ');
+    const target=c.boss
+      ? '<div class="boss-enemy">'+BossArt.html(c.n)+'</div><i class="boss-shot"></i><i class="boss-impact"></i>'
+      : rt.article&&!done ? '<i class="flag">⚑</i>' : '<i class="goal">'+['?','','★',''][i]+'</i>';
     return `<section id="trail" class="${classes}" data-stage="${stage}" style="--progress:${progress}">
       <header class="trail-hud">
-        <b>STAGE <strong>${String(stage).padStart(2,'0')}</strong></b>
+        <b>${c.boss?'BOSS':'STAGE'} <strong>${String(stage).padStart(2,'0')}</strong></b>
         <span>${label}</span>
         <div><small class="trail-coins">×${Math.min(5,Math.floor(progress*6))}</small><output>${Math.floor(progress*100)}%</output>
           <svg viewBox="0 0 11 10" width="20" height="18" shape-rendering="crispEdges" aria-hidden="true">
@@ -98,9 +108,10 @@ const Runner = (() => {
           </svg>
         </div>
       </header>
+      ${Campaign.bar(c)}
       <canvas aria-hidden="true"></canvas>
       <div class="track"><div class="runner"><span aria-hidden="true"></span></div>
-      ${rt.article&&!done?'<i class="flag">⚑</i>':'<i class="goal">'+['?','','★',''][i]+'</i>'}</div></section>`;
+      ${target}</div></section>${Campaign.map(c)}`;
   }
 
   function move(rt,error){

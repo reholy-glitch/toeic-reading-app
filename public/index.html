@@ -311,6 +311,7 @@
   <link rel="stylesheet" href="/reading.css" />
   <link rel="stylesheet" href="/runner.css">
   <link rel="stylesheet" href="/trail-motion.css">
+  <link rel="stylesheet" href="/boss-fight.css">
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- KEN Exclusive Login Overlay -->
@@ -477,7 +478,7 @@
           <option value="error3">錯誤音 · Monkeytype 3</option>
           <option value="error4">錯誤音 · Monkeytype 4</option>
         </select>
-        <button id="btn-toggle-typing-sound" type="button" class="hidden px-2 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="切換打字音效">
+        <button id="btn-toggle-typing-sound" type="button" class="hidden px-2 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="切換打字與遊戲音效" aria-label="打字與遊戲音效">
           🔊
         </button>
         <div id="zoom-control-wrap" class="relative flex items-center rounded-lg border border-slate-200 bg-white overflow-visible">
@@ -766,7 +767,7 @@
     #word-result{position:fixed;bottom:12%;left:50%;translate:-50% 0;z-index:45;pointer-events:none;background:#191835;color:#ffde78;padding:12px 18px;border:2px solid #ffce65;border-radius:12px;width:max-content;max-width:90vw;font-weight:800}
     .strike{pointer-events:none;position:fixed;z-index:32;background:#ffcd35;transform-origin:0 50%;clip-path:polygon(0 50%,36% 10%,32% 44%,71% 0,66% 39%,100% 50%,60% 70%,61% 43%,24% 98%,28% 57%)}
   </style>
-  <footer style="text-align:center;font-size:11px;color:#64748b;padding:12px"><a href="https://github.com/Level-Share-Square/SMC-released-sprites" target="_blank" rel="noopener">馬力歐闖關 · SMC / Smuglutena、NotAToon · © Nintendo</a> · <a href="/opponents/credits.txt">敵方素材署名</a> · Sprite © CHUNSOFT · <a href="https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0025">PMDCollab SpriteCollab</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
+  <footer style="text-align:center;font-size:11px;color:#64748b;padding:12px"><a href="https://github.com/Level-Share-Square/SMC-released-sprites" target="_blank" rel="noopener">馬力歐闖關 · SMC / Smuglutena、SAD、NotAToon · © Nintendo</a> · <a href="/opponents/credits.txt">敵方素材署名</a> · Sprite © CHUNSOFT · <a href="https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0025">PMDCollab SpriteCollab</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
   <canvas hidden id="pixel-buddy" width="80" height="80" aria-label="皮卡丘，拖曳可移動"></canvas>
   <div hidden role="status" id="word-result"></div>
   <script src="/opponents/clips.js"></script>
@@ -774,6 +775,8 @@
   <script src="/rivals.js"></script>
   <script src="/battle.js"></script>
   <script src="/trail-world.js"></script>
+  <script src="/boss-art.js"></script>
+  <script src="/campaign.js"></script>
   <script src="/runner.js"></script>
   <script>
     let pikaGlobalCharge = 0;
@@ -975,7 +978,7 @@
       cooldownRemaining: 0,
       cooldownQid: null,
       runner:true, otherDraft:null, readPassages:new Set(),
-      typingMode: false,
+      typingMode: true,
       typingSound: true,
       bestWpm: 0,
       maxCombo: 0,
@@ -1168,6 +1171,7 @@
       const btn = document.getElementById('btn-toggle-typing');
       const sndBtn = document.getElementById('btn-toggle-typing-sound');
       if (btn) {
+        btn.setAttribute('aria-pressed',String(state.typingMode));
         btn.textContent = state.typingMode ? '⌨️ 打字遊戲：開' : '⌨️ 打字遊戲：關';
         btn.className = state.typingMode
           ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-xs transition'
@@ -1176,7 +1180,8 @@
       document.getElementById('key-switch').classList.toggle('hidden',!state.typingMode);
       document.getElementById('error-sound')?.classList.toggle('hidden',!state.typingMode);
       if (sndBtn) {
-        sndBtn.classList.toggle('hidden', !state.typingMode);
+        sndBtn.classList.remove('hidden');
+        sndBtn.setAttribute('aria-pressed',String(state.typingSound));
         sndBtn.textContent = state.typingSound ? '🔊' : '🔇';
       }
     }
@@ -3084,7 +3089,7 @@
         render();
         trackBuddy(qid, 'select', origOpt);
         if(!state.runner) Rivals.react(qid,'Faint');
-        if(state.runner) playTypingSound('unlock');
+        if(state.runner) Campaign.sound(qid,true);
         else if (wasInBall) triggerPokeballHealRelease();
         else {
           Buddy.strike(q,full);
@@ -3145,7 +3150,7 @@
         render();
         startCooldown(qid);
         trackBuddy(qid, 'select', origOpt);
-        if(state.runner) playTypingSound('error');
+        if(state.runner) Campaign.sound(qid,false);
         else {
           Rivals.react(qid,'Attack');
           Buddy.play('Hurt',500);
@@ -3527,7 +3532,7 @@
           activateRetryFor(qid);
         }
         state.currentId = qid;
-        if (state.filter === 'wrong') state.filter = 'all';
+        if (state.filter === 'wrong' || jumpBtn.closest('.boss-map')) state.filter = 'all';
         recordActivity('jump_question', qid, {});
         saveState();
         render();
@@ -3590,7 +3595,11 @@
     });
     document.getElementById('btn-toggle-typing').addEventListener('click', (e) => {
       e.currentTarget.blur();
-      if(state.runner) return;
+      const rt=typingRuntime[state.currentId];
+      if(state.typingMode && rt?.startMs && !rt.unlocked){
+        rt.elapsed=Date.now()-rt.startMs;
+        rt.startMs=null;
+      }
       state.typingMode = !state.typingMode;
       if(state.typingMode){
         state.mode='focus';
@@ -3705,6 +3714,7 @@
     });
 
     document.getElementById('btn-toggle-mode').addEventListener('click', () => {
+      if(state.runner || state.typingMode) return;
       state.mode = state.mode === 'focus' ? 'list' : 'focus';
       document.getElementById('btn-toggle-mode').textContent =
         state.mode === 'focus' ? '清單模式 / List View' : '逐題模式 / Focus View';
