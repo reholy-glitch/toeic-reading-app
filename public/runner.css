@@ -1,5 +1,8 @@
-#run-mode{background:#10234b;color:white;padding:7px 12px;border-radius:9px;font:bold 13px system-ui}
-#run-mode[aria-pressed=true]{background:#00796d}
+#game-modes{display:inline-flex;border:1px solid #cbd5e1;background:#f1f5f9;border-radius:12px;padding:3px;gap:3px}
+#game-modes button{font:700 13px system-ui;padding:6px 11px;border-radius:9px;color:#475569}
+#game-modes button:hover{background:#e2e8f0}
+#game-modes #run-mode[aria-pressed=true]{background:#b42332;color:white}
+#game-modes #pokemon-mode[aria-pressed=true]{background:#254399;color:white}
 .running-mode #pixel-buddy,.running-mode #pika-fx-overlay,.running-mode #btn-toggle-mode,.running-mode #btn-toggle-typing{display:none!important}
 .running-mode .mt-words-box{max-height:10.5rem;overflow:auto;overflow-anchor:none;scrollbar-width:thin}
 .running-mode .mt-word{white-space:normal;max-width:100%}

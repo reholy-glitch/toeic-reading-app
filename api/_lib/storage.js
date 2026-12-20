@@ -216,6 +216,8 @@ export async function saveProgress(profileId, testId, payload) {
         currentId: Number(payload.uiState.currentId) || 101,
         savedAt: Math.min(Date.now()+60000,Math.max(0,Number(payload.uiState.savedAt)||0)),
         draft: sanitizeDraft(payload.uiState.draft),
+        gameMode: ['mario','pokemon'].includes(payload.uiState.gameMode) ? payload.uiState.gameMode : null,
+        otherDraft: sanitizeDraft(payload.uiState.otherDraft),
         runner: Boolean(payload.uiState.runner),
         readPassages: Array.isArray(payload.uiState.readPassages)
           ? payload.uiState.readPassages.filter(id=>typeof id==='string' && /^[a-zA-Z0-9_-]{1,64}$/.test(id)).slice(0,100) : [],

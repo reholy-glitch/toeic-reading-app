@@ -1,11 +1,15 @@
 const Runner = (() => {
   function restore(ui={}) {
-    state.runner=!!ui.runner;
+    state.runner=ui.gameMode!=='pokemon';
+    // Before the selector existed, regular typing drafts contained only the stem.
+    const legacyStem=!ui.gameMode && !ui.runner && ui.draft;
+    state.otherDraft=legacyStem || ui.otherDraft || null;
     state.readPassages=new Set(ui.readPassages || []);
     if(state.runner) {
       state.mode='focus';
       state.typingMode=true;
     }
+    restoreTyping(legacyStem ? null : ui.draft);
   }
 
   // Extract from a detached copy. Never change the reader or type table cells.
@@ -32,21 +36,25 @@ const Runner = (() => {
     document.body.classList.toggle('running-mode',state.runner);
     const btn=document.getElementById('run-mode');
     btn.setAttribute('aria-pressed',String(state.runner));
-    btn.textContent=state.runner?'⚑ 馬力歐 · 退出':'⚑ 馬力歐打字闖關';
+    document.getElementById('pokemon-mode').setAttribute('aria-pressed',String(!state.runner));
     document.getElementById('btn-toggle-mode').disabled=state.runner;
     document.getElementById('btn-toggle-typing').hidden=state.runner;
   }
 
-  function toggle() {
+  function select(runner) {
+    if(state.runner===runner) return;
     if(isDrillBlockingQuestion(state.currentId)){
       showCheerToast('🔒','請先答對 AI 類題','Finish the drill first.');
       return;
     }
-    state.runner=!state.runner;
-    state.typingMode=state.runner;
+    const draft=typingDraft();
+    const incoming=state.otherDraft;
+    state.otherDraft=draft;
+    state.runner=runner;
+    state.typingMode=true;
     state.mode='focus';
     document.getElementById('btn-toggle-mode').textContent='清單模式 / List View';
-    for(const id of Object.keys(typingRuntime)) delete typingRuntime[id];
+    restoreTyping(incoming);
     updateTypingToolbarUI();
     render();
     saveState();
@@ -80,5 +88,5 @@ const Runner = (() => {
     const hint=document.querySelector('#typing-hint-'+rt.qid+' span');
     if(hint) hint.textContent=error?'按錯了！請直接重打這個字元。':'依序打字 · 錯字停下 · 空格線自動跳過';
   }
-  return {restore,plan,toolbar,toggle,scene,move};
+  return {restore,plan,toolbar,select,scene,move};
 })();
