@@ -471,6 +471,12 @@
           <option value="red">紅軸 · 低沉</option>
           <option value="silent">靜音紅軸 · 輕柔</option>
         </select>
+        <select id="error-sound" aria-label="Monkeytype 打錯音效" title="選擇 Monkeytype 打錯字提示音，切換時試聽" class="hidden border border-slate-200 rounded-lg bg-white text-xs py-1.5 px-2">
+          <option value="error1">錯誤音 · Monkeytype 1</option>
+          <option value="error2">錯誤音 · Monkeytype 2</option>
+          <option value="error3">錯誤音 · Monkeytype 3</option>
+          <option value="error4">錯誤音 · Monkeytype 4</option>
+        </select>
         <button id="btn-toggle-typing-sound" type="button" class="hidden px-2 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="切換打字音效">
           🔊
         </button>
@@ -1168,6 +1174,7 @@
           : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-violet-200 bg-white text-violet-700 hover:bg-violet-50 transition';
       }
       document.getElementById('key-switch').classList.toggle('hidden',!state.typingMode);
+      document.getElementById('error-sound')?.classList.toggle('hidden',!state.typingMode);
       if (sndBtn) {
         sndBtn.classList.toggle('hidden', !state.typingMode);
         sndBtn.textContent = state.typingSound ? '🔊' : '🔇';
@@ -2123,6 +2130,79 @@
       source.start();
     }
 
+    const errorSoundSelect = document.getElementById('error-sound');
+    const errorSoundFiles = {
+      error1: ['/sounds/monkeytype/error1.wav'],
+      error2: ['/sounds/monkeytype/error2.wav'],
+      error3: ['/sounds/monkeytype/error3.wav'],
+      error4: ['/sounds/monkeytype/error4-1.wav', '/sounds/monkeytype/error4-2.wav']
+    };
+    const errorSoundBuffers = new Map();
+    const errorSoundLoading = new Map();
+    try {
+      const savedErr = localStorage.getItem('toeic.errorSound');
+      if (errorSoundSelect && Object.hasOwn(errorSoundFiles, savedErr)) errorSoundSelect.value = savedErr;
+    } catch {}
+
+    function ensureErrorSoundLoaded(ctx, name) {
+      const files = errorSoundFiles[name] || errorSoundFiles.error1;
+      const tasks = [];
+      for (const url of files) {
+        if (errorSoundBuffers.has(url)) continue;
+        if (errorSoundLoading.has(url)) {
+          tasks.push(errorSoundLoading.get(url));
+          continue;
+        }
+        const p = fetch(url)
+          .then(r => r.ok ? r.arrayBuffer() : null)
+          .then(buf => buf ? ctx.decodeAudioData(buf) : null)
+          .then(decoded => {
+            if (decoded) errorSoundBuffers.set(url, decoded);
+          })
+          .catch(() => {})
+          .finally(() => errorSoundLoading.delete(url));
+        errorSoundLoading.set(url, p);
+        tasks.push(p);
+      }
+      return Promise.all(tasks);
+    }
+
+    function playMonkeytypeError(ctx, now) {
+      const name = errorSoundSelect?.value && Object.hasOwn(errorSoundFiles, errorSoundSelect.value)
+        ? errorSoundSelect.value
+        : 'error1';
+      const files = errorSoundFiles[name];
+      const url = files[Math.floor(Math.random() * files.length)];
+      ensureErrorSoundLoaded(ctx, name);
+      const buffer = errorSoundBuffers.get(url) || errorSoundBuffers.get(files[0]);
+      if (buffer) {
+        const src = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        src.buffer = buffer;
+        gain.gain.value = 0.65;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now);
+        return true;
+      }
+      return false;
+    }
+
+    if (errorSoundSelect) {
+      errorSoundSelect.addEventListener('change', async () => {
+        try { localStorage.setItem('toeic.errorSound', errorSoundSelect.value); } catch {}
+        errorSoundSelect.blur();
+        try {
+          const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextCls) return;
+          if (!audioCtx) audioCtx = new AudioContextCls();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          await ensureErrorSoundLoaded(audioCtx, errorSoundSelect.value);
+        } catch {}
+        playTypingSound('error');
+      });
+    }
+
     function playTypingSound(type) {
       if (!state.typingSound) return;
       try {
@@ -2133,20 +2213,23 @@
         const now = audioCtx.currentTime;
 
         if(type==='hit' || type==='space'){
+          ensureErrorSoundLoaded(audioCtx, errorSoundSelect?.value || 'error1');
           keyImpact(audioCtx,keySwitch.value,type==='space');
         } else if (type === 'error') {
-          [185, 130].forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.04);
-            gain.gain.setValueAtTime(0.16, now + idx * 0.04);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.08);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now + idx * 0.04);
-            osc.stop(now + idx * 0.04 + 0.085);
-          });
+          if (!playMonkeytypeError(audioCtx, now)) {
+            [185, 130].forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+              gain.gain.setValueAtTime(0.16, now + idx * 0.04);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.08);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + idx * 0.04);
+              osc.stop(now + idx * 0.04 + 0.085);
+            });
+          }
         } else if (type === 'unlock') {
           [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
             const osc = audioCtx.createOscillator();
@@ -2644,9 +2727,9 @@
       const space=typed===' ';
       if(space ? !w.input : w.input.length>=w.target.length+20) return;
       if (!rt.startMs) rt.startMs = Date.now()-(rt.elapsed||0);
-      playTypingSound(space?'space':'hit');
       const last=rt.activeWord===rt.words.length-1;
       const isMatch=space ? w.input.length===w.target.length : typed===w.target[w.input.length];
+      playTypingSound(isMatch ? (space?'space':'hit') : 'error');
       if(space){
         if(!last) rt.activeWord++;
       } else w.input+=typed;
