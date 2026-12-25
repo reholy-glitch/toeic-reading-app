@@ -117,7 +117,7 @@ const Runner = (() => {
     const clean=s=>normalizeTypingText(s).normalize('NFKD').replace(/[^\x20-\x7E\s]/g,'');
     const mode=normalizePracticeMode(state.readingPracticeMode);
     const article=buildTypingPlan(clean(passage(q)));
-    return article.chars ? {...article,article:true,practiceMode:mode} : {...buildTypingPlan(clean(q.stem)),practiceMode:mode};
+    return article.chars ? {...article,article:true,practiceMode:mode} : {...buildTypingPlan(clean(q.stem.replace('[地名不清]','____'))),practiceMode:mode};
   }
 
   function toolbar() {

@@ -1,0 +1,2025 @@
+{
+  "id": "test4",
+  "label": "TEST 4",
+  "questions": [
+    {
+      "id": 101,
+      "part": 5,
+      "stem": "The company was looking to hire an ------- to help the president with the negotiations in Brazil.",
+      "options": {
+        "A": "interpret",
+        "B": "interpreting",
+        "C": "interpreter",
+        "D": "interpretation"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 102,
+      "part": 5,
+      "stem": "Last month, analysts at Tucker, Inc. identified the top five steps to ------- data loss and information leaks.",
+      "options": {
+        "A": "improve",
+        "B": "prevent",
+        "C": "update",
+        "D": "ignore"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 103,
+      "part": 5,
+      "stem": "The books in this series can be used ------- independently or in conjunction with our existing line of Monthly Idea Books.",
+      "options": {
+        "A": "with",
+        "B": "either",
+        "C": "unless",
+        "D": "both"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 104,
+      "part": 5,
+      "stem": "Mr. Lopez asked his secretary to make sure that the envelopes were addressed ------- before they were sent out.",
+      "options": {
+        "A": "corrects",
+        "B": "correctly",
+        "C": "correcting",
+        "D": "correction"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 105,
+      "part": 5,
+      "stem": "After months of arguments, the board ------- decided to offer medical coverage to all employees.",
+      "options": {
+        "A": "finally",
+        "B": "increasingly",
+        "C": "annually",
+        "D": "equally"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 106,
+      "part": 5,
+      "stem": "All confidential files must be kept in a ------- location to which only the department head has access.",
+      "options": {
+        "A": "secure",
+        "B": "distinguished",
+        "C": "cautious",
+        "D": "distinct"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 107,
+      "part": 5,
+      "stem": "Lucky Goldsun, a prominent Asian electronics manufacturer, ranks ------- the most popular brands in Europe.",
+      "options": {
+        "A": "among",
+        "B": "at",
+        "C": "from",
+        "D": "into"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 108,
+      "part": 5,
+      "stem": "The customer service representative offered her ------- to the customer for the billing error.",
+      "options": {
+        "A": "apologies",
+        "B": "appreciation",
+        "C": "charges",
+        "D": "description"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 109,
+      "part": 5,
+      "stem": "To cancel or reschedule -------, a minimum of 24 hours notice must be given to avoid being charged a no-show fee.",
+      "options": {
+        "A": "assignments",
+        "B": "appointments",
+        "C": "subscriptions",
+        "D": "contributions"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 110,
+      "part": 5,
+      "stem": "Since Saturn’s employees frequently travel, the president wants a system that forwards calls to them as ------- travel to any of the offices in Europe.",
+      "options": {
+        "A": "their",
+        "B": "them",
+        "C": "they",
+        "D": "themselves"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 111,
+      "part": 5,
+      "stem": "Our offices will be closed on Thursday and Friday for the holidays, but we expect to resume ------- business hours on Monday.",
+      "options": {
+        "A": "regular",
+        "B": "regulars",
+        "C": "regularity",
+        "D": "regularly"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 112,
+      "part": 5,
+      "stem": "Teflex pans and kitchen utensils manufactured by DuRay are guaranteed to ------- longer than any others on the market.",
+      "options": {
+        "A": "last",
+        "B": "pass",
+        "C": "control",
+        "D": "spend"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 113,
+      "part": 5,
+      "stem": "LitoTech is a leading software development and systems implementation company ------- serving the publishing industry.",
+      "options": {
+        "A": "exclusively",
+        "B": "mutually",
+        "C": "generously",
+        "D": "impulsively"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 114,
+      "part": 5,
+      "stem": "------- in the corporate accounting classes has almost tripled in the past two years.",
+      "options": {
+        "A": "Enroll",
+        "B": "Enrolls",
+        "C": "Enrolling",
+        "D": "Enrollment"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 115,
+      "part": 5,
+      "stem": "Background and reference materials for the workshop are ------- over the Internet.",
+      "options": {
+        "A": "approaching",
+        "B": "available",
+        "C": "expressed",
+        "D": "potential"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 116,
+      "part": 5,
+      "stem": "Louisville Farms has shown ------- capable of meeting the strict requirements of organic farming.",
+      "options": {
+        "A": "himself",
+        "B": "it",
+        "C": "itself",
+        "D": "theirs"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 117,
+      "part": 5,
+      "stem": "As the number of students wanting to live on campus increases, the university has begun to face a serious ------- of rooms in its dorms.",
+      "options": {
+        "A": "exaggeration",
+        "B": "level",
+        "C": "shortage",
+        "D": "surplus"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 118,
+      "part": 5,
+      "stem": "Joe Jefferson, the purchasing manager, will contact each supplier ------- to negotiate shipping prices.",
+      "options": {
+        "A": "he",
+        "B": "his",
+        "C": "him",
+        "D": "himself"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 119,
+      "part": 5,
+      "stem": "A spokesperson for the Chicago Transit Authority announced that the train accident this morning was ------- an equipment malfunction.",
+      "options": {
+        "A": "due to",
+        "B": "instead of",
+        "C": "otherwise",
+        "D": "whereas"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 120,
+      "part": 5,
+      "stem": "Since the company takes so many orders during the holidays, it will be at least 3 business days before customers’ questions receive a -------.",
+      "options": {
+        "A": "respond",
+        "B": "responding",
+        "C": "responded",
+        "D": "response"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 121,
+      "part": 5,
+      "stem": "For over twenty years, Ms. Martinez has been a ------- employee in the accounting department of National Foods.",
+      "options": {
+        "A": "first",
+        "B": "prior",
+        "C": "temporary",
+        "D": "valued"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 122,
+      "part": 5,
+      "stem": "The outpatient center, ------- is scheduled to be built next year, will be located down the street from the Chicago Children’s Hospital.",
+      "options": {
+        "A": "where",
+        "B": "when",
+        "C": "which",
+        "D": "who"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 123,
+      "part": 5,
+      "stem": "The ------- of being a successful filmmaker is to direct movies that appeal to both the public and the critics.",
+      "options": {
+        "A": "introduction",
+        "B": "challenge",
+        "C": "compassion",
+        "D": "dimension"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 124,
+      "part": 5,
+      "stem": "The weather ------- is for snow this weekend, so the county has cautioned all drivers to be alert on the roads.",
+      "options": {
+        "A": "forecast",
+        "B": "forecasting",
+        "C": "to forecast",
+        "D": "will forecast"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 125,
+      "part": 5,
+      "stem": "All ------- to Building E for the commission’s meetings must sign in with the security guard on the first floor.",
+      "options": {
+        "A": "visit",
+        "B": "visitors",
+        "C": "visitable",
+        "D": "visitation"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 126,
+      "part": 5,
+      "stem": "Because of the size of the rooms at the seminar site, the participants should ------- into smaller groups after the opening speech.",
+      "options": {
+        "A": "divide",
+        "B": "divides",
+        "C": "divided",
+        "D": "division"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 127,
+      "part": 5,
+      "stem": "New products are being introduced all the time and existing ones improved, ------- others leave the market in the dynamic American economy.",
+      "options": {
+        "A": "otherwise",
+        "B": "while",
+        "C": "moreover",
+        "D": "than"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 128,
+      "part": 5,
+      "stem": "------- in medical treatments have allowed doctors to cure illnesses that were once always fatal.",
+      "options": {
+        "A": "Advance",
+        "B": "Advances",
+        "C": "Advancement",
+        "D": "Advancing"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 129,
+      "part": 5,
+      "stem": "The Phoenix-based marketing firm agreed to acquire a ------- advertising company in [地名不清] for eight million dollars.",
+      "options": {
+        "A": "contrasting",
+        "B": "partial",
+        "C": "renewed",
+        "D": "rival"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 130,
+      "part": 5,
+      "stem": "Ms. Atkins ------- welcomes all customers to the office with the offer of a beverage.",
+      "options": {
+        "A": "habit",
+        "B": "habits",
+        "C": "habitual",
+        "D": "habitually"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 131,
+      "part": 5,
+      "stem": "Pan-Asian Airways reported a 10 percent decrease in bookings this quarter, which the company ------- to higher prices caused by a weakening dollar.",
+      "options": {
+        "A": "accused",
+        "B": "attributed",
+        "C": "disapproved",
+        "D": "presented"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 132,
+      "part": 5,
+      "stem": "------- what time you call the office, a customer representative will do his or her best to answer your call quickly.",
+      "options": {
+        "A": "As if",
+        "B": "As though",
+        "C": "Even though",
+        "D": "No matter"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 133,
+      "part": 5,
+      "stem": "Because eHouse provides reliable access to inventory from any Internet connection, clients can check ------- products’ status from anywhere in the world.",
+      "options": {
+        "A": "they",
+        "B": "them",
+        "C": "their",
+        "D": "theirs"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 134,
+      "part": 5,
+      "stem": "Employees ------- reimbursement for overseas travel and lodging must provide accounting with copies of all the receipts after returning.",
+      "options": {
+        "A": "seek",
+        "B": "seeks",
+        "C": "seeking",
+        "D": "will seek"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 135,
+      "part": 5,
+      "stem": "SunPower, Inc. will ------- control of its technology after it sells off its research and development department.",
+      "options": {
+        "A": "retain",
+        "B": "grant",
+        "C": "recognize",
+        "D": "inquire"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 136,
+      "part": 5,
+      "stem": "The Midtown Community Center offers free swimming lessons and exercise classes ------- local residents.",
+      "options": {
+        "A": "as",
+        "B": "at",
+        "C": "by",
+        "D": "to"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 137,
+      "part": 5,
+      "stem": "The plan to reward the chairman with longterm performance incentives shall be subject to ------- by the stockholders of the company.",
+      "options": {
+        "A": "approve",
+        "B": "approved",
+        "C": "approval",
+        "D": "approving"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 138,
+      "part": 5,
+      "stem": "Managers who have not submitted their ------- quarterly reports need to attach them to an e-mail and send them to Mr. Hopkins by noon today.",
+      "options": {
+        "A": "revise",
+        "B": "revised",
+        "C": "revising",
+        "D": "revision"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 139,
+      "part": 5,
+      "stem": "The starting salary for suburban workers is consistently higher than for those who work downtown since the location is less ------- for most people.",
+      "options": {
+        "A": "applicable",
+        "B": "convenient",
+        "C": "optional",
+        "D": "protective"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 140,
+      "part": 5,
+      "stem": "The GH Association honored NexElec as the best semiconductor distributor at the electronics fair in Paris, ------- its international status as the # 1 source of quality electronic components.",
+      "options": {
+        "A": "reconfirms",
+        "B": "reconfirmed",
+        "C": "reconfirming",
+        "D": "be reconfirmed"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 141,
+      "part": 6,
+      "stem": "This new facility will meet a critical need for the fire department, whose firefighters are ------- located in an aging building that is inadequate for their needs.",
+      "options": {
+        "A": "frequently",
+        "B": "currently",
+        "C": "relatively",
+        "D": "usually"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p1"
+    },
+    {
+      "id": 142,
+      "part": 6,
+      "stem": "Most of the city’s ------- real estate is located in Top Zone, (143) businesses to invest there.",
+      "options": {
+        "A": "habitual",
+        "B": "financial",
+        "C": "commercial",
+        "D": "residential"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p1"
+    },
+    {
+      "id": 143,
+      "part": 6,
+      "stem": "Most of the city’s (142) real estate is located in Top Zone, ------- businesses to invest there.",
+      "options": {
+        "A": "encouraging",
+        "B": "extending",
+        "C": "applying",
+        "D": "relating"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p1"
+    },
+    {
+      "id": 144,
+      "part": 6,
+      "stem": "Please note that I ------- the order at the beginning of June.",
+      "options": {
+        "A": "receive",
+        "B": "received",
+        "C": "will receive",
+        "D": "receiving"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p2"
+    },
+    {
+      "id": 145,
+      "part": 6,
+      "stem": "Unfortunately, when I opened it, I found a(n) ------- on the skates with the skate holder improperly attached to the boots.",
+      "options": {
+        "A": "urgency",
+        "B": "imprudence",
+        "C": "defect",
+        "D": "alteration"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p2"
+    },
+    {
+      "id": 146,
+      "part": 6,
+      "stem": "Therefore, I would like you to ------- my account for the amount charged for the product, and I want to know your return procedure.",
+      "options": {
+        "A": "credit",
+        "B": "loan",
+        "C": "transfer",
+        "D": "estimate"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p2"
+    },
+    {
+      "id": 147,
+      "part": 6,
+      "stem": "Enclosed you will find your individual agreement of employment ------- the terms and conditions of your contract.",
+      "options": {
+        "A": "detail",
+        "B": "details",
+        "C": "detailing",
+        "D": "detailed"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p3"
+    },
+    {
+      "id": 148,
+      "part": 6,
+      "stem": "We are also offering a relocation allowance to assist in the cost of your ------- to Madrid.",
+      "options": {
+        "A": "position",
+        "B": "move",
+        "C": "designation",
+        "D": "course"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p3"
+    },
+    {
+      "id": 149,
+      "part": 6,
+      "stem": "Full details of the relocation process are ------- in the enclosed agreement.",
+      "options": {
+        "A": "solved",
+        "B": "completed",
+        "C": "stressed",
+        "D": "explained"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p3"
+    },
+    {
+      "id": 150,
+      "part": 6,
+      "stem": "This is to acknowledge receipt of your letter of February 25, in ------- you requested a three month extension on your mortgage loan, #28908.",
+      "options": {
+        "A": "which",
+        "B": "when",
+        "C": "that",
+        "D": "whom"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p4"
+    },
+    {
+      "id": 151,
+      "part": 6,
+      "stem": "After careful ------- of the documentation you provided, we regret to inform you that we are unable to grant you any further extensions for the payment of your loan.",
+      "options": {
+        "A": "discussion",
+        "B": "review",
+        "C": "survey",
+        "D": "observation"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p4"
+    },
+    {
+      "id": 152,
+      "part": 6,
+      "stem": "We are sorry about the difficulties you are experiencing, but we must insist on receiving your payment ------- March 15.",
+      "options": {
+        "A": "within",
+        "B": "until",
+        "C": "by",
+        "D": "in"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p4"
+    },
+    {
+      "id": 153,
+      "part": 7,
+      "stem": "What does Mr. Thomas send to Ms. Hernandez?",
+      "options": {
+        "A": "A deposit receipt",
+        "B": "A bill of cancellation",
+        "C": "A copy of a contract",
+        "D": "Contact information"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p5"
+    },
+    {
+      "id": 154,
+      "part": 7,
+      "stem": "What should Ms. Hernandez do if the fax message is incomplete?",
+      "options": {
+        "A": "Come in person to the office",
+        "B": "Contact Mr. Thomas",
+        "C": "Request the original to be sent",
+        "D": "Check if the machine is properly working"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p5"
+    },
+    {
+      "id": 155,
+      "part": 7,
+      "stem": "What is the purpose of this e-mail?",
+      "options": {
+        "A": "To invite workers to a meeting",
+        "B": "To thank a valued employee",
+        "C": "To announce an event",
+        "D": "To celebrate a colleague’s retirement"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p6"
+    },
+    {
+      "id": 156,
+      "part": 7,
+      "stem": "What was Mary’s first position at the company?",
+      "options": {
+        "A": "A receptionist",
+        "B": "A regional sales manager",
+        "C": "A sales representative",
+        "D": "A sales team leader"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p6"
+    },
+    {
+      "id": 157,
+      "part": 7,
+      "stem": "Why was the letter written?",
+      "options": {
+        "A": "To suggest joining a race",
+        "B": "To ask for financial aid",
+        "C": "To invite people to a safety lesson",
+        "D": "To inform about the Beach Watch Foundation"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p7"
+    },
+    {
+      "id": 158,
+      "part": 7,
+      "stem": "What is Ms. Bae’s training routine?",
+      "options": {
+        "A": "Running 10 kilometers a week",
+        "B": "Running 2 kilometers a week",
+        "C": "Swimming 5 kilometers a week",
+        "D": "Swimming 3 kilometers a week"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p7"
+    },
+    {
+      "id": 159,
+      "part": 7,
+      "stem": "What is NOT mentioned as an activity supported by the Beach Watch Foundation?",
+      "options": {
+        "A": "Teaching lifeguards",
+        "B": "Hosting summer camps",
+        "C": "Offering swimming classes",
+        "D": "Providing emergency medical programs"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p7"
+    },
+    {
+      "id": 160,
+      "part": 7,
+      "stem": "What does Ms. Bae wish people to do after reading the letter?",
+      "options": {
+        "A": "Apply for a safety lesson",
+        "B": "Send in a donation",
+        "C": "Return an envelope in the mail",
+        "D": "Call the Beach Watch Foundation"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p7"
+    },
+    {
+      "id": 161,
+      "part": 7,
+      "stem": "What can be inferred about the new product?",
+      "options": {
+        "A": "It was developed with another company.",
+        "B": "It was viewed positively by construction specialists.",
+        "C": "It accounts for the most sales.",
+        "D": "It won an award at the World Construction Fair."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p8"
+    },
+    {
+      "id": 162,
+      "part": 7,
+      "stem": "What is NOT mentioned as an advantage of the new product?",
+      "options": {
+        "A": "It reduces heating and air conditioning costs.",
+        "B": "It will remain stable.",
+        "C": "It is cheaper than other insulation products.",
+        "D": "It makes homes quiet."
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p8"
+    },
+    {
+      "id": 163,
+      "part": 7,
+      "stem": "According to the article, how can people find out more about the product?",
+      "options": {
+        "A": "By listening to a presentation",
+        "B": "By attending a fair",
+        "C": "By referring to a brochure",
+        "D": "By visiting a website"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p8"
+    },
+    {
+      "id": 164,
+      "part": 7,
+      "stem": "What is the purpose of the letter?",
+      "options": {
+        "A": "To thank a subscriber for extending",
+        "B": "To inform a subscriber of the next issue’s cover stories",
+        "C": "To promote a low-priced travel plan",
+        "D": "To offer a discount rate"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p9"
+    },
+    {
+      "id": 165,
+      "part": 7,
+      "stem": "When will Ms. Hart’s subscription finish?",
+      "options": {
+        "A": "In May",
+        "B": "In June",
+        "C": "In July",
+        "D": "In August"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p9"
+    },
+    {
+      "id": 166,
+      "part": 7,
+      "stem": "How much does Ms. Hart’s current subscription cost per month?",
+      "options": {
+        "A": "$3",
+        "B": "$4",
+        "C": "$5",
+        "D": "$12"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p9"
+    },
+    {
+      "id": 167,
+      "part": 7,
+      "stem": "What does Sharon Alward say about the project?",
+      "options": {
+        "A": "It is now being approved by residents.",
+        "B": "It will lead to the construction of parks in Mancy.",
+        "C": "It was interrupted because of financial difficulty.",
+        "D": "It will help to promote the city’s economy."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p10"
+    },
+    {
+      "id": 168,
+      "part": 7,
+      "stem": "What is NOT stated in the article?",
+      "options": {
+        "A": "Environmental experts have never estimated the project’s consequences.",
+        "B": "Further studies on the environmental effects of the project were planned.",
+        "C": "The school board opposes the immediate construction of the plant.",
+        "D": "The city has to push through several challenges for the Invenergy project."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p10"
+    },
+    {
+      "id": 169,
+      "part": 7,
+      "stem": "What type of business is being advertised?",
+      "options": {
+        "A": "A certificate store",
+        "B": "An airline company",
+        "C": "A credit card firm",
+        "D": "A gift shop"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p11"
+    },
+    {
+      "id": 170,
+      "part": 7,
+      "stem": "What will be provided to members of the program?",
+      "options": {
+        "A": "Service award gifts",
+        "B": "Award certificates",
+        "C": "Another product",
+        "D": "A list of gift ideas"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p11"
+    },
+    {
+      "id": 171,
+      "part": 7,
+      "stem": "How long will the awarded points be available?",
+      "options": {
+        "A": "10 months",
+        "B": "20 months",
+        "C": "2 years",
+        "D": "4 years"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p11"
+    },
+    {
+      "id": 172,
+      "part": 7,
+      "stem": "How are potential customers asked to sign up for this program?",
+      "options": {
+        "A": "By paying for a membership fee",
+        "B": "By calling the store",
+        "C": "By visiting a web site",
+        "D": "By making an in-store purchase"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p11"
+    },
+    {
+      "id": 173,
+      "part": 7,
+      "stem": "What is suggested in the advertisement?",
+      "options": {
+        "A": "The job includes monetary tasks.",
+        "B": "Applicants must be at least 18 years of age.",
+        "C": "The position can be full-time after six months of successful work.",
+        "D": "The positions will be filled in order by which applications are received."
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p12"
+    },
+    {
+      "id": 174,
+      "part": 7,
+      "stem": "What is required to apply for the position?",
+      "options": {
+        "A": "Flexibility in working hours",
+        "B": "Prior experience in customer service",
+        "C": "A high school diploma",
+        "D": "The ability to teach beginner level skiers"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p12"
+    },
+    {
+      "id": 175,
+      "part": 7,
+      "stem": "What should successful candidates do before starting their jobs?",
+      "options": {
+        "A": "Undergo a quality test",
+        "B": "Submit a medical document",
+        "C": "Take a job training course",
+        "D": "Pass a physical examination"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p12"
+    },
+    {
+      "id": 176,
+      "part": 7,
+      "stem": "The word “press” in paragraph 1, line 1 is closest in meaning to",
+      "options": {
+        "A": "push",
+        "B": "weight",
+        "C": "media",
+        "D": "extract"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p13"
+    },
+    {
+      "id": 177,
+      "part": 7,
+      "stem": "According to the article, what will happen after March 15?",
+      "options": {
+        "A": "SuperTech will increase engine production.",
+        "B": "More workers will be hired for SuperTech.",
+        "C": "The R&D facility will develop new engine lines.",
+        "D": "SuperTech will try to expand customer base in the area."
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p13"
+    },
+    {
+      "id": 178,
+      "part": 7,
+      "stem": "According to the article, why does Ms. Graham support West Palm Beach as a site for the facility?",
+      "options": {
+        "A": "There is a wide range of potential customers.",
+        "B": "The local government provides financial support for the facility.",
+        "C": "The area has heavily invested in infrastructure.",
+        "D": "It is highly populated with engine experts."
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p13"
+    },
+    {
+      "id": 179,
+      "part": 7,
+      "stem": "What can be inferred from the newspaper article?",
+      "options": {
+        "A": "Aqua Xteem has a technical tie-up with companies in Florida.",
+        "B": "A new subsidiary will be headquartered in West Palm Beach.",
+        "C": "SuperTech’s engine products sold very well.",
+        "D": "SuperTech has been assisted by a consultant firm."
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p13"
+    },
+    {
+      "id": 180,
+      "part": 7,
+      "stem": "What is Mark Ryden’s position?",
+      "options": {
+        "A": "A head researcher",
+        "B": "New R&D center director",
+        "C": "Chief Executive Officer",
+        "D": "A senior production manager"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p13"
+    },
+    {
+      "id": 181,
+      "part": 7,
+      "stem": "According to the weather report, what is unusual about November 13?",
+      "options": {
+        "A": "The high temperature",
+        "B": "The low temperature",
+        "C": "Heavy rain",
+        "D": "Heavy snow"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p14"
+    },
+    {
+      "id": 182,
+      "part": 7,
+      "stem": "When was the workshop originally scheduled?",
+      "options": {
+        "A": "November 13",
+        "B": "November 14",
+        "C": "November 15",
+        "D": "November 16"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p14"
+    },
+    {
+      "id": 183,
+      "part": 7,
+      "stem": "What is stated about the cancellation policy of the conference site?",
+      "options": {
+        "A": "A penalty will apply for cancellations made less than two days prior to arrival.",
+        "B": "A one day charge will be applied for cancellations within 48 hours of arrival.",
+        "C": "No charge will be levied on cancellations made six days before arrival.",
+        "D": "No shows will be charged 100% of the total amount for reserved room."
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p14"
+    },
+    {
+      "id": 184,
+      "part": 7,
+      "stem": "What does the e-mail suggest about the staff from the Plainsfield and Waterloo branches?",
+      "options": {
+        "A": "They have not met before.",
+        "B": "They will participate in a new project.",
+        "C": "They are new employees of the company.",
+        "D": "They have worked closely with another."
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p14"
+    },
+    {
+      "id": 185,
+      "part": 7,
+      "stem": "What is the purpose of the e-mail?",
+      "options": {
+        "A": "To notify staff of a workshop delay",
+        "B": "To ask the way to the conference site by car",
+        "C": "To express worries about travel safety",
+        "D": "To give information about the meeting"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p14"
+    },
+    {
+      "id": 186,
+      "part": 7,
+      "stem": "What is the main purpose of the article?",
+      "options": {
+        "A": "To provide information about the city’s project",
+        "B": "To inform residents of the city’s new policy",
+        "C": "To announce a recent development in the city",
+        "D": "To conduct a public opinion survey"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p15"
+    },
+    {
+      "id": 187,
+      "part": 7,
+      "stem": "What is NOT mentioned as a facility provided by the Amaze Center?",
+      "options": {
+        "A": "An aquarium",
+        "B": "A library",
+        "C": "A store",
+        "D": "A hospital"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p15"
+    },
+    {
+      "id": 188,
+      "part": 7,
+      "stem": "What is implied about the project?",
+      "options": {
+        "A": "The Warren Art Museum will be renovated to attract more visitors.",
+        "B": "The Warren Art Museum will retain control of the new building.",
+        "C": "The city council prepared a draft of the project.",
+        "D": "The city hall will be relocated to the new building."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p15"
+    },
+    {
+      "id": 189,
+      "part": 7,
+      "stem": "What is the main complaint of the letter?",
+      "options": {
+        "A": "An inaccurate schedule",
+        "B": "Copyright infringement",
+        "C": "Wrong figures",
+        "D": "Privacy invasion"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p15"
+    },
+    {
+      "id": 190,
+      "part": 7,
+      "stem": "What is suggested about Mr. McFarland?",
+      "options": {
+        "A": "He is involved in the museum’s relocation project.",
+        "B": "He has contributed articles for City Life.",
+        "C": "He is a member of the city council.",
+        "D": "He is supervising the construction on the Warren Art Museum."
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p15"
+    },
+    {
+      "id": 191,
+      "part": 7,
+      "stem": "Why did Ms. Potter write the e-mail?",
+      "options": {
+        "A": "To change the date of a presentation",
+        "B": "To describe a new computer program",
+        "C": "To request information about the workshop",
+        "D": "To give details about an event"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p16"
+    },
+    {
+      "id": 192,
+      "part": 7,
+      "stem": "What should Mr. Lee do when he arrives at the Galway Corporation?",
+      "options": {
+        "A": "Get a security pass",
+        "B": "Go to Ms. Potter’s office",
+        "C": "Call Ms. Stanley",
+        "D": "Meet a receptionist"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p16"
+    },
+    {
+      "id": 193,
+      "part": 7,
+      "stem": "When will Ms. Potter and Mr. Lee meet?",
+      "options": {
+        "A": "On May 17",
+        "B": "On May 21",
+        "C": "On May 25",
+        "D": "On May 30"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p16"
+    },
+    {
+      "id": 194,
+      "part": 7,
+      "stem": "Who is Terry Mills?",
+      "options": {
+        "A": "A security manager",
+        "B": "A software technician",
+        "C": "A receptionist",
+        "D": "A secretary"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p16"
+    },
+    {
+      "id": 195,
+      "part": 7,
+      "stem": "What will Mr. Lee do on Thursday?",
+      "options": {
+        "A": "Pick up equipment for the event",
+        "B": "Deliver the ordered items",
+        "C": "Send documents to Ms. Stanley",
+        "D": "Contact Ms. Potter"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p16"
+    },
+    {
+      "id": 196,
+      "part": 7,
+      "stem": "What is the purpose of the letter?",
+      "options": {
+        "A": "To advertise an exhibition",
+        "B": "To publicize a coming event",
+        "C": "To recruit volunteers for a campaign",
+        "D": "To announce the formation of a new organization"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p17"
+    },
+    {
+      "id": 197,
+      "part": 7,
+      "stem": "What does the letter say about Mr. Sheffield?",
+      "options": {
+        "A": "His film The Next Phase won an award.",
+        "B": "He works as a director and a screenwriter.",
+        "C": "He lectures at many events about the environment.",
+        "D": "He is more famous as an environmentalist than a film director."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p17"
+    },
+    {
+      "id": 198,
+      "part": 7,
+      "stem": "When will Mr. Sheffield’s film be screened?",
+      "options": {
+        "A": "March 14",
+        "B": "March 19",
+        "C": "March 20",
+        "D": "March 22"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p17"
+    },
+    {
+      "id": 199,
+      "part": 7,
+      "stem": "What is true about the Green World Alliance?",
+      "options": {
+        "A": "It specializes in environmental culture.",
+        "B": "It seeks to protect biodiversity.",
+        "C": "It helps businesses respond to environmental challenges.",
+        "D": "It is dedicated to educating people on environmental issues."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p17"
+    },
+    {
+      "id": 200,
+      "part": 7,
+      "stem": "What should Mr. Lampard do if he wants to purchase tickets?",
+      "options": {
+        "A": "Call Naomi Swan at 888-555-2345",
+        "B": "Send a ticket order form from the website",
+        "C": "Complete and mail the bottom of the invitation",
+        "D": "Visit the ticket office in the theater"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t4_p17"
+    }
+  ],
+  "passages": {
+    "t4_p1": {
+      "title": "Questions 141–143 refer to the following article.",
+      "body": [
+        "Governor Yamato today announced that Takayama will construct a new 19,000 square foot public safety building. This new facility will meet a critical need for the fire department, whose firefighters are {{141}} located in an aging building that is inadequate for their needs. It will also accommodate the administrative offices of the fire department and its training division.",
+        "The new safety building will be constructed adjacent to a redevelopment area, Top Zone. Most of the city’s {{142}} real estate is located in Top Zone, {{143}} businesses to invest there. The new facility will be seen as another sign of the city’s renewal especially in both expanding businesses and creating new jobs.",
+        "This new safety building will do more than provide better safety services; it will let potential business investors know that the city is making substantial investments to improve its economic future."
+      ]
+    },
+    "t4_p2": {
+      "title": "Questions 144–146 refer to the following letter.",
+      "body": [
+        "Dear Mr. Flint,",
+        "I ordered a new pair of skates from your website on May 30. My order number is ST12364. Please note that I {{144}} the order at the beginning of June.",
+        "Unfortunately, when I opened it, I found a(n) {{145}} on the skates with the skate holder improperly attached to the boots.",
+        "I have already gone out and bought a new pair of skates at my local sporting goods store. Therefore, I would like you to {{146}} my account for the amount charged for the product, and I want to know your return procedure. You can reach me at (387) 555-2654.",
+        "Thank you for taking the time to read this letter. I have been a satisfied customer of your company for many years, and this is the first time I have encountered a problem.",
+        "Sincerely,  \nKen Thomas"
+      ]
+    },
+    "t4_p3": {
+      "title": "Questions 147–149 refer to the following letter.",
+      "body": [
+        "Dear Dorothy Taylor,",
+        "It is my pleasure to offer you the position of research and development manager of our Spain branch office.",
+        "Enclosed you will find your individual agreement of employment {{147}} the terms and conditions of your contract.",
+        "We are also offering a relocation allowance to assist in the cost of your {{148}} to Madrid. You will be eligible for the benefit after you have formally accepted the offer of employment from the Mars Consulting Co. Full details of the relocation process are {{149}} in the enclosed agreement.",
+        "If you wish to accept this offer of employment, please sign and return one copy of the enclosed agreement of employment by fax to 555-9877.",
+        "Yours truly,  \nBrian Baker  \nHuman Resources  \nMars Consulting Co."
+      ]
+    },
+    "t4_p4": {
+      "title": "Questions 150–152 refer to the following letter.",
+      "body": [
+        "Dear Cynthia Hopkins,",
+        "This is to acknowledge receipt of your letter of February 25, in {{150}} you requested a three month extension on your mortgage loan, #28908.",
+        "After careful {{151}} of the documentation you provided, we regret to inform you that we are unable to grant you any further extensions for the payment of your loan.",
+        "We are sorry about the difficulties you are experiencing, but we must insist on receiving your payment {{152}} March 15.",
+        "We hope that you will be able to find another solution to your problem.",
+        "Chris Franklin  \nAlton Bank"
+      ]
+    },
+    "t4_p5": {
+      "title": "Questions 153–154 refer to the following fax.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| From | Jon Thomas |\n| To | Marina Hernandez |\n| Re | Lease Agreement |",
+            "If this fax is received incomplete, please contact the sender immediately.",
+            "Attached is a copy of the lease agreement for you to review. Please note that this is only a copy and in my office I have the original which must be signed by you within the next five business days in order to be considered legally binding. If the contract is not signed by then, the agreement will be terminated and your deposit will be forfeited."
+          ]
+        }
+      ]
+    },
+    "t4_p6": {
+      "title": "Questions 155–156 refer to the following e-mail.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| From | Jane, Office Manager |\n| To | All employees |\n| Re | Do not tell Mary. |",
+            "This is a secret e-mail, so please be careful not to discuss our plans in front of Mary.",
+            "As many of you may already know, Mary has recently received a promotion and will be transferring to the company headquarters. Before she leaves, we would like to give her a farewell party. Mary joined our company 10 years ago when she applied for the receptionist position. The president, however, was so impressed by her intelligence and confidence that he gave her a position in sales. Within four years, she was the head of the sales team and will soon be the Regional Sales Manager.",
+            "A farewell party will be held to celebrate her new position on October 4th at the Paris Bistro. Anyone who is interested in joining us is welcome to attend. Just make sure to keep this a secret from Mary."
+          ]
+        }
+      ]
+    },
+    "t4_p7": {
+      "title": "Questions 157–160 refer to the following letter.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "Dear family, friends, and classmates,",
+            "I’m writing to inform you of an excellent opportunity to help others. A ten-kilometer race is being held by the Beach Watch Foundation. As a member of the school team, I regularly swim three kilometers on a weekly basis.",
+            "The Beach Watch Foundation is a charitable organization that offers training to lifeguards and other beach personnel as well as first-aid courses. In addition, each local chapter provides free swimming and safety lessons to the underprivileged in the area. By helping me, you would not only be encouraging me to compete in the race, but also be donating to a worthy cause.",
+            "Will you sponsor me to swim in the competition by pledging one dollar for every kilometer that I swim? A sponsorship form and a pre-addressed envelope have been included.",
+            "Thank you,  \nEsther Bae"
+          ]
+        }
+      ]
+    },
+    "t4_p8": {
+      "title": "Questions 161–163 refer to the following article.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "Seal Contractor is Northern California’s premier Spray Foam Building Insulation Contractor, and provides the most advanced insulation product, SEALHOME 500. Due to its extraordinary insulating effects, SEALHOME 500 won praise from many experts in the construction industry at the World Construction Fair last year, confirming that SEALHOME 500 is an innovative product that improves home comfort.",
+            "SEALHOME 500 is an affordable, Spray-In-Place Foam Building Insulation System, which significantly exceeds the performance of traditional fiber insulation materials. It is known that over half of your home’s heating and cooling is lost due to air infiltration and air leakage. Spray Foam Insulation solves this problem by expanding to form a complete air-seal, effectively eliminating air loss and reducing your heating and cooling energy costs by as much as 60 %. Also, it uses semi-rigid spray-applied polyurethane foam, which absorbs and reduces the transmission of sound. In addition, the product is not subject to structural deterioration or decomposition.",
+            "In order to inform builders and home owners of the considerable benefits associated with the installation of Spray Foam Insulation, we are extending an invitation to visit our company and meet Mauricio Herrera, the CEO of our company, who will be making a presentation on the new product at 11 A.M. on October 10."
+          ]
+        }
+      ]
+    },
+    "t4_p9": {
+      "title": "Questions 164–166 refer to the following letter.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "Dear Valerie Hart,",
+            "We would like thank you for being a loyal reader of Budget Traveler. Our records indicate that your subscription has almost expired and that May’s issue will be your last, unless you choose to renew your subscription. As I’m sure you know, Budget Traveler is a great way to plan exciting vacations. June’s issue contains a number of tips for traveling through Asia, and both July and August’s issues will offer numerous ways to cut your costs on European travels. In an effort to help you enjoy our magazine, we would like to make you a special offer. You are already saving $1.00 on every issue since you pay only $4.00 instead of the $5.00 cover price. However, if you renew now, you’ll only pay $3.00 per month, saving you an additional $12.00 every year. To get this fantastic deal, just fill out and return the enclosed form."
+          ]
+        }
+      ]
+    },
+    "t4_p10": {
+      "title": "Questions 167–168 refer to the following article.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "City Trying to Revive Invenergy Project",
+            "When the Mancy School Board rejected a city agreement allowing construction of a peak energy plant in Cannon Falls late last year, the project appeared to be dead-in-the water. This week, however, the City of Mancy unveiled plans to revive the Mancy Energy Park, and the city hopes residents of the area will support the project once they learn more.",
+            "City administrator Sharon Alward said this week that many of the objections raised by locals were based upon misinformation. The project will be strictly regulated, and will bring big financial benefits to the area, she said. However, the school board has been trying to find a way to convince the city to postpone the project so that further studies might be taken into consideration. It argued that city staff doesn’t have the technical expertise to evaluate the environmental impacts of the project and the city must rely on the Minnesota Pollution Control Agency and other state regulators.",
+            "Since the school board expressed these concerns, the city, while seeking residents’ support, plans to lobby during the upcoming legislative session for a new bill for Invenergy - one that doesn’t require school board approval. Even if the city is successful in moving the project forward, it has yet to make its way through the local permitting process and it would also need a permit to bring a natural gas pipeline to the site."
+          ]
+        }
+      ]
+    },
+    "t4_p11": {
+      "title": "Questions 169–172 refer to the following advertisement.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "Earn Points on Your Purchases at Laura’s Adorable!",
+            "Our club was designed with you in mind. Every dollar you spend at our store earns you points for award certificates. The more you spend, the more you earn. It’s easy!",
+            "To begin earning your award certificates, just fill out an enrollment form available via our website at www.LaurasAdorable.com. As a club member, you start earning points towards award certificates with your first in-store purchase. For every $200 you spend at our store, you receive a $10 award certificate good towards the collectibles and the gifts you want. Spend $400 and get two $10 certificates. There is no limit! Go ahead, reward yourself!",
+            "To earn points, you must present your Collectible & Gift Members’ Club Card each time you make a purchase at our store. Earned points will be valid for two years from the date that they are accrued and any points that are not redeemed within two years will expire.",
+            "Sign up today! It’s that simple!"
+          ]
+        }
+      ]
+    },
+    "t4_p12": {
+      "title": "Questions 173–175 refer to the following advertisement.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "Employment opportunities",
+            "Lucky 7 Equipment is looking for energetic individuals for this upcoming winter season. Responsibilities include maintaining rental shop facilities, responding positively to guest questions or comments, and helping select the proper size of skis and snowboard equipment for all guests. Knowledge of skis and snowboards, cash handling, and customer service skills required. Ability to work in a fast paced environment is essential. Hours of operation are from 8:00 A.M. - 8:00 P.M., 7 days a week. Various shifts available. Must be able to work any weekdays, weekends or holiday shifts scheduled. A shirt is provided. All pre-season training is mandatory.",
+            "Full/Part Time: part  \nSeason Start Date: 11/24/2007  \nWage Type: hourly  \nNumber of openings: 10"
+          ]
+        }
+      ]
+    },
+    "t4_p13": {
+      "title": "Questions 176–180 refer to the following article.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "SuperTech Announces Plans for a New R&D Facility in West Palm Beach to Accommodate Increased Growth",
+            "Mark Ryden, Chief Executive Officer of SuperTech Holdings, Inc., announced at today’s press conference that the company is to expand its operations to include a 6,600 square foot research and development facility, located in West Palm Beach, Florida. The facility will accommodate the expansion of their innovative engine technologies, serving as a teaching center, a new product development facility, and administrative offices for wholly owned subsidiaries Xteem Engines, Rotary Tech Inc., and Aqua Xteem.",
+            "“The accelerated plans for expansion are a result of the growing demand for our rapidly expanding line of engines. This includes the engines for our XBoards, jet-powered personal watercraft that are redefining extreme water sports with jet surfing, delivering to riders of all skill levels the experience of being able to surf anywhere, anytime,” commented Martha Graham, director of the new R&D center. “West Palm Beach is an ideal location for our new facility because of its high concentration of rotary engine specialists and the city’s access to waterways. We will begin operating the newly added facility from March 15,” Graham continued."
+          ]
+        }
+      ]
+    },
+    "t4_p14": {
+      "title": "Questions 181–185 refer to the following weather forecast and e-mail.",
+      "docs": [
+        {
+          "label": "Weather forecast",
+          "body": [
+            "AccuCast Five Day Forecast for November 13–17",
+            "The AccuCast Forecast for the week of the 13th shows highly unusual activity across the Midwest. Starting from Monday, temperatures should begin to dip below freezing with daytime highs around 35°F and nighttime lows of around 20°F. The skies should be clear and sunny at the start of the week, but expect some wild weather as we head into the weekend. The AccuCast is predicting heavy snowfall all around the region starting as early as Thursday, and we expect the snow to continue all weekend."
+          ]
+        },
+        {
+          "label": "E-mail",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| From | Mark Gainer |\n| To | Fei-hong Wong |\n| Re | Staff Workshop |",
+            "Fei-hong,",
+            "Attached you’ll find a copy of the weather report for next week. As you can see, heavy snowfall is predicted for the day of the workshop. I know you were anxious to have the Plainsfield and Waterloo branches finally get the chance to be introduced to each other. However, I’m thinking we should reschedule it immediately because most of the staff from the Waterloo branch plan on driving up here and it would be dangerous for them to make the trip that day.",
+            "I’ve called the conference site in Deerfield and they said they will charge $500 if a customer cancels a reservation less than 48 hours before, but that’s still better than the $2000 we would waste if we booked it and no one could make it. We should make a decision today in order to cancel our reservations and let the staff know about the changes. Please contact me as soon as possible.",
+            "Mark"
+          ]
+        }
+      ]
+    },
+    "t4_p15": {
+      "title": "Questions 186–190 refer to the following magazine article and letter.",
+      "docs": [
+        {
+          "label": "Magazine article",
+          "body": [
+            "The Amaze Center and the Warren Art Museum have long expressed their desire to move the museum to the Amaze Center, fulfilling a major goal of the city’s economic-development plan. The city and the museum have agreed to work on the move.",
+            "The Warren Art Museum has requested $5 million from the city for the construction of an $8.8 million, 25,000-square-foot facility. The museum has asked the city to waive all related permit and legal fees, and the museum wishes to retain ownership and management of the new museum building when it is completed. The City Council agreed to the museum’s proposal in its March 22 meeting and directed staff to draw up a contract with museum officials.",
+            "During the past four months, the city has worked closely with museum representatives to explore options for a long-term partnership. The city believes that it would be beneficial to create an arts and cultural core in the Amaze Center. The Warren Art Museum has provided arts and cultural experiences for 25 years, with about 11,000 visitors a year. About 600 youngsters enroll in summer art classes every year.",
+            "The city hopes to open the museum by 2009. In August, the city broke ground on the Amaze Center for the move. The city envisions a fantastic Amaze Center where the Warren Art Museum will complement the existing facilities, which include an aquatic center, a library, retail businesses, and a fitness center."
+          ]
+        },
+        {
+          "label": "Letter",
+          "body": [
+            "Dear editor of City Life",
+            "I have read the article in the December issue of City Life about the relocation of the Warren Art Museum. First of all, I’d like to thank you for publicizing in detail our ambitious project. After this article was published, many of the visitors to our museum hoped that the move would add to the city’s charm. However, there was one incorrect piece of information in your article. According to the article, of the total construction cost of $8.8 million, our museum has requested $5 million from the city. However, this is not true. After negotiating with the city council, it was agreed that we would receive $6 million for the construction. We want you to make the alteration regarding these figures and print the correction in the next edition. If you have any questions about this matter, please call us at (518) 555-2290.",
+            "Sincerely,  \nPatrice McFarland"
+          ]
+        }
+      ]
+    },
+    "t4_p16": {
+      "title": "Questions 191–195 refer to the following e-mails.",
+      "docs": [
+        {
+          "label": "E-mail 1",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| To | Trevor Lee, Midwest Technology Inc. <trevor@midwesttech.com> |\n| From | Carla Potter, Galway Corporation <cp7270@galway.com> |\n| Subject | May 30 Workshop Updates |\n| Date | May 15 |",
+            "Thank you for agreeing to come in to teach our staff how to use the new software you’ve developed. I had originally planned to hold the workshop in Room 304, but I’ve had to change it to Room 203. When you arrive that day, please stop by the security desk first. Tell them you are here for the workshop and they’ll give you a security pass. If you need to make any handouts for the workshop, please e-mail them to my secretary, Ms. Stanley, by May 25, so she’ll have time to prepare them. If there are any other questions, please contact me. I’m looking forward to seeing you at the workshop.",
+            "Sincerely,  \nCarla Potter"
+          ]
+        },
+        {
+          "label": "E-mail 2",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| To | Carla Potter, Galway Corporation <cp7270@galway.com> |\n| From | Trevor Lee, Midwest Technology Inc. <trevor@midwesttech.com> |\n| Subject | About the Workshop |\n| Date | May 17 |",
+            "On the day of the workshop, I’m going to come with Terry Mills, who is one of the computer programmers that worked on the software. He’ll be there to answer any technical questions your staff may have after I’ve made my presentation.",
+            "The majority of the presentation will be done with the computer, so there will only be a few handouts. I’ll have them e-mailed to your secretary this Thursday, May 21. I look forward to working with you and I want to thank you again for choosing us for your software needs.",
+            "Sincerely,  \nTrevor Lee"
+          ]
+        }
+      ]
+    },
+    "t4_p17": {
+      "title": "Questions 196–200 refer to the following letter and invitation.",
+      "docs": [
+        {
+          "label": "Letter",
+          "body": [
+            "World Premiere of The Next Phase  \nPresented by Sheffield Productions & Green World Alliance  \nLocation: The Kingston Theatre  \n765 Rosegarden Avenue, Los Angeles, CA 30090",
+            "To: Mr. Lampard  \n675 Danforth Street  \nNew York, New York 10029",
+            "You are cordially invited to the world premiere of The Next Phase, produced by Green World Alliance in association with Sheffield Productions.",
+            "The director, Robert Sheffield, who also wrote the film, has received several film awards throughout his stellar directorial career. However, he has not had the same recognition for his effort to preserve the earth. Mr. Sheffield has been campaigning against environmental degradation since 1980. For over 20 years, he has been fighting to expose environmental criminals, and to challenge the government and corporations when they fail to live up to their mandate to safeguard our environment and our future. It is our hope that this film will not only show Mr. Sheffield’s undying love for our environment, but also inspire others to care for the planet that we live on. If you would like to be a part of this special evening, complete the ticket order form and send it by March 14th.",
+            "We look forward to sharing an unforgettable evening with you.",
+            "Carla Beltre  \nGWA President"
+          ]
+        },
+        {
+          "label": "Invitation & ticket order form",
+          "body": [
+            "World Premiere of The Next Phase  \nTuesday, March 22 7:30 P.M.  \nVIP seats: $14  \nAll other seats: $7",
+            "This film deals with the environmental damage that is being caused by the society we live in. The Green World Alliance is a non-profit organization which focuses on the most crucial worldwide threats to our planet’s biodiversity and environment. All profits go towards various charities and programs focused on saving our environment.",
+            "Tickets for this showing will not be sold at any box offices. To obtain tickets, fill out the attached part of this invitation and send it to the Green World Alliance. For special seating arrangements, call Naomi Swan at 888-555-2345 or e-mail her at naoswan@gwa.com.",
+            "Please visit www.thenextphase.com for more information about the film.",
+            "Name: ____________________  \nAddress: ____________________  \nPhone Number: ____________________  \nPlease send me ___ (VIP seat / Regular seat) tickets for the world premiere of The Next Phase.",
+            "Make checks payable to: The Green World Alliance  \n55 Georgetown Avenue,  \nDetroit, Michigan 48201"
+          ]
+        }
+      ]
+    }
+  },
+  "diagnostics": {}
+}

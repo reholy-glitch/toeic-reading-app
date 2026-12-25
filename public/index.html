@@ -366,7 +366,7 @@
                 閱讀測驗互動練習 <span class="text-slate-400 font-normal">|</span> Reading Interactive Practice
               </h1>
               <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">v1.12</span>
-              <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
+              <div class="inline-flex flex-wrap items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" id="test-switcher" role="tablist" aria-label="Select TOEIC Test">
                 <button type="button" data-test="test1" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
                   TEST 1
                 </button>
@@ -375,6 +375,18 @@
                 </button>
                 <button type="button" data-test="test3" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition bg-blue-600 text-white shadow-2xs">
                   TEST 3
+                </button>
+                <button type="button" data-test="test4" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                  TEST 4
+                </button>
+                <button type="button" data-test="test5" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                  TEST 5
+                </button>
+                <button type="button" data-test="test6" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                  TEST 6
+                </button>
+                <button type="button" data-test="test7" class="test-switch-btn px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                  TEST 7
                 </button>
               </div>
             </div>
@@ -586,7 +598,7 @@
         </div>
         <button id="btn-close-score-x" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition font-bold">✕</button>
       </div>
-      <div id="saved-scores" class="grid grid-cols-3 gap-2 px-4 pt-3 text-center text-xs" aria-label="各試卷存檔成績"></div>
+      <div id="saved-scores" class="grid grid-cols-2 sm:grid-cols-4 gap-2 px-4 pt-3 text-center text-xs" aria-label="各試卷存檔成績"></div>
       <div id="score-modal-body" class="p-5 overflow-y-auto space-y-5"></div>
       <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2 flex-wrap">
         <button id="btn-score-review-wrong" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
@@ -636,6 +648,10 @@
           <option value="test1">僅看 TEST 1</option>
           <option value="test2">僅看 TEST 2</option>
           <option value="test3">僅看 TEST 3</option>
+          <option value="test4">僅看 TEST 4</option>
+          <option value="test5">僅看 TEST 5</option>
+          <option value="test6">僅看 TEST 6</option>
+          <option value="test7">僅看 TEST 7</option>
         </select>
         <button id="btn-refresh-logs" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">重新整理紀錄</button>
       </div>
@@ -788,7 +804,11 @@
     const TEST_BANKS = {
       test1: { id:'test1', label:'TEST 1', passages:{}, questions:[], diagnostics:{}, storageKey:'toeic_practice_v3_test1', loaded:false },
       test2: { id: 'test2', label: 'TEST 2', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3', loaded: false },
-      test3: { id: 'test3', label: 'TEST 3', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3_test3', loaded: false }
+      test3: { id: 'test3', label: 'TEST 3', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3_test3', loaded: false },
+      test4: { id: 'test4', label: 'TEST 4', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3_test4', loaded: false },
+      test5: { id: 'test5', label: 'TEST 5', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3_test5', loaded: false },
+      test6: { id: 'test6', label: 'TEST 6', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3_test6', loaded: false },
+      test7: { id: 'test7', label: 'TEST 7', passages: {}, questions: [], diagnostics: {}, storageKey: 'toeic_practice_v3_test7', loaded: false }
     };
 
     let activeTestId = 'test3';
@@ -1869,7 +1889,8 @@
       // Cooldown or Awaiting Retry (just answered wrong -> locked, NO instant retry!)
       if (rec.phase === 'cooldown' || rec.phase === 'awaiting_retry') {
         const last = rec.lastWrong || rec.wrongAttempts[rec.wrongAttempts.length - 1];
-        const wrongInfo = q.wrongReasons[last];
+        const wrongInfo = q.wrongReasons?.[last] || {zh:'這個選項與原書答案表不符。可向隨堂老師詢問原因。',en:'This choice differs from the supplied answer key.'};
+        const hint=q.hint || (q.part===7 ? {zh:'找出題幹的關鍵字，再核對原文中的同義說法。',en:'Look for a paraphrase of the question in the passage.'} : {zh:'先判斷空格需要的詞性，再把選項代回完整句子。',en:'Check the grammar and meaning of the complete sentence.'});
         const isCooling = rec.phase === 'cooldown' && state.cooldownQid === q.id && state.cooldownRemaining > 0;
         const pct = isCooling ? ((COOLDOWN_SECONDS - state.cooldownRemaining) / COOLDOWN_SECONDS) * 100 : 100;
 
@@ -1891,7 +1912,7 @@
 
             <div class="bg-white rounded-lg border border-rose-200 p-3 space-y-1">
               <div class="text-xs font-bold text-rose-700">
-                為什麼「${escapeHtml(q.options[last])}」不適合？ / Why "${escapeHtml(q.options[last])}" doesn't work:
+                本次選擇 / Your choice · ${escapeHtml(q.options[last])}
               </div>
               <p class="text-sm text-slate-800 leading-relaxed">${wrongInfo.zh}</p>
               <p class="text-xs text-slate-600 leading-relaxed">${wrongInfo.en}</p>
@@ -1901,8 +1922,8 @@
               <div class="text-xs font-bold text-blue-800">
                 🧭 思考引導提示 / Guiding Hint:
               </div>
-              <p class="text-sm text-blue-950 leading-relaxed">${q.hint.zh}</p>
-              <p class="text-xs text-blue-900/80 leading-relaxed">${q.hint.en}</p>
+              <p class="text-sm text-blue-950 leading-relaxed">${hint.zh}</p>
+              <p class="text-xs text-blue-900/80 leading-relaxed">${hint.en}</p>
             </div>
 
             <div class="space-y-2 pt-1">
@@ -2045,6 +2066,10 @@
         return unlockedMsg;
       }
 
+      if(q.keyOnly) return `<div class="mt-4 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-emerald-900">
+        <strong>✓ 答對了 · ${escapeHtml(q.options[q.answer])}</strong>
+        <p class="text-xs mt-2">依據附錄答案表 · 原檔未附解析</p>
+        <button type="button" data-ask-ai="${q.id}" class="mt-2 text-sm underline">向 AI 隨堂老師詢問解法</button></div>`;
       // Solved -> Full Bilingual Explanation
       const otherKeys = ['A', 'B', 'C', 'D'].filter(k => k !== q.answer);
       const otherHtml = otherKeys.map(k => {
@@ -2298,7 +2323,7 @@
 
     function getTypingRuntime(q) {
       if (!typingRuntime[q.id]) {
-        const plan = state.runner ? Runner.plan(q) : buildTypingPlan(q.stem);
+        const plan = state.runner ? Runner.plan(q) : buildTypingPlan(q.stem.replace('[地名不清]', '____'));
         typingRuntime[q.id] = {
           article: !!plan.article,
           chars: plan.chars,
@@ -2822,7 +2847,7 @@
       const order = rec.optionOrder;
 
       const isLockedForCooldownOrDefer = rec.phase === 'cooldown' || rec.phase === 'awaiting_retry';
-      const isLockedForDiag = rec.phase === 'retry_active' && (q.part === 5 || q.part === 6) && !rec.diagPassed;
+      const isLockedForDiag = rec.phase === 'retry_active' && (q.part === 5 || q.part === 6) && DIAGNOSTICS[q.id] && !rec.diagPassed;
       const isLockedForTyping = state.typingMode && !rec.solved && !isLockedForCooldownOrDefer && !isTypingUnlocked(q.id);
       const optionsLocked = rec.solved || isLockedForCooldownOrDefer || isLockedForDiag || isLockedForTyping;
 
@@ -3062,7 +3087,7 @@
       if(state.runner && (qid!==state.currentId || !isTypingUnlocked(qid))) return;
       // Block clicking if already solved, cooling down, awaiting retry, or waiting for diagnostic
       if (rec.solved || rec.phase === 'cooldown' || rec.phase === 'awaiting_retry') return;
-      if (rec.phase === 'retry_active' && (q.part === 5 || q.part === 6) && !rec.diagPassed) return;
+      if (rec.phase === 'retry_active' && (q.part === 5 || q.part === 6) && DIAGNOSTICS[q.id] && !rec.diagPassed) return;
 
 
       if (state.mode==='list' && isDrillBlockingQuestion(state.currentId)) {

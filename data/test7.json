@@ -1,0 +1,2036 @@
+{
+  "id": "test7",
+  "label": "TEST 7",
+  "questions": [
+    {
+      "id": 101,
+      "part": 5,
+      "stem": "Following the president’s retirement speech, the new company head said that he felt ready to run the company by -------.",
+      "options": {
+        "A": "he",
+        "B": "him",
+        "C": "his",
+        "D": "himself"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 102,
+      "part": 5,
+      "stem": "Nortech employees are only allowed to smoke in the outdoor ------- by the back entrance.",
+      "options": {
+        "A": "area",
+        "B": "exterior",
+        "C": "position",
+        "D": "scenery"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 103,
+      "part": 5,
+      "stem": "PlaySys billed A-PACK as the best gaming system for ------- beginning and expert game enthusiasts.",
+      "options": {
+        "A": "both",
+        "B": "either",
+        "C": "neither",
+        "D": "so"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 104,
+      "part": 5,
+      "stem": "Collectors all over the world prize the work of Westwood Ceramics for its remarkable creativity and superb ------- to detail.",
+      "options": {
+        "A": "attend",
+        "B": "attendant",
+        "C": "attended",
+        "D": "attention"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 105,
+      "part": 5,
+      "stem": "As the holiday season approaches, more and more retail businesses will hire ------- help to serve the increasing number of customers.",
+      "options": {
+        "A": "addition",
+        "B": "additions",
+        "C": "additional",
+        "D": "additionally"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 106,
+      "part": 5,
+      "stem": "------- Mr. Marshall has resigned, Ms. Field will be promoted to departmental manager.",
+      "options": {
+        "A": "Despite",
+        "B": "During",
+        "C": "Since",
+        "D": "While"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 107,
+      "part": 5,
+      "stem": "Moreno Systems decided to lay off temporary and contract employees in an effort to reduce ------- amid the turbulent economic conditions.",
+      "options": {
+        "A": "values",
+        "B": "customs",
+        "C": "capitals",
+        "D": "expenses"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 108,
+      "part": 5,
+      "stem": "Employees who want to take a vacation should ------- their supervisors of the dates at least two weeks ahead of time.",
+      "options": {
+        "A": "attend",
+        "B": "notify",
+        "C": "report",
+        "D": "speak"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 109,
+      "part": 5,
+      "stem": "The application form must be filled out ------- in order for a candidate to be considered for the position.",
+      "options": {
+        "A": "complete",
+        "B": "completed",
+        "C": "completely",
+        "D": "completes"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 110,
+      "part": 5,
+      "stem": "Located next to the Fairfield Hotel, the Merchandise Mart’s business center offers temporary office suites, complete ------- Internet access and office furniture.",
+      "options": {
+        "A": "across",
+        "B": "beside",
+        "C": "from",
+        "D": "with"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 111,
+      "part": 5,
+      "stem": "In order to ------- more customers, Frank’s Diner is relocating to a larger space on 5th Avenue.",
+      "options": {
+        "A": "accommodate",
+        "B": "accommodates",
+        "C": "accommodating",
+        "D": "accommodation"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 112,
+      "part": 5,
+      "stem": "Travelers ------- the new train station downtown complain that its layout is very confusing.",
+      "options": {
+        "A": "use",
+        "B": "used",
+        "C": "using",
+        "D": "have used"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 113,
+      "part": 5,
+      "stem": "Any errors on your paycheck should be reported to the accounting department ------- so that any necessary changes can be made as soon as possible.",
+      "options": {
+        "A": "prompt",
+        "B": "prompted",
+        "C": "prompting",
+        "D": "promptly"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 114,
+      "part": 5,
+      "stem": "Employees of the MacGregor Corporation who have regular medical physicals will receive discounted health insurance ------- September 1.",
+      "options": {
+        "A": "afterward",
+        "B": "instead of",
+        "C": "starting on",
+        "D": "out of"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 115,
+      "part": 5,
+      "stem": "To ensure that the newsletter is published in a timely manner, please ------- material at least one week prior to publication.",
+      "options": {
+        "A": "submit",
+        "B": "comply",
+        "C": "advise",
+        "D": "urge"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 116,
+      "part": 5,
+      "stem": "Please indicate on your reply whether you would prefer to receive the information via an e-mail ------- a hard copy via regular mail.",
+      "options": {
+        "A": "and",
+        "B": "nor",
+        "C": "or",
+        "D": "so"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 117,
+      "part": 5,
+      "stem": "The head researcher recently ------- a tour of the new bioresearch lab for the members of her program’s advisory committee.",
+      "options": {
+        "A": "conduct",
+        "B": "conducted",
+        "C": "will conduct",
+        "D": "to conduct"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 118,
+      "part": 5,
+      "stem": "Please do not ------- to contact one of our 24-hour counselors for assistance.",
+      "options": {
+        "A": "provide",
+        "B": "compete",
+        "C": "request",
+        "D": "hesitate"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 119,
+      "part": 5,
+      "stem": "A product manager for a software company, Mr. Wang travels ------- for business and is a frequent flier with Emery Airlines.",
+      "options": {
+        "A": "regular",
+        "B": "regularly",
+        "C": "regulate",
+        "D": "regularity"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 120,
+      "part": 5,
+      "stem": "Edwards will be honored ------- his personal and his team’s achievements tomorrow during the San Fernando Valley Engineers’ Council’s annual meeting.",
+      "options": {
+        "A": "by",
+        "B": "over",
+        "C": "for",
+        "D": "at"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 121,
+      "part": 5,
+      "stem": "------- the release of the X1004 is later than announced, sales of the laptops are still expected to surpass those of previous models.",
+      "options": {
+        "A": "Even if",
+        "B": "So that",
+        "C": "In case",
+        "D": "Whatever"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 122,
+      "part": 5,
+      "stem": "Intersolution, Inc., the world leader in data solutions, today announced its ------- in two upcoming investment conferences.",
+      "options": {
+        "A": "participate",
+        "B": "participation",
+        "C": "participating",
+        "D": "participated"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 123,
+      "part": 5,
+      "stem": "HansCard ------- the invitation in person with flower arrangements especially for our special customers.",
+      "options": {
+        "A": "benefits",
+        "B": "delivers",
+        "C": "makes",
+        "D": "responds"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 124,
+      "part": 5,
+      "stem": "Meta-Power offers independent ------- of energy-efficient household products and tips on how to maintain a simpler and more selfsufficient lifestyle.",
+      "options": {
+        "A": "reviews",
+        "B": "reviewer",
+        "C": "reviewing",
+        "D": "reviewed"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 125,
+      "part": 5,
+      "stem": "Gribben Realtors presents an extended choice of ------- properties from pretty thatched cottages to prestigious new homes and country houses.",
+      "options": {
+        "A": "desire",
+        "B": "desirably",
+        "C": "desiring",
+        "D": "desirable"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 126,
+      "part": 5,
+      "stem": "The employees received an e-mail stating that the three o’clock meeting would be held ------- the 3rd floor conference room.",
+      "options": {
+        "A": "as",
+        "B": "in",
+        "C": "of",
+        "D": "on"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 127,
+      "part": 5,
+      "stem": "For current or additional information ------- billing and reimbursement procedures, please call the STARTOOLS’ support line at 866-555-3315.",
+      "options": {
+        "A": "regarding",
+        "B": "regard",
+        "C": "regards",
+        "D": "regarded"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 128,
+      "part": 5,
+      "stem": "We ------- announce the cancellation of Monica Bennett’s appearance at the convention due to unforeseen work-related issues.",
+      "options": {
+        "A": "regret",
+        "B": "regretful",
+        "C": "regretfully",
+        "D": "regretted"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 129,
+      "part": 5,
+      "stem": "The Lyndon Corporation is known to ------- leadership and a working environment that enables all our employees to reach their full potential.",
+      "options": {
+        "A": "stand",
+        "B": "provide",
+        "C": "serve",
+        "D": "grant"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 130,
+      "part": 5,
+      "stem": "After all current orders have been filled, Nikko Printing ------- production of its BW-500 film and introduce a new black and white film.",
+      "options": {
+        "A": "discontinues",
+        "B": "discontinued",
+        "C": "have discontinued",
+        "D": "will discontinue"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 131,
+      "part": 5,
+      "stem": "If your attempt to identify the person over the phone is unsuccessful, ask for a written request ------- releasing any information.",
+      "options": {
+        "A": "before",
+        "B": "from",
+        "C": "during",
+        "D": "by"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 132,
+      "part": 5,
+      "stem": "In addition to ------- a profile of our firm and the services we provide, the website has been designed as a resource for our valued clients.",
+      "options": {
+        "A": "display",
+        "B": "displays",
+        "C": "displaying",
+        "D": "displayed"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 133,
+      "part": 5,
+      "stem": "The program is ------- for factory personnel who work in dangerous areas and deal with hazardous chemicals.",
+      "options": {
+        "A": "based",
+        "B": "intended",
+        "C": "agreed",
+        "D": "caused"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 134,
+      "part": 5,
+      "stem": "All written rental agreements should be kept in a safe and accessible place to refer to ------- problems arise.",
+      "options": {
+        "A": "about",
+        "B": "why",
+        "C": "if",
+        "D": "during"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 135,
+      "part": 5,
+      "stem": "------- the probationary period has been completed, performance and disciplinary issues must be handled as outlined in the employee handbook.",
+      "options": {
+        "A": "Later",
+        "B": "Although",
+        "C": "Once",
+        "D": "Then"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 136,
+      "part": 5,
+      "stem": "The Quinn Psychological Association is soliciting ------- for this year’s best medical administrator.",
+      "options": {
+        "A": "nominations",
+        "B": "nominate",
+        "C": "nominative",
+        "D": "nominating"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 137,
+      "part": 5,
+      "stem": "By using the recently introduced machinery, the company has been able to increase ------- and raise its quality standards.",
+      "options": {
+        "A": "harvest",
+        "B": "measures",
+        "C": "productivity",
+        "D": "attitudes"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 138,
+      "part": 5,
+      "stem": "To order the catalog, simply include the name and address of the person to ------- the catalog should be sent on the attached form.",
+      "options": {
+        "A": "where",
+        "B": "what",
+        "C": "whoever",
+        "D": "whom"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 139,
+      "part": 5,
+      "stem": "World Realtors sold eight homes for more than five million in the third quarter, nearly ------- to the second quarter’s sales and 3 percent below sales in the third quarter of last year.",
+      "options": {
+        "A": "level",
+        "B": "equal",
+        "C": "far",
+        "D": "even"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 140,
+      "part": 5,
+      "stem": "Market research indicates that despite the growth of online shopping malls, it is still ------- at traditional stores that consumers make their purchases.",
+      "options": {
+        "A": "predominant",
+        "B": "predominated",
+        "C": "predominating",
+        "D": "predominantly"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "句子填空",
+        "en": "Incomplete sentences"
+      },
+      "keyOnly": true
+    },
+    {
+      "id": 141,
+      "part": 6,
+      "stem": "We offer a wide range of community-based programs specializing in charities ------- provide local residents with a number of different services.",
+      "options": {
+        "A": "that",
+        "B": "what",
+        "C": "where",
+        "D": "whose"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p1"
+    },
+    {
+      "id": 142,
+      "part": 6,
+      "stem": "Applicants should be enthusiastic but most importantly have the desire to make a ------- in the life of another person.",
+      "options": {
+        "A": "decision",
+        "B": "difference",
+        "C": "living",
+        "D": "profit"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p1"
+    },
+    {
+      "id": 143,
+      "part": 6,
+      "stem": "We offer the chance to create some amazing memories and ------- some important skills.",
+      "options": {
+        "A": "gain",
+        "B": "gained",
+        "C": "gaining",
+        "D": "gains"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p1"
+    },
+    {
+      "id": 144,
+      "part": 6,
+      "stem": "In a recent poll of GrandBus riders, 65 percent of those who have used the new bus service gave ------- responses.",
+      "options": {
+        "A": "popular",
+        "B": "uncertain",
+        "C": "positive",
+        "D": "disappointed"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p2"
+    },
+    {
+      "id": 145,
+      "part": 6,
+      "stem": "“Now I can travel ------- between Milwaukee and Chicago,” said Joe Ahlers, a GrandBus passenger.",
+      "options": {
+        "A": "immediately",
+        "B": "directly",
+        "C": "periodically",
+        "D": "economically"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p2"
+    },
+    {
+      "id": 146,
+      "part": 6,
+      "stem": "Additionally, the survey revealed that 24 percent of GrandBus passengers are former train users, 17 percent ------- to travel by another bus service and 13 percent are former airline passengers.",
+      "options": {
+        "A": "uses",
+        "B": "used",
+        "C": "using",
+        "D": "will use"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p2"
+    },
+    {
+      "id": 147,
+      "part": 6,
+      "stem": "------- to the e-mail is a detailed report of our findings, and the following is a summary of the survey results:",
+      "options": {
+        "A": "Attach",
+        "B": "Attaching",
+        "C": "Attached",
+        "D": "Attachment"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p3"
+    },
+    {
+      "id": 148,
+      "part": 6,
+      "stem": "Forty Percent of the respondents were upset that the city has ------- taxes on low income residents for the construction of public parking structures.",
+      "options": {
+        "A": "imposed",
+        "B": "waived",
+        "C": "remitted",
+        "D": "deduced"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p3"
+    },
+    {
+      "id": 149,
+      "part": 6,
+      "stem": "Although the city’s ------- has improved in many areas, the city should use the results of this survey to help prioritize investments in improving the condition of problematic facilities and raising the quality of the public health service.",
+      "options": {
+        "A": "challenge",
+        "B": "rating",
+        "C": "rule",
+        "D": "demand"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p3"
+    },
+    {
+      "id": 150,
+      "part": 6,
+      "stem": "A company called NautreB has introduced the GreenZone, a ------- beverage and snack food vending machine that includes thirty different top natural and organic brands including everything from organic Cools Iced Tea to Nature Dried Fruit and Heaven Nuts.",
+      "options": {
+        "A": "combine",
+        "B": "combination",
+        "C": "combinational",
+        "D": "combinable"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p4"
+    },
+    {
+      "id": 151,
+      "part": 6,
+      "stem": "GreenZone offers ------- nutritious snack foods and beverages.",
+      "options": {
+        "A": "potentially",
+        "B": "amply",
+        "C": "highly",
+        "D": "totally"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p4"
+    },
+    {
+      "id": 152,
+      "part": 6,
+      "stem": "Based on Greenpoints, a system which rates food for its nutrient density, the foods offered in GreenZone’s vending machines ------- exceed traditional snack foods.",
+      "options": {
+        "A": "far",
+        "B": "much",
+        "C": "so",
+        "D": "very"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "段落填空",
+        "en": "Text completion"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p4"
+    },
+    {
+      "id": 153,
+      "part": 7,
+      "stem": "What are the visitors scheduled to do?",
+      "options": {
+        "A": "Attend a ceremony",
+        "B": "View a performance",
+        "C": "Listen to Mr. Juarez’s talk",
+        "D": "Visit gift shop for crafts"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p5"
+    },
+    {
+      "id": 154,
+      "part": 7,
+      "stem": "What is NOT necessary for visitors to attend Side by Side?",
+      "options": {
+        "A": "A membership",
+        "B": "Admission fee",
+        "C": "One child per adult guest",
+        "D": "Reservations"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p5"
+    },
+    {
+      "id": 155,
+      "part": 7,
+      "stem": "What is the purpose of the fax?",
+      "options": {
+        "A": "To propose a construction plan",
+        "B": "To make an addition to a building schedule",
+        "C": "To give information about some changes",
+        "D": "To order building materials"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p6"
+    },
+    {
+      "id": 156,
+      "part": 7,
+      "stem": "What does Oscar Reyes ask Alex Jenkins to do?",
+      "options": {
+        "A": "Draw up a new blueprint",
+        "B": "Examine documents",
+        "C": "Approve the construction",
+        "D": "Reply as soon as possible"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p6"
+    },
+    {
+      "id": 157,
+      "part": 7,
+      "stem": "What kind of business is ‘CLEVERSOUL’?",
+      "options": {
+        "A": "A publishing company",
+        "B": "A private library",
+        "C": "A book club",
+        "D": "A history institute"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p7"
+    },
+    {
+      "id": 158,
+      "part": 7,
+      "stem": "How often are memberships renewable?",
+      "options": {
+        "A": "Once a month",
+        "B": "Once per 6 months",
+        "C": "Once a year",
+        "D": "Once every 2 years"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p7"
+    },
+    {
+      "id": 159,
+      "part": 7,
+      "stem": "What will new members receive for free?",
+      "options": {
+        "A": "Shipping for their next purchase",
+        "B": "A restaurant gift voucher",
+        "C": "A book of the reader’s choice",
+        "D": "A monthly magazine"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p7"
+    },
+    {
+      "id": 160,
+      "part": 7,
+      "stem": "What is the regular enrollment fee?",
+      "options": {
+        "A": "$10",
+        "B": "$14",
+        "C": "$25",
+        "D": "$30"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p7"
+    },
+    {
+      "id": 161,
+      "part": 7,
+      "stem": "What is suggested about the deposit?",
+      "options": {
+        "A": "A U-WEST consultant can adjust its amount.",
+        "B": "Ms. Greene doesn’t have to leave one when handing in the form.",
+        "C": "U-WEST will waive it for customers showing a good credit record.",
+        "D": "Ms. Greene will have to send a check for it within a week of the reservation."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p8"
+    },
+    {
+      "id": 162,
+      "part": 7,
+      "stem": "What information is NOT included in the rental form?",
+      "options": {
+        "A": "Credit card information",
+        "B": "The expected rental period",
+        "C": "The total fee for renting rooms",
+        "D": "The number of storage units needed"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p8"
+    },
+    {
+      "id": 163,
+      "part": 7,
+      "stem": "How long was Michelle Johnson in the sales department at BOI Construction?",
+      "options": {
+        "A": "Five years",
+        "B": "Seven years",
+        "C": "Eight years",
+        "D": "Ten years"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p9"
+    },
+    {
+      "id": 164,
+      "part": 7,
+      "stem": "When is the retirement party scheduled to be held?",
+      "options": {
+        "A": "In May",
+        "B": "In June",
+        "C": "In July",
+        "D": "In August"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p9"
+    },
+    {
+      "id": 165,
+      "part": 7,
+      "stem": "Why should Maria Valdez be contacted?",
+      "options": {
+        "A": "If an employee wants to attend the party",
+        "B": "If a co-worker wants to deliver a congratulatory address",
+        "C": "If a staff member wants to prepare gifts for Michelle Johnson",
+        "D": "If employees would like to collect contributions for Michelle Johnson"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p9"
+    },
+    {
+      "id": 166,
+      "part": 7,
+      "stem": "What is the main purpose of the magazine article?",
+      "options": {
+        "A": "To announce the launch of a low-cost airline",
+        "B": "To introduce new airline services of a flight company",
+        "C": "To explain how to satisfy airline passengers",
+        "D": "To describe the success of an airline company"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p10"
+    },
+    {
+      "id": 167,
+      "part": 7,
+      "stem": "What did Mr. Hamil say about starting Atlantic Jet?",
+      "options": {
+        "A": "He wanted to provide attractive passenger services.",
+        "B": "He wanted to have the ownership of planes shared.",
+        "C": "He wanted to make flights easier to reschedule.",
+        "D": "He wanted to offer airline tickets at lower prices."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p10"
+    },
+    {
+      "id": 168,
+      "part": 7,
+      "stem": "What is emphasized about Atlantic Jet?",
+      "options": {
+        "A": "It always has extra seats for members.",
+        "B": "It guarantees punctual flights.",
+        "C": "It ensures the availability of flights.",
+        "D": "It provides on-time shuttle services."
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p10"
+    },
+    {
+      "id": 169,
+      "part": 7,
+      "stem": "According to the article, how do most people learn about Atlantic Jet?",
+      "options": {
+        "A": "The airline has been rated as the best performing airline by business travelers.",
+        "B": "Customers recommend the airline to others.",
+        "C": "People see TV advertisements about the airline.",
+        "D": "Lots of discount coupons from the airline are given to travelers."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p10"
+    },
+    {
+      "id": 170,
+      "part": 7,
+      "stem": "Why is this letter written?",
+      "options": {
+        "A": "To discuss responsibilities in another branch",
+        "B": "To notify an employee of promotion",
+        "C": "To confirm new terms of employment",
+        "D": "To give details about a temporary relocation"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p11"
+    },
+    {
+      "id": 171,
+      "part": 7,
+      "stem": "What is Mr. Hopkins’ present job position?",
+      "options": {
+        "A": "A vice president",
+        "B": "A managerial accountant",
+        "C": "A senior underwriter",
+        "D": "A head of human resources"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p11"
+    },
+    {
+      "id": 172,
+      "part": 7,
+      "stem": "What is NOT mentioned as a benefit in this letter?",
+      "options": {
+        "A": "Accommodations",
+        "B": "A company car",
+        "C": "A transfer allowance",
+        "D": "Flight fare"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p11"
+    },
+    {
+      "id": 173,
+      "part": 7,
+      "stem": "When did the customer inform the company of a problem with his order?",
+      "options": {
+        "A": "March 2",
+        "B": "March 5",
+        "C": "March 12",
+        "D": "March 14"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p12"
+    },
+    {
+      "id": 174,
+      "part": 7,
+      "stem": "What solution is being offered in the e-mail?",
+      "options": {
+        "A": "A price reduction will be offered on next order.",
+        "B": "The cost of delivery will be deducted from the total cost.",
+        "C": "The items ordered will be sent by express delivery.",
+        "D": "Free promotional items will be included in the shipment."
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p12"
+    },
+    {
+      "id": 175,
+      "part": 7,
+      "stem": "Who is Ms. Cartwright’s employer?",
+      "options": {
+        "A": "Frank Duffey",
+        "B": "SuperTech",
+        "C": "Splash Mall, Inc.",
+        "D": "DVD"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p12"
+    },
+    {
+      "id": 176,
+      "part": 7,
+      "stem": "What does the article suggest about the company?",
+      "options": {
+        "A": "It originated with a farmer’s idea.",
+        "B": "It started its business as a shipping company.",
+        "C": "It was the first fresh foods provider in Pennsylvania.",
+        "D": "It achieved rapid growth at an early stage of business."
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p13"
+    },
+    {
+      "id": 177,
+      "part": 7,
+      "stem": "Where was Mr. Gildwell born?",
+      "options": {
+        "A": "In Lancaster",
+        "B": "In Norristown",
+        "C": "In New York",
+        "D": "In Philadelphia"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p13"
+    },
+    {
+      "id": 178,
+      "part": 7,
+      "stem": "What is NOT stated as an advantage of the factory site selected in 1998?",
+      "options": {
+        "A": "A quality labor force",
+        "B": "Inexpensive real estate",
+        "C": "A convenient location",
+        "D": "Productive farm land"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p13"
+    },
+    {
+      "id": 179,
+      "part": 7,
+      "stem": "What problem did the company undergo?",
+      "options": {
+        "A": "Farm product prices rose rapidly due to drought.",
+        "B": "An economic slump resulted in the reduction of the company’s profits.",
+        "C": "A customer took legal action against the company.",
+        "D": "Some workers caused a serious labor struggle."
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p13"
+    },
+    {
+      "id": 180,
+      "part": 7,
+      "stem": "How has the company recently expanded its business?",
+      "options": {
+        "A": "By taking over other companies",
+        "B": "By increasing the number of overseas branches",
+        "C": "By investing in developing new technologies",
+        "D": "By recruiting many experts"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p13"
+    },
+    {
+      "id": 181,
+      "part": 7,
+      "stem": "Why did Frank Handy write to Sarah Miller?",
+      "options": {
+        "A": "To give thanks for her sincere help",
+        "B": "To provide her with information about a trip",
+        "C": "To confirm her convention reservation",
+        "D": "To invite her to a business meeting"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p14"
+    },
+    {
+      "id": 182,
+      "part": 7,
+      "stem": "What does Frank Handy imply about the convention?",
+      "options": {
+        "A": "It is famous for speeches by prestigious businessmen.",
+        "B": "It was held in New York last year for the first time.",
+        "C": "It is a good place to obtain the most recent industry information.",
+        "D": "It gives opportunities to expand business acquaintances."
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p14"
+    },
+    {
+      "id": 183,
+      "part": 7,
+      "stem": "What expense will KSB NOT pay for in advance?",
+      "options": {
+        "A": "Dining costs",
+        "B": "Accommodation",
+        "C": "Air fare",
+        "D": "Car rental fee"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p14"
+    },
+    {
+      "id": 184,
+      "part": 7,
+      "stem": "What presentation was canceled at the convention?",
+      "options": {
+        "A": "Plastics suppliers",
+        "B": "Paper and Stationery",
+        "C": "Electronics",
+        "D": "Software"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p14"
+    },
+    {
+      "id": 185,
+      "part": 7,
+      "stem": "What department does Sarah Miller work for?",
+      "options": {
+        "A": "Sales",
+        "B": "Accounting",
+        "C": "Purchasing",
+        "D": "Public Relation"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p14"
+    },
+    {
+      "id": 186,
+      "part": 7,
+      "stem": "What is the purpose of the e-mail?",
+      "options": {
+        "A": "To provide the schedule of the G3 Expo",
+        "B": "To give directions to staff",
+        "C": "To notify staff of seminar presenters",
+        "D": "To request equipment for seminar"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p15"
+    },
+    {
+      "id": 187,
+      "part": 7,
+      "stem": "In the e-mail, the word “settle” in paragraph 3, line 1 is the closest meaning to",
+      "options": {
+        "A": "resolve",
+        "B": "provide",
+        "C": "hold",
+        "D": "decide"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p15"
+    },
+    {
+      "id": 188,
+      "part": 7,
+      "stem": "What are technicians NOT required to do?",
+      "options": {
+        "A": "Film some presentations.",
+        "B": "Install computers.",
+        "C": "Prepare microphones.",
+        "D": "Audio record the seminars."
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p15"
+    },
+    {
+      "id": 189,
+      "part": 7,
+      "stem": "What does Jack Handy state as a concern?",
+      "options": {
+        "A": "Some presenters may exceed their time limit.",
+        "B": "A room is lacking a piece of equipment.",
+        "C": "Some participants will arrive at the site late.",
+        "D": "The break time is not sufficient."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p15"
+    },
+    {
+      "id": 190,
+      "part": 7,
+      "stem": "Who is assigned to move a whiteboard?",
+      "options": {
+        "A": "Fred Hanson",
+        "B": "Joe Fisher",
+        "C": "Alice Chang",
+        "D": "George Tyson"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p15"
+    },
+    {
+      "id": 191,
+      "part": 7,
+      "stem": "How was Ms. Kates made aware of Speedy Prints?",
+      "options": {
+        "A": "Through a newspaper advertisement",
+        "B": "Through a worker at Elite Marketing",
+        "C": "Through a flier",
+        "D": "Through a co-worker"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p16"
+    },
+    {
+      "id": 192,
+      "part": 7,
+      "stem": "What did Ms. Kates request from Speedy Prints?",
+      "options": {
+        "A": "A quote",
+        "B": "A sample",
+        "C": "Free gifts",
+        "D": "Contact information"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p16"
+    },
+    {
+      "id": 193,
+      "part": 7,
+      "stem": "What will Ms. Kates pay extra for?",
+      "options": {
+        "A": "Overnight delivery",
+        "B": "Customized design",
+        "C": "Quality paper",
+        "D": "Quick work"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p16"
+    },
+    {
+      "id": 194,
+      "part": 7,
+      "stem": "Why can Ms. Kates take advantage of a reduced price for her order?",
+      "options": {
+        "A": "She is a new customer of Speedy Printers.",
+        "B": "She will make an order in bulk.",
+        "C": "She has a discount voucher.",
+        "D": "She will use the company’s special promotion."
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p16"
+    },
+    {
+      "id": 195,
+      "part": 7,
+      "stem": "What is implied when Ms. Pippen encourages Ms. Kates to visit her company’s website?",
+      "options": {
+        "A": "That Ms. Kates can find the closest store of Speedy Prints.",
+        "B": "That Ms. Pippen wants further business with Lily Industries.",
+        "C": "That an online order is more efficient for business.",
+        "D": "That Ms. Kates can see detailed information of the price policies of Speedy Prints."
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p16"
+    },
+    {
+      "id": 196,
+      "part": 7,
+      "stem": "What is the purpose of the announcement?",
+      "options": {
+        "A": "To request articles",
+        "B": "To introduce a new journal",
+        "C": "To announce a judging schedule",
+        "D": "To find new employees"
+      },
+      "answer": "A",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p17"
+    },
+    {
+      "id": 197,
+      "part": 7,
+      "stem": "What should NOT be included on the cover page?",
+      "options": {
+        "A": "The telephone numbers of the writers",
+        "B": "The names of supporting institutions",
+        "C": "The total pages of the article",
+        "D": "The residences of the authors"
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p17"
+    },
+    {
+      "id": 198,
+      "part": 7,
+      "stem": "What is stated as a requirement for submitting a paper?",
+      "options": {
+        "A": "The paper should have a sponsor’s formal approval.",
+        "B": "A summary should be attached to it.",
+        "C": "One of the authors must subscribe to the publication.",
+        "D": "Authors should have working experience in nanotechnology."
+      },
+      "answer": "C",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p17"
+    },
+    {
+      "id": 199,
+      "part": 7,
+      "stem": "To whom did Dr. Tinsley send her paper on October 15?",
+      "options": {
+        "A": "Gareth Keenan",
+        "B": "David Brent",
+        "C": "Oscar Richardson",
+        "D": "Tim Canterbury"
+      },
+      "answer": "B",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p17"
+    },
+    {
+      "id": 200,
+      "part": 7,
+      "stem": "What is the purpose of Dr. Tinsley’s e-mail?",
+      "options": {
+        "A": "To confirm her paper’s arrival",
+        "B": "To learn the date of the issue",
+        "C": "To obtain more information about submission",
+        "D": "To get her paper’s status"
+      },
+      "answer": "D",
+      "point": {
+        "zh": "閱讀理解",
+        "en": "Reading comprehension"
+      },
+      "keyOnly": true,
+      "passageId": "t7_p17"
+    }
+  ],
+  "passages": {
+    "t7_p1": {
+      "title": "Questions 141–143 refer to the following article.",
+      "body": [
+        "A Chance to Help Others",
+        "For anyone who is interested in volunteering to help the community, the Lawrenceville Community Center is the place to begin. We offer a wide range of community-based programs specializing in charities {{141}} provide local residents with a number of different services. The Lawrenceville Community Center works to promote volunteer opportunities with the goal of making our town a better place to live for everyone. Applicants should be enthusiastic but most importantly have the desire to make a {{142}} in the life of another person. No experience is necessary. We offer the chance to create some amazing memories and {{143}} some important skills."
+      ]
+    },
+    "t7_p2": {
+      "title": "Questions 144–146 refer to the following excerpt from an article.",
+      "body": [
+        "In a recent poll of GrandBus riders, 65 percent of those who have used the new bus service gave {{144}} responses. According to a statement released yesterday, the company seemed very pleased with the results from this research.",
+        "“Now I can travel {{145}} between Milwaukee and Chicago,” said Joe Ahlers, a GrandBus passenger. “GrandBus cut the cost of my trip in half. In addition, the bus was comfortable, affordable and on time. I’d take GrandBus again in a heartbeat.”",
+        "The survey conducted by the company’s research department polled 1,600 customers throughout GrandBus’ eight markets. Additionally, the survey revealed that 24 percent of GrandBus passengers are former train users, 17 percent {{146}} to travel by another bus service and 13 percent are former airline passengers."
+      ]
+    },
+    "t7_p3": {
+      "title": "Questions 147–149 refer to the following e-mail.",
+      "body": [
+        "During May of 2007, we administered a residents’ survey for Oklahoma City to learn about citizen satisfaction with the major services offered by the city. It was conducted by mail and phone to a random sample of 729 residents.",
+        "{{147}} to the e-mail is a detailed report of our findings, and the following is a summary of the survey results:",
+        "Residents were generally satisfied with the overall quality of services provided by Oklahoma City. The major areas that residents thought were most important for the city to focus on over the next two years are the maintenance of city streets and the management of traffic flow and congestion.",
+        "Forty Percent of the respondents were upset that the city has {{148}} taxes on low income residents for the construction of public parking structures.",
+        "Although the city’s {{149}} has improved in many areas, the city should use the results of this survey to help prioritize investments in improving the condition of problematic facilities and raising the quality of the public health service.",
+        "Should you have any questions about the findings, feel free to contact us."
+      ],
+      "meta": "From: Adrian Garcia <Adrian@PasPoll.net>\nTo: Angela Douglas <Angela@Oklahoma.org>\nDate: July 7, 2007\nRe: Overview of city survey"
+    },
+    "t7_p4": {
+      "title": "Questions 150–152 refer to the following article.",
+      "body": [
+        "Health food has finally come to vending machines. A company called NautreB has introduced the GreenZone, a {{150}} beverage and snack food vending machine that includes thirty different top natural and organic brands including everything from organic Cools Iced Tea to Nature Dried Fruit and Heaven Nuts.",
+        "A nutritionist and the best-selling author of Health & Food, Dr. Sandra Esmond says people in the workplace are ready to embrace healthier choices in vending machines. “We will see all types of traditional vending locations adapting to this trend quickly,” Esmond says.",
+        "GreenZone offers {{151}} nutritious snack foods and beverages. Based on Greenpoints, a system which rates food for its nutrient density, the foods offered in GreenZone’s vending machines {{152}} exceed traditional snack foods."
+      ]
+    },
+    "t7_p5": {
+      "title": "Questions 153–154 refer to the following e-mail.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| To | All families in our community |\n| From | The San Jose Museum of Art |",
+            "It’s my pleasure to notify you that we are having our December Kids Art Sunday on December 11, 2007. With the objective of making the artwork on view accessible to young audiences, the Museum’s Education Department will present a stimulating range of hands-on art workshops. A speech by the curator Benito Juarez, gallery tours and other activities related to the current exhibitions will be also available to the visitors. There is no admission charge, and no reservations are required. However, you need to be at the Museum no later than 3 P.M. if you do not want to miss a single event.",
+            "If you are interested in a setting with more one-on-one attention, join us for the members-only portion of Kids Art Sunday, Side by Side. It takes place in the SJ annex and includes a gallery discussion and structured hands-on art activities. Pre-registration is required for Side by Side and only one child is allowed per adult. To register or become a member, please call (408) 555-6867."
+          ]
+        }
+      ]
+    },
+    "t7_p6": {
+      "title": "Questions 155–156 refer to the following fax.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "Facsimile Transmission",
+            "| Field | Details |\n| --- | --- |\n| To | Alex Jenkins, Managing Partner, Horizon Architects |\n| From | Oscar Reyes, Supervisor, Ontime Construction |\n| Office Number | 312-555-9983 |\n| Cell Number | 773-555-3049 |",
+            "Dear Mr. Jenkins,",
+            "I hope everything is going well with you. I am faxing you copies of the revised blueprints for the addition on the Heisenberg house that you had asked for. These contain some small changes to the location of the windows and doors which are circled. Please check the modifications and let me know if they are all right. You can reach me at either of the numbers above.",
+            "Thanks for your help."
+          ]
+        }
+      ]
+    },
+    "t7_p7": {
+      "title": "Questions 157–160 refer to the following advertisement.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "Introducing CLEVERSOUL!",
+            "Enjoy history books on a wide range of topics, including European & American history, World War I & World War II, ancient history, world history and more. As a member of CLEVERSOUL, you will get a 10% discount on all books, reports, software, and audio/video materials when you order from this Web site. Also, you will receive a new book every ten days for as long as you remain a member.",
+            "There is a one-time enrollment fee for new club members. However, if you enroll with a friend, you will receive $10 off of the usual $25 enrollment fee. You can renew your membership on month-to-month basis, not annually like most other clubs, and get 50% off of your next shipment! Become a member and receive a free $30 restaurant certificate from DINING DOUGH!"
+          ]
+        }
+      ]
+    },
+    "t7_p8": {
+      "title": "Questions 161–162 refer to the following form.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "U-WEST Self Storage  \n*Storage your way: Easy drive up or Climate-controlled Rooms*"
+          ]
+        },
+        {
+          "label": "Room Reservation Form",
+          "body": [
+            "1. Please tell us about yourself.",
+            "| Field | Details |\n| --- | --- |\n| Name | Jacqueline Greene |\n| Address | 1005 Lemont Road, Lemont, IL 60435 |\n| Phone Number | 630-555-2278 |\n| E-mail Address | <Jgreene@mankin.com> |",
+            "2. Please tell us about your storage needs.",
+            "This information will help us suggest the best storage for you.",
+            "| Question | Response |\n| --- | --- |\n| How many storage rooms will you need? | 3 |\n| Will you be storing any vehicles? | ☑ Yes　☐ No |\n| If yes, please indicate: | ☐ Motorcycle　☑ Car　☐ Truck / SUV |\n| When will you need the space? | February 10 |\n| How long will you need the space? | 6 months |",
+            "3. Financial information.",
+            "Reservations require a deposit of $50.00. This will be billed to your credit card upon confirmation of your reservation by a U-WEST Self Storage consultant. All transactions are handled through our secure server.",
+            "| Field | Details |\n| --- | --- |\n| Card Number | 5520-6637-1688-3377 |\n| Expiration Date | Month 7　Year 2010 |",
+            "Please submit this form to the Registration Desk. After reviewing your application, a U-WEST Self Storage representative will contact you shortly."
+          ]
+        }
+      ]
+    },
+    "t7_p9": {
+      "title": "Questions 163–165 refer to the following e-mail.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| To | All staff |\n| From | Maria Valdez |\n| Subject | Retirement party |\n| Date | Monday, May 29 |",
+            "Dear co-workers,",
+            "As you are all aware, Michelle Johnson will be retiring from BOI Construction at the end of August. Michelle has been with us for over 25 years. She began in sales, where she worked for seven years. She then spent the next eight years in public relations and has been the assistant director for the past ten years.",
+            "On July 29, we are going to have a farewell celebration at Alexandro’s restaurant to honor her many accomplishments at BOI. I’m sure she would be happy to see as many of her friends and co-workers there as possible.",
+            "If you are planning on attending, please contact me by the end of June. Contributions for a retirement gift are being collected by Jose Menedez and Jack Welsh.",
+            "Maria"
+          ]
+        }
+      ]
+    },
+    "t7_p10": {
+      "title": "Questions 166–169 refer to the magazine article.",
+      "docs": [
+        {
+          "label": "An Interview with an Airline Genius",
+          "body": [
+            "At a time in which everyone seems to have the same complaints about traveling such as poor service and long delays, Atlantic Jet is a breath of fresh air. Flying on an Atlantic Jet is actually enjoyable. I recently met with Mark Hamil, founder of Atlantic Jet, to discuss how it all began.",
+            "Hamil says that the idea of starting his own airlines came to him while he was sitting in Chicago’s O’Hare Airport waiting for a flight. “There I was, running late for a meeting because my flight was cancelled. My friend who was flying on a private corporate jet called me up and offered me a ride,” he recalls. “I thought how great it would be if my company had its own jet, too, but of course we couldn’t afford one. I thought, though, what if we could buy just part of one.” After doing some research, Hamil found out that his idea was unique.",
+            "The idea of people sharing ownership in a jet was a new concept, but received a lot of positive feedback. Many people and companies would love to have a private plane available, and with Atlantic Jet, it becomes possible. Hamil explains, “They pay for a quarter or a half of a plane, and depending upon the percentage they own, that’s how much they get to use it. I mean, very few companies need a plane all the time, so why pay for it?”",
+            "“The most important thing is to always have enough planes available for the customers to use.” In fact, an Atlantic member is guaranteed a plane at the airport of his or her choice within 24 hours of notification. Hamil’s idea for a new type of airline has proven so popular that he hasn’t even had to advertise. “We have about a one year waiting list right now. Most people hear about us from satisfied customers.”"
+          ]
+        }
+      ]
+    },
+    "t7_p11": {
+      "title": "Questions 170–172 refer to the following letter.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "Jim Hopkins  \nWaldriedstr. 23,  \n3074 Muri b.  \nBern, Switzerland",
+            "Dear Mr. Hopkins,",
+            "We have received confirmation of your one-year assignment at the Hong Kong branch of Galaxton-Mills, after which you’ll be promoted to vice-president upon your return to the corporate headquarters in Bern, Switzerland. As a senior underwriter, you will continue to receive the same benefits during your assignment in Hong Kong. Prior to your departure, accounting will supply you with 500 Hong Kong dollars as a transfer allowance. Your housing and travel expenses have already been arranged by the office in Hong Kong. A representative of that office will pick you up at the airport and help you get settled. If you have any problems during your time in Hong Kong, you should speak directly with the head of the Human Resources, who will be able to answer any questions that you may have. We hope that this opportunity proves enlightening for you and you enjoy your time in Hong Kong.",
+            "Sincerely,",
+            "*Anthony Warren*  \nHuman Resources  \nGalaxton-Mills  \nJubilumsstrasse 93,  \n3005 Bern, Switzerland"
+          ]
+        }
+      ]
+    },
+    "t7_p12": {
+      "title": "Questions 173–175 refer to the following e-mail.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| To | Frank Duffey <fduff@SuperTech.com> |\n| From | Mary Cartwright <mcart@splashmall.com> |\n| Re | Order #142315 |",
+            "Mr. Duffy,",
+            "This e-mail is in response to your call on the 12th of March to our office about the status of your order. Your shipment of 3 DVDs will be sent out today, March 14. I understand that you placed your order on our site on March 2, and I want to apologize for the delay. We are usually able to fill orders and have them shipped to customers within three business days.",
+            "In order to compensate you for any inconvenience caused by the delay, I have included with your delivery a ten-dollar gift certificate that can be applied to your next order. Your order was sent out today and should arrive within three to five business days.",
+            "Once again, we’d like to thank you for your business and stress that we constantly strive to improve our service. If you have any questions, you can call customer service or e-mail me directly.",
+            "Sincerely,  \nMary Cartwright  \nCustomer Service Manager  \nSplash Mall, Inc."
+          ]
+        }
+      ]
+    },
+    "t7_p13": {
+      "title": "Questions 176–180 refer to the following excerpt from a news article.",
+      "docs": [
+        {
+          "label": "",
+          "body": [
+            "Gildwell International originated with Palmer Gildwell’s decision in 1994 to provide fresh-cut vegetables to local residents. Located in Lancaster, Pennsylvania, his company Gildwell Food began producing packaged fruits and salads in 1996. With mass production and speedy delivery, Gildwell was able to lower prices and provide fresh and healthy food nationwide.",
+            "The immediate success of Gildwell’s fresh and healthy foods soon caused the company’s owner to consider increasing his production facilities. He decided to build a new food factory in his hometown, Norristown, Pennsylvania, in 1998. Close to the ports of New York and Philadelphia, surrounded by fertile farms that provided the various produce required, and with a local labor supply of hard-working people, the location was perfect.",
+            "Throughout the next five years, even more products were added to the company’s offerings, including pure fruit juices, frozen foods, and organic products. Despite a temporary economic slump in 2002, these products helped the company maintain its profitability and avoid any worker layoffs. Nevertheless, supported by the PCO labor union, a group of workers staged a six-day strike that ended with the strikers being forcibly removed by loyal workers and local farmers.",
+            "The following three years would see the company - renamed Gildwell International Corporation in 2003 - adding snack and confectionery product lines, and acquiring related companies. Among the many acquisitions were: an English candy company, Redi Candy, and Merrish Chocolate. Today, the company continues to introduce new products frequently and take advantage of growth opportunities through acquisitions."
+          ]
+        }
+      ]
+    },
+    "t7_p14": {
+      "title": "Questions 181–185 refer to the following two e-mails.",
+      "docs": [
+        {
+          "label": "E-mail 1",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| From | Frank Handy |\n| To | Sarah Miller |\n| Re | Industrial Supply Convention |",
+            "Thanks for agreeing to take my place at the industrial supply convention in Dallas, on December 11. I have to stay in the New York office to meet with some Japanese clients that are flying in. When I was there last year, I found it highly rewarding and was able to do some networking with potential suppliers. I’ve already taken care of your plane ticket, hotel, and rental car. These have already been paid for by KSB, and you’ll receive $20 a day for meals after you get back. If you decide to take any suppliers out for dinner, keep your receipts and submit them to accounting after you return for reimbursement.",
+            "The schedule for the convention is as follows: on Wednesday, 9A.M.–11A.M. Plastics suppliers, 11A.M.–12P.M. Paper and Stationery, Lunch, and then 1P.M.–4P.M. Electronics. On Thursday, the whole day is devoted to software.",
+            "Frank"
+          ]
+        },
+        {
+          "label": "E-mail 2",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| From | Sarah Miller |\n| To | Frank Handy |\n| Re | Industrial Supply Convention |",
+            "I got back from the convention this morning. The Wednesday morning presentation was canceled since the presenter’s flight was delayed. However, all the other presentations went great. I took lots of notes and will have a complete report by the beginning of next week. I appreciate the opportunity to represent KSB’s purchasing department at the convention.",
+            "Sarah"
+          ]
+        }
+      ]
+    },
+    "t7_p15": {
+      "title": "Questions 186–190 refer to the following e-mail and table.",
+      "docs": [
+        {
+          "label": "E-mail",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| To | All conference staff |\n| From | Jack Handy |\n| Subject | G3 Expo |\n| Date | Friday, April 13 |",
+            "This message is to confirm everyone’s responsibilities for the G3 Expo on the 17th. Attached is a schedule for each technician and the tasks he or she is assigned.",
+            "Each seminar will last for 2 hours and there will be four 30-minute presentations in each one. A timekeeper will be in each room to ensure that the presenters don’t go over the time limit. Between each seminar work shop, there will be a 20-minute break, which should be plenty of time to get the rooms ready for the next seminar.",
+            "Your job is to set up the computers, prepare the video projectors, and settle any technical problems the presenters may have. The seminars are not going to be recorded on audio tape, but there are a few presenters who have asked to be videotaped. So you will need to check the camera and microphones if necessary. In addition, there is no whiteboard in the Atlantic Room and one of the presenters in the third seminar has requested one. Fortunately, there is a whiteboard in Artic Room and it will not be in use at that time. Therefore, the technician assigned to Atlantic should bring a whiteboard from one of the other rooms to the Atlantic.",
+            "If there are any problems or questions, either e-mail me or call me on my cell."
+          ]
+        },
+        {
+          "label": "Attachment",
+          "body": [
+            "G3 Expo  \nTimetable and Assigned Technician",
+            "| Schedule | Time | Pacific Room | Atlantic Room | Artic Room |\n| --- | --- | --- | --- | --- |\n| Seminar 1 | 8:00 | Jack Perkins | Joe Fisher | Mary Dawson |\n| *Break* | 10:00–10:20 | | | |\n| Seminar 2 | 10:20 | Jack Perkins | Joe Fisher | Mary Dawson |\n| *Lunch* | 12:20–2:00 | | | |\n| Seminar 3 | 2:00 | Fred Hanson | Alice Chang | George Tyson |\n| *Break* | 4:00–4:20 | | | |\n| Seminar 4 | 4:20 | Fred Hanson | Alice Chang | George Tyson |"
+          ]
+        }
+      ]
+    },
+    "t7_p16": {
+      "title": "Questions 191–195 refer to the following two e-mails.",
+      "docs": [
+        {
+          "label": "E-mail 1",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| To | Mary Pippen, Speedy Prints |\n| From | Miranda Kates, Lily Industries |\n| Subject | New Year’s Cards |\n| Date | Monday, December 1 |",
+            "Dear Ms. Pippen,",
+            "I am looking for a company to make New Year’s cards for our firm. A friend of mine at Elite Marketing, Jack Pilsen, used your company last month for some advertising and highly recommended you. In addition, he gave me a 10% discount coupon which I hope to use for this order. The cards we need are quite simple and easy to produce. The front of the card will have our company logo so we won’t need to have anything custom-designed for it. Could you give me the estimate for a set of 500 cards and matching envelopes? With New Year’s on the first of next month, we should have them mailed out by the 15th. I have already arranged to have them addressed and mailed, but it will take at least two days, so could you have the order ready within ten days? I could stop by your office anytime tomorrow and give you the information required to make the cards.",
+            "Thank you,  \nMiranda Kates"
+          ]
+        },
+        {
+          "label": "E-mail 2",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| To | Miranda Kates, Lily Industries |\n| From | Mary Pippen, Speedy Prints |\n| Re | New Year’s Cards |\n| Date | Tuesday, December 2 |",
+            "Dear Ms. Kates,",
+            "Thank you for your e-mail. We would be more than happy to make your cards and will apply the discount coupon you have to the total cost of the order. While I can’t give you an exact price, cards and envelopes generally run about $2.00 - $2.50 each. However, this price will increase if you need us to design any part of the card, use a higher quality paper stock, add graphics to the card, or deliver the order in less than two weeks.",
+            "I will be in my office all day tomorrow, so please feel free to stop by at any time. Also, I recommend visiting our website, www.speedyprints.com, to see some more examples of our work. In addition to cards, we can make photo ads, brochures, and business cards. You can also track the delivery of your order as well as make additional orders online.",
+            "Thank you,  \nMary Pippen"
+          ]
+        }
+      ]
+    },
+    "t7_p17": {
+      "title": "Questions 196–200 refer to the following announcement and e-mail.",
+      "docs": [
+        {
+          "label": "Announcement · Nanotechnology Papers",
+          "body": [
+            "Insight Science is currently accepting papers in the field of nanotechnology. Submitters need to send three copies and a separate cover page. The cover page needs to include all of the authors’ names, addresses, and contact information. Names of sponsoring organizations or universities should also be included.",
+            "The lead author of the paper must be a current subscriber to Insight Science at the time the paper is submitted. Papers should be sent to the chief editor. For more information, please e-mail Tim Canterbury at timcanterbury@papers.com. The deadline for submissions is October 31. Submitters will be notified by December 10 of the paper’s status. For inquires related to a paper’s status, please e-mail Gareth Keenan at garethkeenan@papers.com.",
+            "David Brent, Chief Editor Insight Science  \n1 Wernham Way, Slough, England"
+          ]
+        },
+        {
+          "label": "E-mail",
+          "body": [
+            "| Field | Details |\n| --- | --- |\n| From | Dawn Tinsley, dawntinsley@oxbridge.edu |\n| To | Gareth Keenan, garethkeenan@papers.com |\n| Date | December 15 |\n| Title | Paper status |",
+            "Mr. Keenan,",
+            "My co-author Oscar Richardson and I sent in a paper to your chief editor on October 15. However, we have not yet received a word on whether it has been accepted for publication or not. Please update me on its current status.",
+            "Thank you,",
+            "Dr. Tinsley."
+          ]
+        }
+      ]
+    }
+  },
+  "diagnostics": {}
+}
